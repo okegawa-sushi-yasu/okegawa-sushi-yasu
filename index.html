@@ -642,6 +642,10 @@
         gap: clamp(14px, 3vw, 26px);
         max-width: 760px;
         margin: 0 auto;
+        /* お持ち帰りの「LINE・Instagramで注文する」から直接ここへ飛ぶ。
+           固定ヘッダー（64px）の下にカードの頭が収まるよう、着地点を
+           その分だけ手前にずらす（PCでもスマホでもカードが見える） */
+        scroll-margin-top: 88px;
       }
       @media (max-width: 600px) { .reserve-cards { grid-template-columns: minmax(0, 1fr); } }
       .reserve-card {
@@ -1104,7 +1108,7 @@
             </div>
           </div>
           <div class="takeout-cta">
-            <a class="btn" href="#reserve">LINE・Instagramで注文する<span class="arrow">→</span></a>
+            <a class="btn" href="#reserve-cards">LINE・Instagramで注文する<span class="arrow">→</span></a>
             <p class="takeout-note">写真はサンプルです。時期・仕入れにより内容は変わります。<br />完全予約制のため、当日のご注文はお受けできません。ご注文はLINEまたはInstagramのDMからお願いいたします。お昼のご注文は前日迄にご予約ください。</p>
           </div>
         </div>
@@ -1134,7 +1138,7 @@
             <p class="why-close">2日前までのご予約は、その仕入れのためです。<br /><strong>あなたのために仕入れた魚で握る</strong> ― それが鮨やすの形です。</p>
           </div>
 
-          <div class="reserve-cards">
+          <div class="reserve-cards" id="reserve-cards">
             <div class="reserve-card">
               <div class="label"><svg class="sns-icon icon-line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.4c5 0 9 3.2 9 7.1s-4 7.1-9 7.1c-.8 0-1.6-.1-2.4-.3L5 19.6l1-2.9C4.2 15.3 3 13.1 3 10.5 3 6.6 7 3.4 12 3.4z"/><text x="12" y="12.7" text-anchor="middle">LINE</text></svg>LINE</div>
               <div class="name">LINEで予約する</div>
