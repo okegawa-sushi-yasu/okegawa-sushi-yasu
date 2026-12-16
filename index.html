@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>鮨やす｜桶川 — 完全予約制・おまかせとお持ち帰り</title>
+    <meta name="description" content="埼玉県桶川市の鮨店「鮨やす」。カウンター5〜6席、昼・夜それぞれ一組だけをお迎えする完全予約制。店内おまかせコースと、お持ち帰りの握り・ばらちらし・巻物。ご予約は2日前までにLINE・InstagramのDMから承ります。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet" />
+    <script>document.documentElement.classList.add('js');</script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #faf9f6;
+        --bg-deep: #f1efe9;
+        --ink: #1c1a17;
+        --ink-soft: #4c4741;
+        --ink-faint: #857e73;
+        --line: #ddd8cc;
+        --gold: #9a7b4f;
+        --gold-bright: #c2a164;
+        --panel: #ffffff;
+        --hero-ink: #f5f1e8;
+        --serif: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif;
+        --latin: "Cormorant Garamond", "Shippori Mincho", serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131110;
+          --bg-deep: #1a1714;
+          --ink: #ece7db;
+          --ink-soft: #c9c2b2;
+          --ink-faint: #948b7a;
+          --line: #37312a;
+          --gold: #c2a164;
+          --gold-bright: #d8bc85;
+          --panel: #1d1a16;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--serif);
+        font-size: 16px;
+        line-height: 2;
+        letter-spacing: 0.04em;
+        -webkit-font-smoothing: antialiased;
+      }
+      img { display: block; max-width: 100%; }
+      a { color: inherit; }
+      ::selection { background: var(--gold); color: #fff; }
+
+      /* ---------- Header ---------- */
+      .site-head {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 clamp(14px, 4vw, 44px);
+        height: 64px;
+        color: var(--hero-ink);
+        transition: background .45s ease, color .45s ease, box-shadow .45s ease;
+      }
+      .site-head.scrolled {
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(10px);
+        color: var(--ink);
+        box-shadow: 0 1px 0 var(--line);
+      }
+      .brand {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 0.35em;
+        text-decoration: none;
+        line-height: 1;
+        padding: 12px 4px;
+        white-space: nowrap;
+      }
+      .brand small {
+        font-size: 11px;
+        letter-spacing: 0.3em;
+        color: var(--gold-bright);
+        margin-left: 10px;
+        font-weight: 500;
+      }
+      .site-head.scrolled .brand small { color: var(--gold); }
+      .site-nav { display: flex; gap: clamp(0px, 1.6vw, 16px); }
+      .site-nav a {
+        text-decoration: none;
+        font-size: 13.5px;
+        letter-spacing: 0.2em;
+        padding: 12px 9px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+        opacity: .94;
+        /* タップがダブルタップ拡大の判定に吸われないようにする */
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* hover はマウスのある環境だけに限定する。
+         タッチ端末では hover が「1回目のタップ」を消費して
+         リンクが反応しないことがあるため */
+      @media (hover: hover) and (pointer: fine) {
+        .site-nav a:hover { color: var(--gold-bright); }
+        .site-head.scrolled .site-nav a:hover { color: var(--gold); }
+      }
+      /* 押した瞬間に色が変わり、タップが届いたことが分かるように */
+      .site-nav a:active { color: var(--gold-bright); opacity: 1; }
+      .site-head.scrolled .site-nav a:active { color: var(--gold); }
+      @media (max-width: 680px) {
+        .site-head { padding: 0 4px 0 10px; gap: 4px; }
+        .brand { font-size: 14px; letter-spacing: 0.1em; padding: 12px 2px; flex: none; }
+        .brand small { display: none; }
+        /* 残りの幅を5項目で等分し、項目同士のすき間（押しても
+           反応しない死角）をなくす。1項目あたり約55〜65px幅になり、
+           隣の項目を誤って押すことが減る */
+        .site-nav { flex: 1 1 auto; min-width: 0; gap: 0; }
+        .site-nav a {
+          flex: 1 1 0;
+          justify-content: center;
+          letter-spacing: 0.04em;
+          padding: 14px 0;
+          min-height: 52px;
+          font-size: 12px;
+        }
+      }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        position: relative;
+        min-height: 100svh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #0d0b09;
+        color: var(--hero-ink);
+      }
+      .hero img.bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 60%;
+        filter: brightness(.58) saturate(.94);
+      }
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to bottom, rgba(8,6,4,.42), rgba(8,6,4,0) 30%, rgba(8,6,4,0) 55%, rgba(8,6,4,.55));
+      }
+      .hero-inner {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 30px;
+        padding: 110px 20px 90px;
+        text-align: center;
+      }
+      .hero-name {
+        writing-mode: vertical-rl;
+        font-size: clamp(56px, 11vw, 92px);
+        font-weight: 600;
+        letter-spacing: 0.32em;
+        line-height: 1.4;
+        text-shadow: 0 2px 30px rgba(0,0,0,.55);
+        margin-right: -0.32em;
+        padding-bottom: 0.34em;
+      }
+      .hero-sub {
+        font-size: clamp(13px, 2.6vw, 16px);
+        letter-spacing: 0.55em;
+        margin-right: -0.55em;
+        color: #e8e0cd;
+      }
+      .hero-rule {
+        width: 1px;
+        height: 56px;
+        background: linear-gradient(to bottom, transparent, var(--gold-bright), transparent);
+      }
+      .hero-note {
+        font-size: 13.5px;
+        letter-spacing: 0.28em;
+        margin-right: -0.28em;
+        color: rgba(245,241,232,.88);
+        line-height: 2.1;
+      }
+      .hero-sample {
+        position: absolute;
+        z-index: 3;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 26px;
+        font-size: 11px;
+        letter-spacing: 0.34em;
+        margin-right: -0.34em;
+        color: rgba(245,241,232,.62);
+        border: 1px solid rgba(245,241,232,.28);
+        padding: 7px 16px 7px calc(16px + 0.34em);
+        white-space: nowrap;
+      }
+
+      /* ---------- Layout ---------- */
+      .wrap { max-width: 1020px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 40px); }
+      section { padding: clamp(84px, 12vw, 140px) 0; }
+      /* リンクで飛んだ先の見出しが固定ヘッダー（64px）に隠れないように */
+      section[id] { scroll-margin-top: 72px; }
+      /* おまかせは上の余白を詰めているため、リンクで飛んだ際に固定ヘッダー（64px）の下へ
+         見出し「おまかせ」が写真より先に収まるよう、着地点を少し手前にずらす */
+      #omakase { scroll-margin-top: 108px; }
+      .sec-head { text-align: center; margin-bottom: clamp(44px, 6vw, 68px); }
+      .sec-head .en {
+        font-family: var(--latin);
+        font-size: 13px;
+        letter-spacing: 0.5em;
+        margin-right: -0.5em;
+        color: var(--gold);
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 14px;
+      }
+      .sec-head h2 {
+        margin: 0;
+        font-size: clamp(26px, 4.6vw, 34px);
+        font-weight: 600;
+        letter-spacing: 0.42em;
+        margin-right: -0.42em;
+        line-height: 1.5;
+      }
+      .sec-head .rule {
+        width: 44px; height: 1px;
+        background: var(--gold);
+        margin: 26px auto 0;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 54px;
+        padding: 12px 42px;
+        border: 1px solid var(--ink);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 14.5px;
+        letter-spacing: 0.3em;
+        transition: background .3s ease, color .3s ease, border-color .3s ease;
+        background: transparent;
+      }
+      .btn:hover { background: var(--ink); color: var(--bg); }
+      .btn .arrow { margin-left: 14px; font-family: var(--latin); letter-spacing: 0; }
+
+      /* ---------- Intro ---------- */
+      .intro-lead {
+        text-align: center;
+        font-size: clamp(19px, 3.6vw, 25px);
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        line-height: 2.3;
+        margin: 0 0 44px;
+      }
+      .intro-body {
+        max-width: 640px;
+        margin: 0 auto;
+        color: var(--ink-soft);
+        font-size: 15.5px;
+        text-align: justify;
+      }
+      .intro-body p { margin: 0 0 1.6em; }
+      .intro-body p:last-child { margin-bottom: 0; }
+      .intro-facts {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px 0;
+        margin: 60px auto 0;
+        max-width: 780px;
+      }
+      .intro-facts div {
+        padding: 4px 28px;
+        text-align: center;
+        border-left: 1px solid var(--line);
+      }
+      .intro-facts div:first-child { border-left: none; }
+      .intro-facts dt {
+        font-size: 11.5px;
+        letter-spacing: 0.3em;
+        color: var(--ink-faint);
+        margin-bottom: 4px;
+      }
+      .intro-facts dd {
+        margin: 0;
+        font-size: 16.5px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        white-space: nowrap;
+      }
+      @media (max-width: 560px) {
+        .intro-facts div { padding: 4px 15px; }
+        .intro-facts dd { font-size: 15px; }
+      }
+
+      /* ---------- Omakase ---------- */
+      .feature {
+        display: grid;
+        grid-template-columns: 5fr 6fr;
+        gap: clamp(30px, 6vw, 72px);
+        align-items: center;
+        max-width: 880px;
+        margin: 0 auto clamp(56px, 8vw, 80px);
+      }
+      .feature figure {
+        margin: 0;
+        position: relative;
+        overflow: hidden;
+        background: #14110d;
+      }
+      .feature img {
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        object-position: center 58%;
+        filter: brightness(.8) saturate(.94);
+      }
+      /* 薄い黒のフィルター：明るい写真の上でも白文字が読めるように */
+      .feature figure::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(ellipse at center, rgba(10, 8, 5, .44), rgba(10, 8, 5, .16) 62%, rgba(10, 8, 5, .34)),
+          linear-gradient(rgba(10, 8, 5, .14), rgba(10, 8, 5, .14));
+        pointer-events: none;
+      }
+      .feature figcaption {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #f7f2e7;
+        pointer-events: none;
+      }
+      .feature figcaption h3 {
+        margin: 0;
+        writing-mode: vertical-rl;
+        font-size: clamp(23px, 3.2vw, 30px);
+        font-weight: 600;
+        letter-spacing: 0.3em;
+        line-height: 1.9;
+        text-shadow: 0 1px 18px rgba(0, 0, 0, .65), 0 0 4px rgba(0, 0, 0, .45);
+      }
+      .feature figcaption h3 span { display: block; }
+      .feature .feature-rule {
+        width: 44px;
+        height: 1px;
+        background: var(--gold);
+        margin-bottom: 30px;
+      }
+      .feature p { margin: 0 0 1.5em; color: var(--ink-soft); font-size: 15.5px; text-align: justify; }
+      .feature p:last-child { margin-bottom: 0; }
+      @media (max-width: 720px) {
+        .feature { grid-template-columns: 1fr; }
+        .feature img { aspect-ratio: 4 / 3; }
+        .feature figcaption h3 { font-size: 20px; letter-spacing: 0.24em; line-height: 1.75; }
+      }
+      .course-list { max-width: 680px; margin: 0 auto; }
+      .course-item {
+        display: flex;
+        align-items: baseline;
+        gap: 18px;
+        padding: 28px 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      .course-item:first-child { border-top: 1px solid var(--line); }
+      .course-item .dish { flex: 1; min-width: 0; }
+      .course-item h3 {
+        margin: 0 0 6px;
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        line-height: 1.7;
+      }
+      .course-item h3 .season {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--gold);
+        letter-spacing: 0.14em;
+        margin-left: 12px;
+        white-space: nowrap;
+      }
+      .course-item p { margin: 0; font-size: 13.5px; color: var(--ink-soft); line-height: 1.9; }
+      .price {
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+        text-align: right;
+        line-height: 1.6;
+      }
+      .price small {
+        display: block;
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--ink-faint);
+        letter-spacing: 0.14em;
+      }
+      @media (max-width: 520px) {
+        .course-item { flex-direction: column; gap: 6px; }
+        .course-item .price { text-align: left; }
+        .course-item .price small { display: inline; margin-left: 8px; }
+      }
+      .notes {
+        max-width: 680px;
+        margin: 44px auto 0;
+        padding: 0;
+        list-style: none;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+        line-height: 2.05;
+      }
+      .notes li { padding-left: 1.4em; position: relative; margin-bottom: 6px; }
+      .notes li::before {
+        content: "";
+        position: absolute;
+        left: 0.2em; top: 0.95em;
+        width: 5px; height: 1px;
+        background: var(--gold);
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(10px, 2.5vw, 20px);
+        max-width: 680px;
+        margin: 56px auto 0;
+      }
+      .pair figure { margin: 0; overflow: hidden; }
+      .pair img { width: 100%; height: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+
+      /* ---------- Takeout ---------- */
+      .takeout { background: var(--bg-deep); }
+      .menu-wrap { max-width: 760px; margin: 0 auto; }
+      .group-head {
+        display: flex;
+        align-items: baseline;
+        gap: 18px;
+        margin: 64px 0 8px;
+      }
+      .group-head:first-child { margin-top: 0; }
+      .group-head h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: 0.34em;
+        white-space: nowrap;
+      }
+      .group-head .line { flex: 1; height: 1px; background: var(--line); align-self: center; }
+      .group-head p { margin: 0; font-size: 12.5px; color: var(--ink-faint); letter-spacing: 0.1em; white-space: nowrap; }
+      @media (max-width: 560px) {
+        .group-head { flex-wrap: wrap; gap: 2px 14px; }
+        .group-head .line { display: none; }
+      }
+      .menu-item {
+        display: grid;
+        grid-template-columns: 132px 1fr auto;
+        grid-template-areas: "thumb dish price";
+        align-items: center;
+        gap: 8px 22px;
+        padding: 22px 4px;
+        border-bottom: 1px solid var(--line);
+      }
+      .menu-item .thumb { grid-area: thumb; margin: 0; overflow: hidden; }
+      .menu-item .thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+      .menu-item .dish { grid-area: dish; min-width: 0; }
+      .menu-item h4 {
+        margin: 0 0 4px;
+        font-size: 17.5px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        line-height: 1.7;
+      }
+      .menu-item h4 .count {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ink-faint);
+        letter-spacing: 0.12em;
+        margin-left: 10px;
+        white-space: nowrap;
+      }
+      .menu-item .dish p { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.85; }
+      .menu-item .price { grid-area: price; }
+      @media (max-width: 560px) {
+        .menu-item {
+          grid-template-columns: 92px minmax(0, 1fr);
+          grid-template-areas: "thumb dish" "thumb price";
+          gap: 2px 16px;
+          padding: 18px 2px;
+        }
+        .menu-item .price { text-align: left; font-size: 16px; white-space: normal; }
+        .menu-item .price small { display: block; margin-left: 0; }
+        .menu-item h4 { font-size: 16px; }
+      }
+      .maki-list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 48px;
+        margin-top: 6px;
+      }
+      @media (max-width: 600px) { .maki-list { grid-template-columns: minmax(0, 1fr); } }
+      .maki-list .row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 13px 4px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14.5px;
+        letter-spacing: 0.12em;
+      }
+      .maki-list .row .sub { color: var(--ink-faint); font-size: 12px; letter-spacing: 0.08em; }
+      .maki-list .row .yen { font-weight: 600; white-space: nowrap; text-align: right; line-height: 1.55; }
+      .maki-list .row .yen small { display: block; font-size: 11px; font-weight: 400; color: var(--ink-faint); letter-spacing: 0.1em; }
+      .takeout-cta { text-align: center; margin-top: 60px; }
+      .takeout-note {
+        max-width: 620px;
+        margin: 24px auto 0;
+        font-size: 12.5px;
+        color: var(--ink-faint);
+        letter-spacing: 0.08em;
+        line-height: 2.05;
+        text-align: center;
+      }
+
+      /* ---------- Reserve ---------- */
+      .reserve { background: #17140f; color: #ece7db; }
+      @media (prefers-color-scheme: light) {
+        .reserve { background: #1c1915; }
+      }
+      .reserve .sec-head .en { color: var(--gold-bright); }
+      .reserve .sec-head h2 { color: #f5f1e8; }
+      .reserve-lead {
+        text-align: center;
+        max-width: 620px;
+        margin: 0 auto 52px;
+        color: #c9c2b2;
+        font-size: 15.5px;
+      }
+      .reserve-lead strong { color: #f5f1e8; font-weight: 600; }
+      .reserve-why {
+        max-width: 680px;
+        margin: 0 auto 60px;
+        border-top: 1px solid #3a352c;
+        padding-top: 48px;
+        text-align: left;
+      }
+      .reserve-why h3 {
+        margin: 0 0 10px;
+        text-align: center;
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: 0.26em;
+        margin-right: -0.26em;
+        color: #f5f1e8;
+        line-height: 1.7;
+      }
+      .reserve-why .why-lead {
+        text-align: center;
+        font-size: 13.5px;
+        color: #b3ab99;
+        margin: 0 0 36px;
+        letter-spacing: 0.08em;
+      }
+      .why-list { display: grid; gap: 0; }
+      .why-item {
+        display: grid;
+        grid-template-columns: 52px 1fr;
+        gap: 6px 18px;
+        padding: 24px 4px;
+        border-top: 1px solid #2e2a23;
+      }
+      .why-item:first-child { border-top: none; padding-top: 6px; }
+      .why-item .num {
+        font-family: var(--latin);
+        font-size: 22px;
+        color: var(--gold-bright);
+        line-height: 1.4;
+        padding-top: 2px;
+      }
+      .why-item h4 {
+        margin: 0 0 8px;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        color: #ece7db;
+        line-height: 1.7;
+      }
+      .why-item p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 2;
+        color: #c9c2b2;
+        text-align: justify;
+      }
+      .why-close {
+        margin: 30px 0 0;
+        padding: 22px 24px;
+        border: 1px solid #3a352c;
+        font-size: 14px;
+        line-height: 2;
+        color: #ece7db;
+        text-align: center;
+        letter-spacing: 0.06em;
+      }
+      .why-close strong { color: var(--gold-bright); font-weight: 600; }
+      @media (max-width: 560px) {
+        .why-item { grid-template-columns: 38px minmax(0, 1fr); gap: 4px 12px; }
+        .why-item .num { font-size: 19px; }
+        .why-close { text-align: left; }
+      }
+      .reserve-cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(14px, 3vw, 26px);
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      @media (max-width: 600px) { .reserve-cards { grid-template-columns: minmax(0, 1fr); } }
+      .reserve-card {
+        border: 1px solid #3a352c;
+        padding: 36px 30px;
+        text-align: center;
+      }
+      .reserve-card .label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 12px;
+        letter-spacing: 0.34em;
+        color: var(--gold-bright);
+        margin-bottom: 14px;
+      }
+      /* LINE / Instagram：公式カラーを使わない墨・金の一色アイコン */
+      .sns-icon { flex: none; display: block; }
+      .reserve-card .sns-icon { width: 27px; height: 27px; }
+      .icon-line { fill: currentColor; }
+      .icon-line text {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 5.4px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .reserve-card .icon-line text { fill: #1c1915; }
+      .icon-insta { fill: none; stroke: currentColor; stroke-width: 1.7; }
+      .icon-insta .dot { fill: currentColor; stroke: none; }
+      .reserve-card .name {
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        margin-bottom: 10px;
+      }
+      .reserve-card p { margin: 0 0 24px; font-size: 13.5px; color: #b3ab99; line-height: 1.95; }
+      .reserve-card .btn {
+        border-color: #ece7db;
+        color: #ece7db;
+        min-height: 50px;
+        padding: 10px 30px;
+        font-size: 13.5px;
+      }
+      .reserve-card .btn:hover { background: #ece7db; color: #17140f; }
+      .reserve-cal {
+        text-align: center;
+        margin-top: 40px;
+        font-size: 13.5px;
+        color: #b3ab99;
+        line-height: 2.1;
+      }
+      .reserve-cal a {
+        color: #ece7db;
+        text-decoration: none;
+        border-bottom: 1px solid var(--gold-bright);
+        padding-bottom: 2px;
+        letter-spacing: 0.14em;
+      }
+      .reserve-note {
+        text-align: center;
+        margin-top: 36px;
+        font-size: 13px;
+        letter-spacing: 0.2em;
+        color: #948b7a;
+      }
+
+      /* ---------- Info ---------- */
+      .info-table {
+        max-width: 680px;
+        margin: 0 auto;
+        border-top: 1px solid var(--line);
+      }
+      .info-row {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 10px 28px;
+        padding: 24px 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      .info-row dt {
+        font-size: 13px;
+        letter-spacing: 0.3em;
+        color: var(--gold);
+        font-weight: 600;
+        padding-top: 3px;
+      }
+      .info-row dd { margin: 0; font-size: 15.5px; color: var(--ink); line-height: 1.95; }
+      .info-row dd .sub { color: var(--ink-faint); font-size: 13px; }
+      .info-row dd a.map-link {
+        color: var(--gold);
+        text-decoration: none;
+        border-bottom: 1px solid var(--gold);
+        padding-bottom: 1px;
+        margin-left: 12px;
+        font-size: 13px;
+        letter-spacing: 0.1em;
+        white-space: nowrap;
+      }
+      @media (max-width: 560px) {
+        .info-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+      }
+
+      /* ---------- Footer ---------- */
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 68px 20px 50px;
+        text-align: center;
+      }
+      .foot-name {
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: 0.4em;
+        margin-right: -0.4em;
+        margin-bottom: 10px;
+      }
+      .foot-addr { font-size: 13px; color: var(--ink-faint); letter-spacing: 0.16em; margin-bottom: 30px; }
+      .foot-links { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 44px; }
+      .foot-links a {
+        text-decoration: none;
+        font-size: 13px;
+        letter-spacing: 0.2em;
+        padding: 10px 16px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--ink-soft);
+      }
+      .foot-links .sns-icon { width: 19px; height: 19px; }
+      .foot-links .icon-line text { fill: var(--bg); }
+      .foot-links a:hover { color: var(--gold); }
+      .sample-note {
+        max-width: 640px;
+        margin: 0 auto;
+        font-size: 12px;
+        line-height: 2;
+        color: var(--ink-faint);
+        letter-spacing: 0.06em;
+        border-top: 1px solid var(--line);
+        padding-top: 28px;
+      }
+      .sample-note a { color: var(--ink-soft); }
+    </style>
+  </head>
+  <body>
+    <header class="site-head" id="siteHead">
+      <a class="brand" href="#top">鮨やす<small>桶川</small></a>
+      <nav class="site-nav" aria-label="ページ内案内">
+        <a href="#about">心構え</a>
+        <a href="#omakase">おまかせ</a>
+        <a href="#takeout">お持ち帰り</a>
+        <a href="#reserve">ご予約</a>
+        <a href="#info">店舗情報</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <!-- Hero -->
+      <div class="hero">
+        <img class="bg" src="assets/hero-toro.jpg" alt="鮨やすの本鮪の握り" />
+        <div class="hero-inner">
+          <div class="hero-name">鮨やす</div>
+          <div class="hero-rule" aria-hidden="true"></div>
+          <div class="hero-sub">埼玉県 桶川</div>
+          <div class="hero-note">昼・夜 各一組だけの完全予約制<br />ご予約は2日前まで</div>
+        </div>
+        <div class="hero-sample">デザイン見本</div>
+      </div>
+
+      <!-- About -->
+      <section id="about">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="en">About</span>
+            <h2>心構え</h2>
+            <div class="rule" aria-hidden="true"></div>
+          </div>
+          <p class="intro-lead">五〜六席のカウンターに、<br />一組だけをお迎えします。</p>
+          <div class="intro-body">
+            <p>鮨やすは、埼玉県桶川市の小さな鮨店です。席はカウンター五〜六席のみ。昼・夜それぞれ一組だけの完全予約制で営業しております。</p>
+            <p>目の前で一貫ずつ握る鮨を、ほかの誰にも気兼ねなく。その日の最良の素材と向き合い、静かな時間の中でお渡しします。大切な方との食事に、どうぞご利用ください。</p>
+          </div>
+          <dl class="intro-facts">
+            <div>
+              <dt>席数</dt>
+              <dd>カウンター 5〜6席</dd>
+            </div>
+            <div>
+              <dt>営業形態</dt>
+              <dd>完全予約制</dd>
+            </div>
+            <div>
+              <dt>受入組数</dt>
+              <dd>昼・夜 各1組</dd>
+            </div>
+            <div>
+              <dt>ご予約</dt>
+              <dd>2日前まで</dd>
+            </div>
+            <div>
+              <dt>駐車場</dt>
+              <dd>あり</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <!-- Omakase -->
+      <section id="omakase" style="padding-top: 0;">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="en">Omakase</span>
+            <h2>おまかせ</h2>
+            <div class="rule" aria-hidden="true"></div>
+          </div>
+          <div class="feature">
+            <figure>
+              <img src="assets/sashimi-box.jpg" alt="木箱に盛られた鮨やすのお造り" loading="lazy" />
+              <figcaption><h3><span>一貫に、</span><span>その日の最良を。</span></h3></figcaption>
+            </figure>
+            <div>
+              <div class="feature-rule" aria-hidden="true"></div>
+              <p>素材は日ごとに変わります。状態の良いものだけを仕入れ、魚の持ち味を引き出す仕事を施して、シャリと一体になる瞬間をお渡しします。</p>
+              <p>派手な演出はありません。カウンター越しの静かなやり取りの中で、一貫の温度と香りを感じていただければ幸いです。</p>
+            </div>
+          </div>
+          <div class="course-list">
+            <div class="course-item">
+              <div class="dish">
+                <h3>基本コース</h3>
+                <p>季節の食材色々</p>
+              </div>
+              <div class="price">23,000円<small>税込25,300円・1名様</small></div>
+            </div>
+            <div class="course-item">
+              <div class="dish">
+                <h3>おまかせ</h3>
+                <p>旬の食材、赤海胆、白甘鯛、天然虎河豚白子</p>
+              </div>
+              <div class="price">30,000円<small>税込33,000円・1名様</small></div>
+            </div>
+            <div class="course-item">
+              <div class="dish">
+                <h3>特別コース<span class="season">5月〜10月</span></h3>
+                <p>季節の食材、大千、赤海胆、黒鮑</p>
+              </div>
+              <div class="price">35,000円〜<small>時価・税込38,500円〜・1名様</small></div>
+            </div>
+            <div class="course-item">
+              <div class="dish">
+                <h3>鮪スペシャル<span class="season">11月〜4月</span></h3>
+                <p>季節の食材、鮪ステーキ、天然虎河豚白子、白甘鯛、喜知次</p>
+              </div>
+              <div class="price">23,000円〜<small>時価・税込25,300円〜・1名様</small></div>
+            </div>
+          </div>
+          <ul class="notes">
+            <li>昼・夜共通、2名様より承ります。ご同席の方は同一コースのご注文をお願いいたします。</li>
+            <li>カウンター5〜6席のお店です（6名様は応相談・初めての方は不可）。</li>
+            <li>お履物を脱いでお上がりいただきますので、素足はご遠慮ください。</li>
+            <li>お酒各種ございます。お持ち込みもどうぞ（持込料：日本酒4合瓶 2,000円（税込2,200円）／ワイン・シャンパン 3,000円（税込3,300円））。</li>
+            <li>サービス料5%を頂戴いたします。クレジットカード各種ご利用いただけます。</li>
+            <li>内容・品数は仕入れによって多少変わります。価格は季節・仕入れにより変動し、ご予約時にお知らせいたします。詳細はお問い合わせください。</li>
+          </ul>
+          <div class="pair">
+            <figure><img src="assets/interior.jpg" alt="鮨やすの店内" loading="lazy" /></figure>
+            <figure><img src="assets/sake.jpg" alt="鮨やすのお酒" loading="lazy" /></figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Takeout -->
+      <section class="takeout" id="takeout">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="en">Take Out</span>
+            <h2>お持ち帰り</h2>
+            <div class="rule" aria-hidden="true"></div>
+          </div>
+          <div class="menu-wrap">
+            <div class="group-head">
+              <h3>握り</h3>
+              <span class="line" aria-hidden="true"></span>
+              <p>本鮪や旬の鮮魚です</p>
+            </div>
+            <div class="menu-item">
+              <figure class="thumb"><img src="assets/jo.jpg" alt="お持ち帰り「上」の握り" loading="lazy" /></figure>
+              <div class="dish"><h4>上<span class="count">8貫</span></h4></div>
+              <div class="price">4,000円<small>税込4,320円</small></div>
+            </div>
+            <div class="menu-item">
+              <figure class="thumb"><img src="assets/tokujo.jpg" alt="お持ち帰り「特上」の握り" loading="lazy" /></figure>
+              <div class="dish"><h4>特上<span class="count">9貫</span></h4></div>
+              <div class="price">4,500円<small>税込4,860円</small></div>
+            </div>
+            <div class="menu-item">
+              <figure class="thumb"><img src="assets/daitokujo.jpg" alt="お持ち帰り「大特上」の握り" loading="lazy" /></figure>
+              <div class="dish"><h4>大特上<span class="count">10貫</span></h4></div>
+              <div class="price">5,000円<small>税込5,400円</small></div>
+            </div>
+            <div class="menu-item">
+              <figure class="thumb"><img src="assets/special.jpg" alt="お持ち帰り「スペシャル」の握り" loading="lazy" /></figure>
+              <div class="dish">
+                <h4>「スペシャル」<span class="count">11貫</span></h4>
+                <p>時期、仕入れにより内容は変わります。詳細はお問合せください。</p>
+              </div>
+              <div class="price">11,000円〜<small>税込11,880〜16,200円・時価</small></div>
+            </div>
+            <div class="menu-item">
+              <figure class="thumb"><img src="assets/toroakami.jpg" alt="お持ち帰り「トロあかみ」の握り" loading="lazy" /></figure>
+              <div class="dish">
+                <h4>トロあかみ</h4>
+                <p>トロ4貫・あかみ4貫</p>
+              </div>
+              <div class="price">5,000円<small>税込5,400円</small></div>
+            </div>
+            <div class="menu-item">
+              <figure class="thumb"><img src="assets/toroakami-small.jpg" alt="お持ち帰り「トロあかみ小」の握り" loading="lazy" /></figure>
+              <div class="dish">
+                <h4>トロあかみ小</h4>
+                <p>トロ3貫・あかみ2貫</p>
+              </div>
+              <div class="price">3,710円<small>税込4,000円</small></div>
+            </div>
+
+            <div class="group-head">
+              <h3>ばらちらし</h3>
+              <span class="line" aria-hidden="true"></span>
+            </div>
+            <div class="menu-item">
+              <figure class="thumb"><img src="assets/bara.jpg" alt="お持ち帰りのばらちらし" loading="lazy" /></figure>
+              <div class="dish"><h4>ばらちらし</h4></div>
+              <div class="price">4,000円<small>税込4,320円</small></div>
+            </div>
+            <div class="menu-item">
+              <figure class="thumb"><img src="assets/tokujo-bara.jpg" alt="お持ち帰りの特上バラちらし" loading="lazy" /></figure>
+              <div class="dish"><h4>特上バラちらし</h4></div>
+              <div class="price">6,000円<small>税込6,480円</small></div>
+            </div>
+            <div class="menu-item">
+              <figure class="thumb"><img src="assets/tokujo-maguro-bara.jpg" alt="お持ち帰りの特上鮪ばらちらし" loading="lazy" /></figure>
+              <div class="dish">
+                <h4>特上鮪ばらちらし</h4>
+                <p>鮪たっぷり、ほぼ鮪。鮪好きな方、是非。</p>
+              </div>
+              <div class="price">6,000円<small>税込6,480円</small></div>
+            </div>
+            <div class="menu-item">
+              <figure class="thumb"><img src="assets/maguro-bara.jpg" alt="お持ち帰りの鮪ばらちらし" loading="lazy" /></figure>
+              <div class="dish">
+                <h4>鮪ばらちらし</h4>
+                <p>赤身たっぷり。</p>
+              </div>
+              <div class="price">4,167円<small>税込4,500円</small></div>
+            </div>
+
+            <div class="group-head">
+              <h3>巻物</h3>
+              <span class="line" aria-hidden="true"></span>
+            </div>
+            <div class="menu-item">
+              <figure class="thumb"><img src="assets/anago-maki.jpg" alt="お持ち帰りの穴子太巻" loading="lazy" /></figure>
+              <div class="dish">
+                <h4>穴子太巻</h4>
+                <p>半分 2,500円（税込2,700円）</p>
+              </div>
+              <div class="price">5,000円<small>税込5,400円</small></div>
+            </div>
+            <div class="menu-item">
+              <figure class="thumb"><img src="assets/negitoro-maki.jpg" alt="お持ち帰りのネギトロ巻" loading="lazy" /></figure>
+              <div class="dish">
+                <h4>ネギトロ巻<span class="count">1本</span></h4>
+                <p>国産天然生本まぐろ。写真は2本です。</p>
+              </div>
+              <div class="price">1,667円<small>税込1,800円</small></div>
+            </div>
+            <div class="maki-list">
+              <div class="row"><span>穴子中巻 <span class="sub">半分 1,750円（税込1,890円）</span></span><span class="yen">3,500円<small>税込3,780円</small></span></div>
+              <div class="row"><span>太巻 <span class="sub">1本</span></span><span class="yen">926円<small>税込1,000円</small></span></div>
+              <div class="row"><span>穴きゅう</span><span class="yen">833円<small>税込900円</small></span></div>
+              <div class="row"><span>鉄火巻</span><span class="yen">1,000円<small>税込1,080円</small></span></div>
+              <div class="row"><span>車海老きゅうり</span><span class="yen">926円<small>税込1,000円</small></span></div>
+              <div class="row"><span>いかしそ</span><span class="yen">463円<small>税込500円</small></span></div>
+              <div class="row"><span>かんぴょう・かっぱ・なっとう</span><span class="yen">各417円<small>税込各450円</small></span></div>
+            </div>
+
+            <div class="group-head">
+              <h3>鯖棒寿司</h3>
+              <span class="line" aria-hidden="true"></span>
+            </div>
+            <div class="menu-item">
+              <figure class="thumb"><img src="assets/saba.jpg" alt="鮨やすの鯖棒寿司" loading="lazy" /></figure>
+              <div class="dish">
+                <h4>鯖棒寿司</h4>
+                <p>良い鯖に出逢う、その日まで。</p>
+              </div>
+              <div class="price">—</div>
+            </div>
+          </div>
+          <div class="takeout-cta">
+            <a class="btn" href="#reserve">LINE・Instagramで注文する<span class="arrow">→</span></a>
+            <p class="takeout-note">写真はサンプルです。時期・仕入れにより内容は変わります。<br />完全予約制のため、当日のご注文はお受けできません。ご注文はLINEまたはInstagramのDMからお願いいたします。平日お昼のご注文は前日迄にご予約ください。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reserve -->
+      <section class="reserve" id="reserve">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="en">Reservation</span>
+            <h2>ご予約</h2>
+            <div class="rule" aria-hidden="true"></div>
+          </div>
+          <p class="reserve-lead">お昼・夜ともに、一組様限定の完全予約制です。ご予約は <strong>2日前まで</strong> に、<strong>LINE</strong> または <strong>InstagramのDM</strong> からお願いいたします（1日前でも受けられる時がございますので、お問合せください）。<strong>お電話はございません</strong>ので、あらかじめご了承ください。</p>
+
+          <div class="reserve-why">
+            <h3>なぜ、2日前までのご予約なのか</h3>
+            <p class="why-lead">ご不便をおかけしますが、理由があります。</p>
+            <div class="why-list">
+              <div class="why-item">
+                <div class="num" aria-hidden="true">01</div>
+                <div>
+                  <h4>仕入れは、ご注文が決まってから</h4>
+                  <p>どのコースで、どれだけのご注文をいただくかによって、仕入れる魚も量も変わります。あらかじめ内容をうかがっておかなければ、その方のための最良の仕入れができません。2日前までにご予約をいただくことで、仕入れをその一組のために組み立てています。</p>
+                </div>
+              </div>
+              <div class="why-item">
+                <div class="num" aria-hidden="true">02</div>
+                <div>
+                  <h4>良い魚は数が少なく、朝になってみないと分からない</h4>
+                  <p>良い魚は数が少なく、その日の入荷は朝になってみないと分かりません。だからこそ、ご予約のある朝ごとに豊洲へ足を運び、自分の目で確かめたものだけを仕入れています。宅配で送ってもらえば、手間も費用もかからず済みます。それでも、良いものをお客様にお出ししたいから、そうしています。</p>
+                </div>
+              </div>
+            </div>
+            <p class="why-close">2日前までのご予約は、その仕入れのためです。<br /><strong>あなたのために仕入れた魚で握る</strong> ― それが鮨やすの形です。</p>
+          </div>
+
+          <div class="reserve-why">
+            <h3>なぜ、LINEとInstagramからなのか</h3>
+            <p class="why-lead">決まった項目だけの予約ではなく、直接お話ししながら承ります。</p>
+            <div class="why-list">
+              <div class="why-item">
+                <div class="num" aria-hidden="true">01</div>
+                <div>
+                  <h4>あなたの好みを、直接うかがうため</h4>
+                  <p>アレルギーや苦手な食材はございませんか。また、ご希望の食材や一品がございましたら、あわせてお聞かせください。そうしたことは、決まった項目だけではうかがいきれません。LINEやInstagramでのやり取りの中で、こちらからうかがうこともございますので、遠慮なくお知らせください。</p>
+                </div>
+              </div>
+              <div class="why-item">
+                <div class="num" aria-hidden="true">02</div>
+                <div>
+                  <h4>うかがったことを、その日の仕入れに</h4>
+                  <p>昼・夜それぞれ一組だけのお店です。うかがったことは、その一組のための仕入れとコースの組み立てに活かします。なお、仕入れの都合により、ご希望に添えない場合もございます。</p>
+                </div>
+              </div>
+            </div>
+            <p class="why-close">ご予約の際は、ご希望の日時・人数・コースとあわせて、<br /><strong>アレルギーや苦手な食材、ご希望の食材や一品</strong>がございましたらお知らせください。</p>
+          </div>
+          <div class="reserve-cards">
+            <div class="reserve-card">
+              <div class="label"><svg class="sns-icon icon-line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.4c5 0 9 3.2 9 7.1s-4 7.1-9 7.1c-.8 0-1.6-.1-2.4-.3L5 19.6l1-2.9C4.2 15.3 3 13.1 3 10.5 3 6.6 7 3.4 12 3.4z"/><text x="12" y="12.7" text-anchor="middle">LINE</text></svg>LINE</div>
+              <div class="name">LINEで予約する</div>
+              <p>友だち追加のうえ、ご希望の日時・人数・コースを2日前までにお送りください。アレルギーや苦手な食材、ご希望の食材や一品がございましたら、あわせてお知らせください。</p>
+              <a class="btn" href="https://lin.ee/gEgEYxE" target="_blank" rel="noopener">友だち追加<span class="arrow">→</span></a>
+            </div>
+            <div class="reserve-card">
+              <div class="label"><svg class="sns-icon icon-insta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.8"/><circle cx="12" cy="12" r="3.9"/><circle class="dot" cx="17.1" cy="6.9" r="1.05"/></svg>INSTAGRAM</div>
+              <div class="name">@okegawa_sushiyasu</div>
+              <p>Instagramのダイレクトメッセージからもご予約を承ります。アレルギーや苦手な食材、ご希望なども、DMでお聞かせください。日々の仕入れの様子もご覧いただけます。</p>
+              <a class="btn" href="https://www.instagram.com/okegawa_sushiyasu/" target="_blank" rel="noopener">Instagramを開く<span class="arrow">→</span></a>
+            </div>
+          </div>
+          <p class="reserve-cal"><a href="http://r.goope.jp/sushiyasu/calendar" target="_blank" rel="noopener">ご予約カレンダー（空席情報）を見る</a><br />⭕はご予約可能日です。カレンダーからのご予約はできません。</p>
+          <p class="reserve-note">昼・夜 各一組限定 ・ ご予約は2日前までにお願いいたします。</p>
+        </div>
+      </section>
+
+      <!-- Info -->
+      <section id="info">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="en">Information</span>
+            <h2>店舗情報</h2>
+            <div class="rule" aria-hidden="true"></div>
+          </div>
+          <dl class="info-table">
+            <div class="info-row">
+              <dt>店名</dt>
+              <dd>鮨やす</dd>
+            </div>
+            <div class="info-row">
+              <dt>住所</dt>
+              <dd>埼玉県桶川市北2-1-31<a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%9F%BC%E7%8E%89%E7%9C%8C%E6%A1%B6%E5%B7%9D%E5%B8%82%E5%8C%972-1-31+%E9%AE%A8%E3%82%84%E3%81%99" target="_blank" rel="noopener">地図を見る</a><br /><span class="sub">JR高崎線「桶川駅」より徒歩10分</span></dd>
+            </div>
+            <div class="info-row">
+              <dt>営業時間</dt>
+              <dd>平日 17:00〜22:30<br />水・土・日・祝日 11:30〜22:30</dd>
+            </div>
+            <div class="info-row">
+              <dt>定休日</dt>
+              <dd>不定休</dd>
+            </div>
+            <div class="info-row">
+              <dt>席数</dt>
+              <dd>カウンター 5〜6席<span class="sub">（昼・夜 各1組限定）</span></dd>
+            </div>
+            <div class="info-row">
+              <dt>駐車場</dt>
+              <dd>あり</dd>
+            </div>
+            <div class="info-row">
+              <dt>お支払い</dt>
+              <dd>クレジットカード各種ご利用いただけます</dd>
+            </div>
+            <div class="info-row">
+              <dt>喫煙</dt>
+              <dd>全席禁煙<span class="sub">（喫煙席はございません）</span></dd>
+            </div>
+            <div class="info-row">
+              <dt>ご予約</dt>
+              <dd>2日前まで ・ LINE / Instagram DM のみ<span class="sub">（電話はございません ／ 1日前でも受けられる時がございますのでお問合せください）</span></dd>
+            </div>
+            <div class="info-row">
+              <dt>備考</dt>
+              <dd>予約優先でお造りしておりますので、急の御注文はお受けできない場合がございます。平日お昼の御注文は前日迄にご予約くださいますようお願いいたします。</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="foot-name">鮨やす</div>
+      <div class="foot-addr">埼玉県桶川市北2-1-31｜JR桶川駅 徒歩10分</div>
+      <div class="foot-links">
+        <a href="https://lin.ee/gEgEYxE" target="_blank" rel="noopener"><svg class="sns-icon icon-line" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.4c5 0 9 3.2 9 7.1s-4 7.1-9 7.1c-.8 0-1.6-.1-2.4-.3L5 19.6l1-2.9C4.2 15.3 3 13.1 3 10.5 3 6.6 7 3.4 12 3.4z"/><text x="12" y="12.7" text-anchor="middle">LINE</text></svg>LINE</a>
+        <a href="https://www.instagram.com/okegawa_sushiyasu/" target="_blank" rel="noopener"><svg class="sns-icon icon-insta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.8"/><circle cx="12" cy="12" r="3.9"/><circle class="dot" cx="17.1" cy="6.9" r="1.05"/></svg>Instagram</a>
+        <a href="#omakase">おまかせ</a>
+        <a href="#takeout">お持ち帰り</a>
+        <a href="http://r.goope.jp/sushiyasu/" target="_blank" rel="noopener">公式サイト</a>
+      </div>
+      <p class="sample-note">※ このページは、ホームページのデザイン見本です。写真・コース・メニュー・店舗情報は公式サイト（<a href="http://r.goope.jp/sushiyasu/" target="_blank" rel="noopener">r.goope.jp/sushiyasu</a>）に基づいています。価格・内容は季節や仕入れにより変わる場合があります。</p>
+    </footer>
+
+    <script>
+      (function () {
+        var head = document.getElementById('siteHead');
+        function onScroll() {
+          if (window.scrollY > window.innerHeight * 0.72) {
+            head.classList.add('scrolled');
+          } else {
+            head.classList.remove('scrolled');
+          }
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        /* ページ内リンクの移動を自前で処理する。
+           ブラウザ任せの滑らかスクロール中にもう一度リンクを押すと、
+           そのタップが「スクロール停止」に吸われて移動しないことがある。
+           ここで受け止めれば、移動の途中でも次の行き先へ向き直せる */
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+          link.addEventListener('click', function (event) {
+            var hash = link.getAttribute('href');
+            if (hash.length < 2) return;
+            var target = document.querySelector(hash);
+            if (!target) return;
+            event.preventDefault();
+            var offset = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
+            var y = hash === '#top'
+              ? 0
+              : target.getBoundingClientRect().top + window.scrollY - offset;
+            window.scrollTo({
+              top: Math.max(0, y),
+              behavior: reduceMotion.matches ? 'auto' : 'smooth'
+            });
+            try {
+              window.history.pushState(null, '', hash);
+            } catch (e) { /* 埋め込み表示などで使えない場合は移動だけ行う */ }
+            /* タッチ端末で hover / focus の見た目が残らないように */
+            link.blur();
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
