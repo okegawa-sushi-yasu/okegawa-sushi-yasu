@@ -217,6 +217,9 @@
       section { padding: clamp(84px, 12vw, 140px) 0; }
       /* リンクで飛んだ先の見出しが固定ヘッダー（64px）に隠れないように */
       section[id] { scroll-margin-top: 72px; }
+      /* おまかせは上の余白を詰めているため、リンクで飛んだ際に固定ヘッダー（64px）の下へ
+         見出し「おまかせ」が写真より先に収まるよう、着地点を少し手前にずらす（意図的な差） */
+      #omakase { scroll-margin-top: 108px; }
       .sec-head { text-align: center; margin-bottom: clamp(44px, 6vw, 68px); }
       .sec-head .en {
         font-family: var(--latin);
@@ -375,6 +378,9 @@
       .feature p:last-child { margin-bottom: 0; }
       @media (max-width: 720px) {
         .feature { grid-template-columns: 1fr; }
+        /* 狭い画面では本文が写真の下に回るため、左寄せの短い金線が
+           写真の左下に取り残されて見える。中央に置いて区切りにする */
+        .feature .feature-rule { margin: 4px auto 26px; }
         .feature img { aspect-ratio: 4 / 3; }
         .feature figcaption h3 { font-size: 20px; letter-spacing: 0.24em; line-height: 1.75; }
       }
@@ -683,7 +689,7 @@
         /* お持ち帰りの「LINE・Instagramで注文する」から直接ここへ飛ぶ。
            固定ヘッダー（64px）の下にカードの頭が収まるよう、着地点を
            その分だけ手前にずらす（PCでもスマホでもカードが見える） */
-        scroll-margin-top: 72px;
+        scroll-margin-top: 88px;
       }
       @media (max-width: 600px) { .reserve-cards { grid-template-columns: minmax(0, 1fr); } }
       .reserve-card {
