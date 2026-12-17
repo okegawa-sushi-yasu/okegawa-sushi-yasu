@@ -310,6 +310,8 @@ var TEXT_DEFS = [
   { id: "takeout_cta_text", label: "注文ボタン・文字" },
   { id: "takeout_cta_arrow", label: "注文ボタン・矢印" },
   { id: "takeout_note", label: "お持ち帰り・下の注釈", multi: 1 },
+  { id: "band_text", label: "区切りの帯・大きな文字" },
+  { id: "band_sub", label: "区切りの帯・小さい文字" },
   { id: "reserve_en", label: "ご予約・英語の小見出し" },
   { id: "reserve_heading", label: "ご予約・見出し" },
   { id: "reserve_lead1", label: "ご予約・最初の文（1）", multi: 1 },
@@ -429,10 +431,17 @@ function parseJsonVar(html, re, label) {
 function jsonVarText(obj) {
   return JSON.stringify(obj).replace(/<\//g, "<\\/");
 }
+var OPTIONAL_TEXT_DEFAULTS = {
+  band_text: "静かな時間の中で", band_sub: "昼・夜 各一組だけ"
+};
 function parseTexts(html, values) {
   TEXT_DEFS.forEach(function (def) {
     if (SPECIAL_TEXT_IDS[def.id]) return;
     var m = findTextElement(html, def.id);
+    if (!m && def.id in OPTIONAL_TEXT_DEFAULTS) {
+      values[def.id] = OPTIONAL_TEXT_DEFAULTS[def.id];
+      return;
+    }
     if (!m) throw new Error("文字の場所が見つかりません: " + def.label);
     var inner = m.inner;
     if (def.multi) inner = inner.replace(/<br \/>/g, "\n");
@@ -459,6 +468,7 @@ function buildTexts(html, values) {
   TEXT_DEFS.forEach(function (def) {
     if (SPECIAL_TEXT_IDS[def.id]) return;
     var m = findTextElement(html, def.id);
+    if (!m && def.id in OPTIONAL_TEXT_DEFAULTS) return; /* 旧ページには帯がない */
     if (!m) throw new Error("文字の場所が見つかりません: " + def.label);
     var inner = esc(String(values[def.id] == null ? "" : values[def.id]));
     if (def.multi) inner = inner.replace(/\n/g, "<br />");
@@ -1199,7 +1209,15 @@ if (typeof document !== "undefined") {
         "background:rgba(212,175,55,.08);cursor:pointer;max-width:760px;line-height:1.7;}" +
         ".ve-placeholder:active{background:rgba(212,175,55,.25);}" +
         ".cal-day{cursor:pointer;}" +
-        ".cal-day.past{cursor:default;}";
+        ".cal-day.past{cursor:default;}" +
+        /* 編集画面の中では演出を止める（公開ページ・プレビューでは動く）。
+           写真が切り替わったり文字が透明だと、押す場所が分かりにくいため */ 
+        ".reveal{opacity:1 !important;transform:none !important;transition:none !important;}" +
+        ".hero img.bg{opacity:1 !important;animation:none !important;transform:none !important;}" +
+        "img[data-motion-clone]{display:none !important;}" +
+        ".hero-dots{display:none !important;}" +
+        ".hero-name,.hero-rule,.hero-sub,.hero-note{animation:none !important;}" +
+        ".motion-band .band-bg{transform:none !important;}";
       doc.head.appendChild(style);
 
       /* リンクで飛ばないようにする（編集画面の中だけ） */
@@ -1309,7 +1327,10 @@ if (typeof document !== "undefined") {
 
       /* --- 写真（18枚。タップで写真を選ぶ） --- */
       var imgs = qa("img").filter(function (img) {
-        return !img.hasAttribute("data-extra-photo");
+        /* 追加枠の写真と、トップ切り替え用の複製写真は数えない
+           （数えると写真タップの対応がずれる） */
+        return !img.hasAttribute("data-extra-photo") &&
+          !img.hasAttribute("data-motion-clone");
       });
       imgs.slice(0, PHOTO_ORDER.length).forEach(function (img, i) {
         var filename = PHOTO_ORDER[i];
