@@ -85,8 +85,13 @@
   .vac-day.closed { background: #efe6d8; }
   .vac-day.closed .m { color: #8a5a2b; font-size: 19px; }
   .vac-day.today { outline: 3px solid #d9a400; }
+  .vac-day.past { opacity: .38; cursor: default; }
   .vac-day:disabled { opacity: .55; cursor: default; }
   input[type="password"] { width:100%; font-size:19px; padding:14px; border:2px solid #bbb; border-radius:12px; background:#fff; }
+  .extra-group { margin:24px 0 8px; font-size:22px; font-weight:bold; }
+  .extra-slot { border:2px dashed #c9a86a; border-radius:16px; padding:6px 16px 16px; margin:16px 0; background:#fffdf8; }
+  .extra-slot h3 { font-size:21px; margin:14px 0 0; }
+  .extra-slot textarea { min-height:80px; }
 </style>
 </head>
 <body>
@@ -152,8 +157,82 @@
 
 
   <section>
+    <h2>追加メニュー枠（期間限定など）</h2>
+    <p class="note">コース・お持ち帰り・巻物のそれぞれに2つずつ枠があります。品名を入れた時だけ、そのメニューの末尾に表示されます。品名を空っぽにすると消えます。見出しは「期間限定」など自由に書けます（空っぽでも大丈夫です）。値段は税抜で入れてください。税込は自動で計算されます。</p>
+    <div class="extra-group">コース（おまかせ）の追加枠</div>
+    <div class="extra-slot">
+      <h3>追加枠1</h3>
+      <label for="extra_course_1_heading">見出し（例：期間限定）</label>
+      <input type="text" id="extra_course_1_heading" placeholder="例：期間限定">
+      <label for="extra_course_1_name">品名（入れると表示されます）</label>
+      <input type="text" id="extra_course_1_name" placeholder="例：天然虎河豚コース">
+      <label for="extra_course_1_price">値段（税抜）</label>
+      <div class="price-row"><input type="number" inputmode="numeric" id="extra_course_1_price"><span class="yen">円</span><span class="incl" id="incl_extra_course_1_price"></span></div>
+      <label for="extra_course_1_desc">説明文（任意）</label>
+      <textarea id="extra_course_1_desc" placeholder="例：良いものが入った時だけお出しします。"></textarea>
+    </div>
+    <div class="extra-slot">
+      <h3>追加枠2</h3>
+      <label for="extra_course_2_heading">見出し（例：期間限定）</label>
+      <input type="text" id="extra_course_2_heading" placeholder="例：期間限定">
+      <label for="extra_course_2_name">品名（入れると表示されます）</label>
+      <input type="text" id="extra_course_2_name" placeholder="例：天然虎河豚コース">
+      <label for="extra_course_2_price">値段（税抜）</label>
+      <div class="price-row"><input type="number" inputmode="numeric" id="extra_course_2_price"><span class="yen">円</span><span class="incl" id="incl_extra_course_2_price"></span></div>
+      <label for="extra_course_2_desc">説明文（任意）</label>
+      <textarea id="extra_course_2_desc" placeholder="例：良いものが入った時だけお出しします。"></textarea>
+    </div>
+    <div class="extra-group">お持ち帰りの追加枠</div>
+    <div class="extra-slot">
+      <h3>追加枠1</h3>
+      <label for="extra_takeout_1_heading">見出し（例：期間限定）</label>
+      <input type="text" id="extra_takeout_1_heading" placeholder="例：期間限定">
+      <label for="extra_takeout_1_name">品名（入れると表示されます）</label>
+      <input type="text" id="extra_takeout_1_name" placeholder="例：天然虎河豚コース">
+      <label for="extra_takeout_1_price">値段（税抜）</label>
+      <div class="price-row"><input type="number" inputmode="numeric" id="extra_takeout_1_price"><span class="yen">円</span><span class="incl" id="incl_extra_takeout_1_price"></span></div>
+      <label for="extra_takeout_1_desc">説明文（任意）</label>
+      <textarea id="extra_takeout_1_desc" placeholder="例：良いものが入った時だけお出しします。"></textarea>
+    </div>
+    <div class="extra-slot">
+      <h3>追加枠2</h3>
+      <label for="extra_takeout_2_heading">見出し（例：期間限定）</label>
+      <input type="text" id="extra_takeout_2_heading" placeholder="例：期間限定">
+      <label for="extra_takeout_2_name">品名（入れると表示されます）</label>
+      <input type="text" id="extra_takeout_2_name" placeholder="例：天然虎河豚コース">
+      <label for="extra_takeout_2_price">値段（税抜）</label>
+      <div class="price-row"><input type="number" inputmode="numeric" id="extra_takeout_2_price"><span class="yen">円</span><span class="incl" id="incl_extra_takeout_2_price"></span></div>
+      <label for="extra_takeout_2_desc">説明文（任意）</label>
+      <textarea id="extra_takeout_2_desc" placeholder="例：良いものが入った時だけお出しします。"></textarea>
+    </div>
+    <div class="extra-group">巻物の追加枠</div>
+    <div class="extra-slot">
+      <h3>追加枠1</h3>
+      <label for="extra_rolls_1_heading">見出し（例：期間限定）</label>
+      <input type="text" id="extra_rolls_1_heading" placeholder="例：期間限定">
+      <label for="extra_rolls_1_name">品名（入れると表示されます）</label>
+      <input type="text" id="extra_rolls_1_name" placeholder="例：天然虎河豚コース">
+      <label for="extra_rolls_1_price">値段（税抜）</label>
+      <div class="price-row"><input type="number" inputmode="numeric" id="extra_rolls_1_price"><span class="yen">円</span><span class="incl" id="incl_extra_rolls_1_price"></span></div>
+      <label for="extra_rolls_1_desc">説明文（任意）</label>
+      <textarea id="extra_rolls_1_desc" placeholder="例：良いものが入った時だけお出しします。"></textarea>
+    </div>
+    <div class="extra-slot">
+      <h3>追加枠2</h3>
+      <label for="extra_rolls_2_heading">見出し（例：期間限定）</label>
+      <input type="text" id="extra_rolls_2_heading" placeholder="例：期間限定">
+      <label for="extra_rolls_2_name">品名（入れると表示されます）</label>
+      <input type="text" id="extra_rolls_2_name" placeholder="例：天然虎河豚コース">
+      <label for="extra_rolls_2_price">値段（税抜）</label>
+      <div class="price-row"><input type="number" inputmode="numeric" id="extra_rolls_2_price"><span class="yen">円</span><span class="incl" id="incl_extra_rolls_2_price"></span></div>
+      <label for="extra_rolls_2_desc">説明文（任意）</label>
+      <textarea id="extra_rolls_2_desc" placeholder="例：良いものが入った時だけお出しします。"></textarea>
+    </div>
+  </section>
+
+  <section>
     <h2>空席カレンダー</h2>
-    <p>日付を押すたびに <strong>○（空席あり）→ ×（満席）→ 休（休み）→ 無印（未定）</strong> と切り替わります。今月から3か月分です。お客さんの名前などは入れないでください（○×休だけです）。</p>
+    <p>日付を押すたびに <strong>○（空席あり）→ ×（満席）→ 休（休み）→ ○</strong> と切り替わります。最初は全部○です。今月から3か月分です。お客さんの名前などは入れないでください（○×休だけです）。</p>
     <div id="vacancyEditor"></div>
   </section>
 
@@ -584,7 +663,7 @@ function buildTexts(html, values) {
   return html;
 }
 
-/* 空席データ（○×休のみ。顧客情報は入れない設計） */
+/* 空席データ（×休のみ保存し、未入力日は○として表示。顧客情報は入れない設計） */
 var VACANCY_RE = /var VACANCY_DATA = (\{[^}]*\});/;
 function parseVacancy(html) {
   var m = VACANCY_RE.exec(html);
@@ -600,7 +679,7 @@ function parseVacancy(html) {
 }
 function vacancyJson(data) {
   var keys = Object.keys(data || {}).filter(function (k) {
-    return ["○", "×", "休"].indexOf(data[k]) >= 0;
+    return ["×", "休"].indexOf(data[k]) >= 0;
   }).sort();
   if (!keys.length) return "{}";
   return "{" + keys.map(function (k) {
@@ -614,7 +693,190 @@ function buildVacancy(html, data) {
     html.slice(m.index + m[0].length);
 }
 
-FIELD_IDS = FIELD_IDS.concat(TEXT_IDS);
+
+/* 追加メニュー枠: コース・お持ち帰り・巻物に2つずつ。
+   品名を入れた時だけ表示され、空っぽなら何も出ない。
+   データはページ内のEXTRA_MENU_DATA（JSON）に持ち、表示は静的HTMLとして
+   マーカーの前に生成する。初期値（全枠空）ではブロック自体が出ない。 */
+var EXTRA_DEFS = [
+  { key: "course", label: "コース", rate: 1.1,
+    marker: "            <!-- EXTRA-COURSE -->",
+    blockRe: /            <!-- extra-course:start -->[\s\S]*?            <!-- extra-course:end -->\n/ },
+  { key: "takeout", label: "お持ち帰り", rate: 1.08,
+    marker: "            <!-- EXTRA-TAKEOUT -->",
+    blockRe: /            <!-- extra-takeout:start -->[\s\S]*?            <!-- extra-takeout:end -->\n/ },
+  { key: "rolls", label: "巻物", rate: 1.08,
+    marker: "            <!-- EXTRA-ROLLS -->",
+    blockRe: /            <!-- extra-rolls:start -->[\s\S]*?            <!-- extra-rolls:end -->\n/ }
+];
+var EXTRA_IDS = [];
+EXTRA_DEFS.forEach(function (def) {
+  [1, 2].forEach(function (n) {
+    ["heading", "name", "price", "desc"].forEach(function (f) {
+      EXTRA_IDS.push("extra_" + def.key + "_" + n + "_" + f);
+    });
+  });
+});
+var EXTRA_DATA_RE = /var EXTRA_MENU_DATA = (\{[^\n]*\});/;
+
+function parseExtraData(html) {
+  var m = EXTRA_DATA_RE.exec(html);
+  if (!m) throw new Error("追加メニュー枠が見つかりません（先に追加枠付きのページを上げてください）");
+  var data;
+  try { data = JSON.parse(m[1]); } catch (e) { throw new Error("追加メニューのデータが読み取れません"); }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("追加メニューのデータが正しくありません");
+  }
+  Object.keys(data).forEach(function (k) {
+    if (!EXTRA_DEFS.some(function (d) { return d.key === k; })) {
+      throw new Error("追加メニューのデータが正しくありません: " + k);
+    }
+  });
+  EXTRA_DEFS.forEach(function (def) {
+    var items = data[def.key] || [];
+    if (!Array.isArray(items) || items.length > 2) {
+      throw new Error("追加メニューのデータが正しくありません: " + def.key);
+    }
+    items.forEach(function (it) {
+      if (it === null) return; /* 空の枠（位置を保つため） */
+      if (!it || typeof it.name !== "string" || !it.name.trim() ||
+          typeof it.price !== "number" || Math.floor(it.price) !== it.price || it.price <= 0 ||
+          (it.heading != null && typeof it.heading !== "string") ||
+          (it.desc != null && typeof it.desc !== "string")) {
+        throw new Error("追加メニューのデータが正しくありません: " + def.key);
+      }
+    });
+  });
+  return data;
+}
+function parseExtra(html, values) {
+  var data = parseExtraData(html);
+  EXTRA_DEFS.forEach(function (def) {
+    var items = data[def.key] || [];
+    [1, 2].forEach(function (n) {
+      var it = items[n - 1] || {};
+      var base = "extra_" + def.key + "_" + n + "_";
+      values[base + "heading"] = it.heading || "";
+      values[base + "name"] = it.name || "";
+      values[base + "price"] = it.price == null ? "" : it.price;
+      values[base + "desc"] = it.desc || "";
+    });
+  });
+}
+/* 追加枠のチェック。品名なしで他だけ入っている・値段が不正な時は止める */
+function validateExtra(values) {
+  for (var i = 0; i < EXTRA_DEFS.length; i++) {
+    var def = EXTRA_DEFS[i];
+    for (var n = 1; n <= 2; n++) {
+      var base = "extra_" + def.key + "_" + n + "_";
+      var name = String(values[base + "name"] || "").trim();
+      var heading = String(values[base + "heading"] || "").trim();
+      var desc = String(values[base + "desc"] || "").trim();
+      var priceRaw = values[base + "price"];
+      var priceStr = String(priceRaw == null ? "" : priceRaw).trim();
+      var label = def.label + "の追加枠" + n;
+      if (!name) {
+        if (heading || desc || priceStr) {
+          return "「" + label + "」に品名が入っていません。品名を入れるか、見出し・値段・説明文も空っぽにしてください。";
+        }
+        continue;
+      }
+      var ok = typeof priceRaw === "number"
+        ? isFinite(priceRaw) && Math.floor(priceRaw) === priceRaw && priceRaw > 0
+        : /^[0-9]+$/.test(priceStr) && Number(priceStr) > 0;
+      if (!ok) {
+        return "「" + label + "」の値段が正しくありません。1円単位の数字（小数なし）で入れてください。";
+      }
+    }
+  }
+  return null;
+}
+function collectExtra(values) {
+  var data = {};
+  EXTRA_DEFS.forEach(function (def) {
+    var items = [null, null];
+    [1, 2].forEach(function (n) {
+      var base = "extra_" + def.key + "_" + n + "_";
+      var name = String(values[base + "name"] || "").trim();
+      if (!name) return;
+      var it = {};
+      var heading = String(values[base + "heading"] || "").trim();
+      var desc = String(values[base + "desc"] || "").trim();
+      if (heading) it.heading = heading;
+      it.name = name;
+      it.price = Number(values[base + "price"]);
+      if (desc) it.desc = desc;
+      items[n - 1] = it;
+    });
+    while (items.length && items[items.length - 1] === null) items.pop();
+    if (items.length) data[def.key] = items;
+  });
+  return data;
+}
+function extraJson(data) {
+  return JSON.stringify(data).replace(/<\//g, "<\\/");
+}
+function extraItemHtml(def, it) {
+  var incl = inclOf(it.price, def.rate);
+  var desc = it.desc ? esc(it.desc).replace(/\n/g, "<br />") : "";
+  if (def.key === "course") {
+    return '            <div class="course-item">\n' +
+      '              <div class="dish">\n' +
+      "                <h3>" + esc(it.name) +
+        (it.heading ? '<span class="season">' + esc(it.heading) + "</span>" : "") + "</h3>\n" +
+      (desc ? "                <p>" + desc + "</p>\n" : "") +
+      "              </div>\n" +
+      '              <div class="price">' + fmt(it.price) + "円<small>税込" + fmt(incl) + "円・1名様</small></div>\n" +
+      "            </div>\n";
+  }
+  if (def.key === "takeout") {
+    return '            <div class="menu-item no-thumb">\n' +
+      '              <div class="dish">\n' +
+      "                <h4>" + esc(it.name) +
+        (it.heading ? '<span class="count">' + esc(it.heading) + "</span>" : "") + "</h4>\n" +
+      (desc ? "                <p>" + desc + "</p>\n" : "") +
+      "              </div>\n" +
+      '              <div class="price">' + fmt(it.price) + "円<small>税込" + fmt(incl) + "円</small></div>\n" +
+      "            </div>\n";
+  }
+  return '              <div class="row"><span>' + esc(it.name) +
+    (it.heading ? ' <span class="sub">' + esc(it.heading) + "</span>" : "") +
+    (desc ? '<span class="desc">' + desc + "</span>" : "") +
+    '</span><span class="yen">' + fmt(it.price) + "円<small>税込" + fmt(incl) + "円</small></span></div>\n";
+}
+function extraBlockHtml(def, items) {
+  items = items.filter(function (it) { return it; });
+  if (!items.length) return "";
+  var body = items.map(function (it) { return extraItemHtml(def, it); }).join("");
+  if (def.key === "rolls") {
+    body = '            <div class="maki-list">\n' + body + "            </div>\n";
+  }
+  return "            <!-- extra-" + def.key + ":start -->\n" + body +
+    "            <!-- extra-" + def.key + ":end -->\n";
+}
+function buildExtra(html, values) {
+  var data = collectExtra(values);
+  var m = EXTRA_DATA_RE.exec(html);
+  if (!m) throw new Error("追加メニュー枠が見つかりません");
+  html = html.slice(0, m.index) + "var EXTRA_MENU_DATA = " + extraJson(data) + ";" +
+    html.slice(m.index + m[0].length);
+  EXTRA_DEFS.forEach(function (def) {
+    var block = extraBlockHtml(def, data[def.key] || []);
+    var existing = def.blockRe.exec(html);
+    if (existing) {
+      html = html.slice(0, existing.index) + block +
+        html.slice(existing.index + existing[0].length);
+    } else if (block) {
+      if (html.indexOf(def.marker) < 0) {
+        throw new Error("追加メニューの入れる場所が見つかりません: " + def.label);
+      }
+      html = html.replace(def.marker, block + def.marker);
+    }
+  });
+  return html;
+}
+
+FIELD_IDS = FIELD_IDS.concat(TEXT_IDS).concat(EXTRA_IDS);
 
 /* ページ内の写真18枚の並び順（スロットのファイル名と対応） */
 var PHOTO_ORDER = ["hero-toro.jpg", "sashimi-box.jpg", "interior.jpg", "sake.jpg", "takeout-box.jpg", "jo.jpg", "tokujo.jpg", "daitokujo.jpg", "special.jpg", "toroakami.jpg", "toroakami-small.jpg", "bara.jpg", "tokujo-bara.jpg", "tokujo-maguro-bara.jpg", "maguro-bara.jpg", "anago-maki.jpg", "negitoro-maki.jpg", "saba.jpg"];
@@ -758,6 +1020,7 @@ function parsePage(html) {
 
   parseTexts(html, values);
   values.vacancy = parseVacancy(html);
+  parseExtra(html, values);
 
   var photos = [];
   var re = /src="(data:image[^"]+)"/g;
@@ -785,6 +1048,8 @@ function replacePhotoAt(html, index, newDataUrl, label) {
 function buildPage(values, templateHtml, photos) {
   var priceError = validatePrices(values);
   if (priceError) throw new Error(priceError);
+  var extraError = validateExtra(values);
+  if (extraError) throw new Error(extraError);
   var html = templateHtml;
   html = replaceBlockAfter(html, "<dt>営業時間</dt>", DD_RE,
     "<dd>" + esc(values.hours) + "</dd>", "営業時間");
@@ -792,6 +1057,7 @@ function buildPage(values, templateHtml, photos) {
     "<dd>" + esc(values.holiday) + "</dd>", "定休日");
   html = buildTexts(html, values);
   html = buildVacancy(html, values.vacancy || {});
+  html = buildExtra(html, values);
 
   PRICE_DEFS.forEach(function (def) {
     if (!def.anchor) return; /* take_special_max は special の中で使う */
@@ -841,7 +1107,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     PRICE_DEFS: PRICE_DEFS, PHOTO_ORDER: PHOTO_ORDER, TEXT_IDS: TEXT_IDS,
     parsePage: parsePage, buildPage: buildPage,
-    validatePrices: validatePrices, isBaseFresh: isBaseFresh,
+    validatePrices: validatePrices, validateExtra: validateExtra, isBaseFresh: isBaseFresh,
     encodeBase64Utf8: encodeBase64Utf8, publishErrorMessage: publishErrorMessage
   };
 }
@@ -876,6 +1142,15 @@ if (typeof document !== "undefined") {
       document.getElementById("publishBtn").disabled = busy;
     }
     function updateIncl() {
+      EXTRA_DEFS.forEach(function (def) {
+        [1, 2].forEach(function (n) {
+          var id = "extra_" + def.key + "_" + n + "_price";
+          var el = document.getElementById("incl_" + id);
+          if (!el) return;
+          var v = Number(document.getElementById(id).value || 0);
+          el.textContent = v > 0 ? "税込 " + fmt(inclOf(v, def.rate)) + "円" : "";
+        });
+      });
       PRICE_DEFS.forEach(function (def) {
         var el = document.getElementById("incl_" + def.id);
         if (!el) return;
@@ -896,7 +1171,7 @@ if (typeof document !== "undefined") {
     }
 
 
-    /* 空席グリッド: 今月＋翌月＋翌々月。タップで ○→×→休→無印 */
+    /* 空席グリッド: 今月＋翌月＋翌々月。タップで ○→×→休→○ */
     function vacancyKey(y, m, d) {
       return y + "-" + ("0" + (m + 1)).slice(-2) + "-" + ("0" + d).slice(-2);
     }
@@ -925,19 +1200,23 @@ if (typeof document !== "undefined") {
         for (var d = 1; d <= days; d++) {
           (function (yy, mm, dd) {
             var key = vacancyKey(yy, mm, dd);
-            var mark = currentVacancy[key] || "";
+            var date = new Date(yy, mm, dd);
+            var past = date < today;
+            /* 過ぎた日は印を表示せず、操作もできない（データ自体は残る） */
+            var mark = past ? "" : (currentVacancy[key] || "○");
             var btn = document.createElement("button");
             btn.type = "button";
-            btn.disabled = !enabled;
+            btn.disabled = !enabled || past;
             btn.className = "vac-day" +
               (mark === "○" ? " open" : mark === "×" ? " full" : mark === "休" ? " closed" : "") +
-              (new Date(yy, mm, dd).getTime() === today.getTime() ? " today" : "");
-            btn.setAttribute("aria-label", (mm + 1) + "月" + dd + "日 " + (mark || "未定"));
+              (date.getTime() === today.getTime() ? " today" : "") +
+              (past ? " past" : "");
+            btn.setAttribute("aria-label", (mm + 1) + "月" + dd + "日 " + (past ? "過去日" : mark));
             btn.innerHTML = '<span class="d">' + dd + '</span><span class="m">' + mark + "</span>";
             btn.addEventListener("click", function () {
-              var cur = currentVacancy[key] || "";
-              var next = cur === "" ? "○" : cur === "○" ? "×" : cur === "×" ? "休" : "";
-              if (next) currentVacancy[key] = next; else delete currentVacancy[key];
+              var cur = currentVacancy[key] || "○";
+              var next = cur === "○" ? "×" : cur === "×" ? "休" : "○";
+              if (next === "○") delete currentVacancy[key]; else currentVacancy[key] = next;
               renderVacancy(true);
             });
             grid.appendChild(btn);

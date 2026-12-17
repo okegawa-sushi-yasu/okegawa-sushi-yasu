@@ -558,6 +558,12 @@
       .maki-list .row .sub { color: var(--ink-faint); font-size: 12px; letter-spacing: 0.08em; }
       .maki-list .row .yen { font-weight: 600; white-space: nowrap; text-align: right; line-height: 1.55; }
       .maki-list .row .yen small { display: block; font-size: 11px; font-weight: 400; color: var(--ink-faint); letter-spacing: 0.1em; }
+      /* 追加メニュー枠（編集画面で入れた時だけ出る。写真なし） */
+      .menu-item.no-thumb { grid-template-columns: 1fr auto; grid-template-areas: "dish price"; }
+      @media (max-width: 560px) {
+        .menu-item.no-thumb { grid-template-columns: minmax(0, 1fr); grid-template-areas: "dish" "price"; }
+      }
+      .maki-list .row .desc { display: block; color: var(--ink-soft); font-size: 12.5px; letter-spacing: 0.06em; line-height: 1.8; }
       .takeout-cta { text-align: center; margin-top: 60px; }
       .takeout-note {
         max-width: 620px;
@@ -1012,6 +1018,7 @@
               </div>
               <div class="price">23,000円〜<small>時価・税込25,300円〜・1名様</small></div>
             </div>
+            <!-- EXTRA-COURSE -->
           </div>
           <ul class="notes">
             <li>昼・夜共通、2名様より承ります。ご同席の方は同一コースのご注文をお願いいたします。</li>
@@ -1118,6 +1125,7 @@
               <div class="price">4,500円<small>税込4,860円</small></div>
             </div>
 
+            <!-- EXTRA-TAKEOUT -->
             <div class="group-head">
               <h3>巻物</h3>
               <span class="line" aria-hidden="true"></span>
@@ -1148,6 +1156,7 @@
               <div class="row"><span>かんぴょう・かっぱ・なっとう</span><span class="yen">各450円<small>税込各486円</small></span></div>
             </div>
 
+            <!-- EXTRA-ROLLS -->
             <div class="group-head">
               <h3>鯖棒寿司</h3>
               <span class="line" aria-hidden="true"></span>
@@ -1206,7 +1215,7 @@
               <a class="btn" href="https://www.instagram.com/okegawa_sushiyasu/" target="_blank" rel="noopener">Instagramを開く<span class="arrow">→</span></a>
             </div>
           </div>
-          <!-- 空席カレンダー：○空席あり／×満席／休 休み／無印 未定。
+          <!-- 空席カレンダー：○空席あり（未入力日の既定）／×満席／休 休み。
                データは下のVACANCY_DATAだけ（顧客名などの情報は入れない）。
                編集画面で日付をタップして切り替え、「公開する」で反映する -->
           <div class="reserve-cal">
@@ -1217,6 +1226,7 @@
           </div>
           <script>
             var VACANCY_DATA = {};
+            var EXTRA_MENU_DATA = {};
             (function () {
               var root = document.getElementById('vacancyCalendar');
               if (!root) return;
@@ -1246,7 +1256,8 @@
                 }
                 for (var d = 1; d <= days; d++) {
                   var date = new Date(y, m, d);
-                  var mark = VACANCY_DATA[key(y, m, d)] || '';
+                  /* 過ぎた日は印を表示しない（データが残っていても無印に見せる） */
+                  var mark = date < today ? '' : (VACANCY_DATA[key(y, m, d)] || '○');
                   var cell = document.createElement('div');
                   cell.className = 'cal-day' +
                     (mark === '○' ? ' open' : mark === '×' ? ' full' : mark === '休' ? ' closed' : '') +
