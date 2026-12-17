@@ -64,6 +64,29 @@
     padding:22px 18px; margin-bottom:16px; font-size:26px; font-weight:bold; color:#b71c1c;
     line-height:1.7; text-align:center; }
   .steps .sub-step { font-size:19px; font-weight:normal; margin:4px 0 8px 1.2em; }
+  .publish-btn { background:#1e7d32; color:#fff; font-size:30px; }
+  details.backup, details.settings { background:#fff; border:2px solid #bbb; border-radius:16px; padding:14px 16px; margin:16px 0; }
+  details.backup summary, details.settings summary { font-size:19px; font-weight:bold; color:#555; cursor:pointer; }
+  .small-btn { display:block; width:100%; text-align:center; text-decoration:none; font-size:19px; font-weight:bold; padding:14px 12px; border-radius:12px; border:2px solid #999; background:#fff; color:#333; cursor:pointer; margin:12px 0; }
+  .small-btn:disabled { background:#eee; color:#999; cursor:default; }
+  .token-status { font-size:18px; font-weight:bold; color:#1e7d32; }
+  .vac-month { margin: 20px 0; }
+  .vac-month-name { font-size: 22px; font-weight: bold; text-align: center; margin-bottom: 8px; }
+  .vac-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .vac-dow { text-align: center; font-size: 15px; color: #777; }
+  .vac-day { border: 2px solid #ddd; border-radius: 10px; background: #fff; padding: 8px 0 6px;
+    font-size: 17px; line-height: 1.35; cursor: pointer; min-height: 62px; }
+  .vac-day .d { display: block; }
+  .vac-day .m { display: block; font-size: 24px; font-weight: bold; min-height: 1.35em; }
+  .vac-day.open { border-color: #1e7d32; background: #e8f3e8; }
+  .vac-day.open .m { color: #1e7d32; }
+  .vac-day.full { background: #f3f3f3; }
+  .vac-day.full .m { color: #888; }
+  .vac-day.closed { background: #efe6d8; }
+  .vac-day.closed .m { color: #8a5a2b; font-size: 19px; }
+  .vac-day.today { outline: 3px solid #d9a400; }
+  .vac-day:disabled { opacity: .55; cursor: default; }
+  input[type="password"] { width:100%; font-size:19px; padding:14px; border:2px solid #bbb; border-radius:12px; background:#fff; }
 </style>
 </head>
 <body>
@@ -73,15 +96,14 @@
     <div>1．直したいところを直す</div>
     <div>2．「出来上がりを見る（プレビュー）」ボタンで確認する</div>
     <div class="sub-step">別の画面で開きます。見終わったら戻ってきて、編集を続けられます</div>
-    <div>3．「ホームページを作る」ボタンで保存する</div>
-    <div class="sub-step">保存したファイル名が index.html か確認。index (1).html になっていたら、ダウンロードフォルダの古い index.html を消してからもう一度作る</div>
-    <div>4．「GitHubに上げる」ボタンで、そのファイル（index.html）を選んで、緑のボタンを押す</div>
-    <div>5．上げ終わったら、この編集画面は閉じる</div>
-    <div class="sub-step">次に直す時は、上げてから10分くらい待ってから、編集画面を開き直してください。上げた直後はホームページへの反映に時間がかかるため、その間にまた直すと、さっき上げた分が消えてしまうことがあります。編集は毎回、開き直してから始めてください</div>
+    <div>3．「公開する」ボタンを押す</div>
+    <div class="sub-step">ファイル探しはありません。押して確認で「OK」を押すだけです</div>
+    <div>4．公開できたら、この編集画面は閉じる</div>
+    <div class="sub-step">次に直す時は、公開してから10分くらい待ってから、編集画面を開き直してください。公開した直後はホームページへの反映に時間がかかるため、その間にまた直すと、さっき公開した分が消えてしまうことがあります。編集は毎回、開き直してから始めてください</div>
   </div>
   <div class="load-status" id="loadStatus">今のホームページを読み込んでいます…</div>
   <div class="load-error" id="loadError">今のホームページを読み込めませんでした。電波の良い所で開き直してください。それでもダメならGINに連絡を</div>
-  <p class="warn">下に出ている値段・写真は、今のホームページのものです。前回直して上げた分も入っています。上げていない編集は、閉じると消えます。<br>上げ終わったらこの画面は閉じてください。次に直す時は、上げてから10分くらい待って、開き直してから直してください（上げた直後に続けて直すと、さっき上げた分が消えることがあります）。</p>
+  <p class="warn">下に出ている値段・写真は、今のホームページのものです。前回直して上げた分も入っています。公開していない編集は、閉じると消えます。<br>公開できたらこの画面は閉じてください。次に直す時は、公開してから10分くらい待って、開き直してから直してください（公開した直後に続けて直すと、さっき公開した分が消えることがあります）。</p>
 
   <section>
     <h2>お店の情報</h2>
@@ -128,9 +150,87 @@
     <div class="price-row"><span class="name">かんぴょう・かっぱ・なっとう（各）</span><input type="number" inputmode="numeric" id="roll_kanpyo"><span class="yen">円</span><span class="incl" id="incl_roll_kanpyo"></span></div>
   </section>
 
+
+  <section>
+    <h2>空席カレンダー</h2>
+    <p>日付を押すたびに <strong>○（空席あり）→ ×（満席）→ 休（休み）→ 無印（未定）</strong> と切り替わります。今月から3か月分です。お客さんの名前などは入れないでください（○×休だけです）。</p>
+    <div id="vacancyEditor"></div>
+  </section>
+
+  <section>
+    <h2>文章を変える</h2>
+    <p class="note">ホームページの文章です。改行すると、その場所で改行されます。見た目（色・配置）は変わりません。</p>
+    <label for="text_kokoro_heading">心構え・見出し</label>
+    <input type="text" id="text_kokoro_heading">
+    <label for="text_kokoro_lead">心構え・大きな文</label>
+    <textarea id="text_kokoro_lead"></textarea>
+    <label for="text_kokoro_body1">心構え・本文1</label>
+    <textarea id="text_kokoro_body1"></textarea>
+    <label for="text_kokoro_body2">心構え・本文2</label>
+    <textarea id="text_kokoro_body2"></textarea>
+    <label for="text_feature_body1">おまかせ・説明文1</label>
+    <textarea id="text_feature_body1"></textarea>
+    <label for="text_feature_body2">おまかせ・説明文2</label>
+    <textarea id="text_feature_body2"></textarea>
+    <label for="text_course_kihon_desc">基本コース・説明</label>
+    <input type="text" id="text_course_kihon_desc">
+    <label for="text_course_omakase_desc">おまかせ・説明</label>
+    <input type="text" id="text_course_omakase_desc">
+    <label for="text_course_tokubetsu_desc">特別コース・説明</label>
+    <input type="text" id="text_course_tokubetsu_desc">
+    <label for="text_course_maguro_desc">鮪スペシャル・説明</label>
+    <input type="text" id="text_course_maguro_desc">
+    <label for="text_why_heading">「なぜ2日前」・見出し</label>
+    <input type="text" id="text_why_heading">
+    <label for="text_why_lead">「なぜ2日前」・最初の文</label>
+    <textarea id="text_why_lead"></textarea>
+    <label for="text_why_item_heading">「なぜ2日前」・小見出し</label>
+    <input type="text" id="text_why_item_heading">
+    <label for="text_why_item_body">「なぜ2日前」・本文</label>
+    <textarea id="text_why_item_body"></textarea>
+    <label for="text_why_close1">「なぜ2日前」・締めの文（1行目）</label>
+    <textarea id="text_why_close1"></textarea>
+    <label for="text_why_close_strong">「なぜ2日前」・締めの太字</label>
+    <input type="text" id="text_why_close_strong">
+    <label for="text_why_close2">「なぜ2日前」・締めの文（太字の後）</label>
+    <input type="text" id="text_why_close2">
+    <label for="text_line_name">LINEカード・見出し</label>
+    <input type="text" id="text_line_name">
+    <label for="text_line_body">LINEカード・本文</label>
+    <textarea id="text_line_body"></textarea>
+    <label for="text_insta_name">Instagramカード・見出し</label>
+    <input type="text" id="text_insta_name">
+    <label for="text_insta_body">Instagramカード・本文</label>
+    <textarea id="text_insta_body"></textarea>
+    <label for="text_info_name">店舗情報・店名</label>
+    <input type="text" id="text_info_name">
+    <label for="text_info_address">店舗情報・住所</label>
+    <input type="text" id="text_info_address">
+    <label for="text_info_station">店舗情報・住所の下（駅から）</label>
+    <input type="text" id="text_info_station">
+    <label for="text_info_seats">店舗情報・席数</label>
+    <input type="text" id="text_info_seats">
+    <label for="text_info_seats_sub">店舗情報・席数の補足</label>
+    <input type="text" id="text_info_seats_sub">
+    <label for="text_info_parking">店舗情報・駐車場</label>
+    <input type="text" id="text_info_parking">
+    <label for="text_info_payment">店舗情報・お支払い</label>
+    <input type="text" id="text_info_payment">
+    <label for="text_info_smoking">店舗情報・喫煙</label>
+    <input type="text" id="text_info_smoking">
+    <label for="text_info_smoking_sub">店舗情報・喫煙の補足</label>
+    <input type="text" id="text_info_smoking_sub">
+    <label for="text_info_reserve">店舗情報・ご予約</label>
+    <input type="text" id="text_info_reserve">
+    <label for="text_info_reserve_sub">店舗情報・ご予約の補足</label>
+    <textarea id="text_info_reserve_sub"></textarea>
+    <label for="text_info_note">店舗情報・備考</label>
+    <textarea id="text_info_note"></textarea>
+  </section>
+
   <section>
     <h2>写真を変える（全部で18枚）</h2>
-    <p>今出ている写真が下に表示されています。変えたい写真のところだけ、新しい写真を選んでください。選ばなかった写真は今のままです。選んだ写真は「出来上がりを見る（プレビュー）」と「ホームページを作る」で、ページの中に一緒に入ります。別々に上げる必要はありません。</p>
+    <p>今出ている写真が下に表示されています。変えたい写真のところだけ、新しい写真を選んでください。選ばなかった写真は今のままです。選んだ写真は「出来上がりを見る（プレビュー）」と「公開する」で、ページの中に一緒に入ります。別々に上げる必要はありません。</p>
     <div class="photo-slot" data-filename="hero-toro.jpg">
       <h3>トップの鮪</h3>
       <input type="file" id="photo-file-hero-toro" accept="image/*" aria-label="トップの鮪の写真を選ぶ">
@@ -243,15 +343,29 @@
 
   <button class="big-btn preview-btn" id="previewBtn" type="button">出来上がりを見る（プレビュー）</button>
   <a class="big-btn" id="previewFallback" href="#" target="_blank" rel="noopener">ここを押して出来上がりを見る</a>
-  <button class="big-btn make" id="makeBtn" type="button">ホームページを作る</button>
-  <a class="big-btn upload" href="https://github.com/okegawa-sushi-yasu/okegawa-sushi-yasu/upload/main" target="_blank" rel="noopener">GitHubに上げる</a>
-  <p class="note">まず「出来上がりを見る（プレビュー）」で確認してください。別の画面で開くので、見終わったら戻って編集を続けられます。良ければ「ホームページを作る」を押すと index.html が保存されます（今のホームページのデザインのまま、直したところだけ変わります）。保存したファイル名が index.html か確認してください。index (1).html になっていたら、ダウンロードフォルダの古い index.html を消してからもう一度作ってください。次に「GitHubに上げる」を押して、そのファイルを選んで緑のボタンを押してください。上げ終わったらこの画面は閉じてください。次に直す時は、上げてから10分くらい待って、開き直してから直してください（上げた直後に続けて直すと、さっき上げた分が消えることがあります）。</p>
+  <button class="big-btn publish-btn" id="publishBtn" type="button">公開する</button>
+  <p class="note">まず「出来上がりを見る（プレビュー）」で確認してください。別の画面で開くので、見終わったら戻って編集を続けられます。良ければ「公開する」を押してください。ファイル探しはありません。そのままホームページに反映されます（反映まで数分かかります）。公開できたらこの画面は閉じてください。次に直す時は、公開してから10分くらい待って、開き直してから直してください（公開した直後に続けて直すと、さっき公開した分が消えることがあります）。</p>
+  <details class="settings" id="tokenSettings">
+    <summary>設定（鍵の入力・最初だけ）</summary>
+    <p class="note">公開するための鍵を入れる場所です。最初に1回だけ入れてください。鍵はこのスマホ・このブラウザの中だけに保存されます。他の人には送らないでください。</p>
+    <p class="token-status" id="tokenStatus"></p>
+    <label for="tokenInput">鍵（貼り付け）</label>
+    <input type="password" id="tokenInput" autocomplete="off" placeholder="鍵をここに貼り付け">
+    <button class="small-btn" id="tokenSaveBtn" type="button">鍵を保存する</button>
+    <button class="small-btn" id="tokenDeleteBtn" type="button">保存した鍵を消す</button>
+  </details>
+  <details class="backup">
+    <summary>予備（ファイルで上げる方法）</summary>
+    <p class="note">普段は使いません。「公開する」が使えない時だけの予備です。「ホームページを作る」で index.html を保存し、「GitHubに上げる」でそのファイルを選んで緑のボタンを押します。保存したファイル名が index (1).html になっていたら、ダウンロードフォルダの古い index.html を消してからもう一度作ってください。</p>
+    <button class="small-btn" id="makeBtn" type="button">ホームページを作る</button>
+    <a class="small-btn" href="https://github.com/okegawa-sushi-yasu/okegawa-sushi-yasu/upload/main" target="_blank" rel="noopener">GitHubに上げる</a>
+  </details>
   <button class="reset-btn" id="resetBtn" type="button">今のホームページの値に戻す</button>
 </main>
 
 <script>
 "use strict";
-/* 鮨やす ホームページ編集 v8（プレビュー付き）
+/* 鮨やす ホームページ編集 完成版（直接公開・プレビュー・空席・文章編集付き）
    起動時に今公開されているホームページを読み込み、それを土台にする。
    だから前回直して上げた値段・写真・営業時間・お知らせは、そのまま残る。
    読み込めなかった時は、古い土台で作ることはせず、生成を止める。
@@ -260,6 +374,34 @@
    （プレビューは上げるものではないので比べない。比べると待ち時間が入り、
    別画面が開けなくなる恐れもあるため。最終確認は作る時に必ず行う。） */
 var PAGE_URL = "https://okegawa-sushi-yasu.github.io/okegawa-sushi-yasu/";
+var GITHUB_API_URL = "https://api.github.com/repos/okegawa-sushi-yasu/okegawa-sushi-yasu/contents/index.html";
+var TOKEN_STORAGE_KEY = "sushiYasuEditorToken";
+
+/* UTF-8の文字列をbase64にする（GitHub APIへ送る形）。大きなページでも
+   一度に変換せず、少しずつ処理してスマホで止まらないようにする。 */
+function encodeBase64Utf8(text) {
+  var bytes = new TextEncoder().encode(text);
+  var binary = "";
+  var chunkSize = 0x8000;
+  for (var i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+/* 公開で失敗した時の、弟にも分かる言い方 */
+function publishErrorMessage(status) {
+  if (status === 401 || status === 403) {
+    return "鍵が切れているか権限がありません。鍵を作り直してください（手順書参照）";
+  }
+  if (status === 409 || status === 422) {
+    return "ページが変わっています。閉じて10分待って開き直してください";
+  }
+  if (status === 404) {
+    return "公開先が見つかりませんでした。鍵の権限か、リポジトリの指定を確認してください（手順書参照）";
+  }
+  return "公開できませんでした（エラー " + status + "）。電波の良い所でもう一度試してください。それでもダメならGINに連絡してください。";
+}
 
 var PRICE_DEFS = [
     { id: "course_kihon", rate: 1.1, anchor: "<h3>基本コース</h3>", format: "course" },
@@ -317,6 +459,162 @@ var PRICE_NAMES = {
 };
 
 var FIELD_IDS = ["hours", "holiday", "notice"].concat(PRICE_DEFS.map(function (d) { return d.id; }));
+
+/* 文章の入力欄。anchor（目印）の後ろにある、形式に合うブロックだけを
+   差し替えるので、同じ文言が他の場所にあっても巻き込まない。
+   kind: tag=タグの中身そのまま / br=改行を<br />に / sub=補足<span>付き /
+         address=住所（地図リンク付き） */
+var TEXT_DEFS = [
+  { id: "text_kokoro_heading", anchor: '<span class="en">About</span>', re: /<h2>[\s\S]*?<\/h2>/, open: "<h2>", close: "</h2>", kind: "tag" },
+  { id: "text_kokoro_lead", anchor: '<p class="intro-lead">', re: /<p class="intro-lead">[\s\S]*?<\/p>/, open: '<p class="intro-lead">', close: "</p>", kind: "br" },
+  { id: "text_kokoro_body1", anchor: '<div class="intro-body">', re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "br" },
+  { id: "text_kokoro_body2", anchor: '<div class="intro-body">', re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "br", nth: 1 },
+  { id: "text_feature_body1", anchor: '<div class="feature-rule"', re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "br" },
+  { id: "text_feature_body2", anchor: '<div class="feature-rule"', re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "br", nth: 1 },
+  { id: "text_course_kihon_desc", anchor: "<h3>基本コース</h3>", re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "tag" },
+  { id: "text_course_omakase_desc", anchor: "<h3>おまかせ</h3>", re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "tag" },
+  { id: "text_course_tokubetsu_desc", anchor: "<h3>特別コース", re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "tag" },
+  { id: "text_course_maguro_desc", anchor: "<h3>鮪スペシャル", re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "tag" },
+  { id: "text_why_heading", anchor: '<div class="reserve-why">', re: /<h3>[\s\S]*?<\/h3>/, open: "<h3>", close: "</h3>", kind: "tag" },
+  { id: "text_why_lead", anchor: '<p class="why-lead">', re: /<p class="why-lead">[\s\S]*?<\/p>/, open: '<p class="why-lead">', close: "</p>", kind: "br" },
+  { id: "text_why_item_heading", anchor: '<div class="why-item why-item-single">', re: /<h4>[\s\S]*?<\/h4>/, open: "<h4>", close: "</h4>", kind: "tag" },
+  { id: "text_why_item_body", anchor: '<div class="why-item why-item-single">', re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "br" },
+  { id: "text_line_name", anchor: '<div class="reserve-cards" id="reserve-cards">', re: /<div class="name">[\s\S]*?<\/div>/, open: '<div class="name">', close: "</div>", kind: "tag" },
+  { id: "text_line_body", anchor: '<div class="reserve-cards" id="reserve-cards">', re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "br" },
+  { id: "text_insta_name", anchor: "INSTAGRAM</div>", re: /<div class="name">[\s\S]*?<\/div>/, open: '<div class="name">', close: "</div>", kind: "tag" },
+  { id: "text_insta_body", anchor: "INSTAGRAM</div>", re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "br" },
+  { id: "text_info_name", anchor: "<dt>店名</dt>", re: /<dd>[\s\S]*?<\/dd>/, open: "<dd>", close: "</dd>", kind: "tag" },
+  { id: "text_info_parking", anchor: "<dt>駐車場</dt>", start: '<dl class="info-table">', re: /<dd>[\s\S]*?<\/dd>/, open: "<dd>", close: "</dd>", kind: "tag" },
+  { id: "text_info_payment", anchor: "<dt>お支払い</dt>", re: /<dd>[\s\S]*?<\/dd>/, open: "<dd>", close: "</dd>", kind: "tag" },
+  { id: "text_info_note", anchor: "<dt>備考</dt>", re: /<dd>[\s\S]*?<\/dd>/, open: "<dd>", close: "</dd>", kind: "br" }
+];
+/* 補足（小さい文字）付きの店舗情報行: 本体と補足を別入力欄にする */
+var INFO_SUB_DEFS = [
+  { mainId: "text_info_seats", subId: "text_info_seats_sub", anchor: "<dt>席数</dt>" },
+  { mainId: "text_info_smoking", subId: "text_info_smoking_sub", anchor: "<dt>喫煙</dt>" },
+  { mainId: "text_info_reserve", subId: "text_info_reserve_sub", anchor: "<dt>ご予約</dt>" }
+];
+var TEXT_IDS = TEXT_DEFS.map(function (d) { return d.id; })
+  .concat(["text_why_close1", "text_why_close_strong", "text_why_close2",
+    "text_info_address", "text_info_station"])
+  .concat(INFO_SUB_DEFS.reduce(function (a, d) { return a.concat([d.mainId, d.subId]); }, []));
+
+function findNthBlockAfter(html, anchor, re, nth, label) {
+  var a = html.indexOf(anchor);
+  if (a < 0) throw new Error("場所が見つかりません: " + label);
+  var rest = html.slice(a);
+  var flags = re.flags.indexOf("g") >= 0 ? re.flags : re.flags + "g";
+  var globalRe = new RegExp(re.source, flags);
+  var m, i = 0;
+  while ((m = globalRe.exec(rest)) !== null) {
+    if (i === (nth || 0)) return { index: a + m.index, text: m[0] };
+    i++;
+  }
+  throw new Error("元の文が見つかりません: " + label);
+}
+function innerOf(block, def) {
+  var inner = block.slice(def.open.length, block.length - def.close.length);
+  if (def.kind === "br") inner = inner.replace(/<br \/>/g, "\n");
+  return unesc(inner);
+}
+function blockOf(def, value) {
+  var inner = esc(String(value == null ? "" : value));
+  if (def.kind === "br") inner = inner.replace(/\n/g, "<br />");
+  return def.open + inner + def.close;
+}
+var WHY_CLOSE_RE = /<p class="why-close">([\s\S]*?)<br \/><strong>([\s\S]*?)<\/strong>([\s\S]*?)<\/p>/;
+var ADDRESS_RE = /<dd>([^<]*)<a class="map-link" href="([^"]*)"([^>]*)>地図を見る<\/a><br \/><span class="sub">([\s\S]*?)<\/span><\/dd>/;
+var INFO_SUB_RE = /<dd>([^<]*)<span class="sub">([\s\S]*?)<\/span><\/dd>/;
+
+function parseTexts(html, values) {
+  TEXT_DEFS.forEach(function (def) {
+    var src = def.start ? html.slice(html.indexOf(def.start)) : html;
+    var block = findNthBlockAfter(src, def.anchor, def.re, def.nth || 0, def.id).text;
+    values[def.id] = innerOf(block, def);
+  });
+  var wc = WHY_CLOSE_RE.exec(html);
+  if (!wc) throw new Error("締めの文が読み取れません");
+  values.text_why_close1 = unesc(wc[1].replace(/<br \/>/g, "\n"));
+  values.text_why_close_strong = unesc(wc[2]);
+  values.text_why_close2 = unesc(wc[3]);
+  var addr = findBlockAfter(html, "<dt>住所</dt>", DD_RE, "住所").text;
+  var am = ADDRESS_RE.exec(addr);
+  if (!am) throw new Error("住所が読み取れません");
+  values.text_info_address = unesc(am[1]);
+  values.text_info_station = unesc(am[4]);
+  INFO_SUB_DEFS.forEach(function (def) {
+    var block = findBlockAfter(html.slice(html.indexOf('<dl class="info-table">')), def.anchor, DD_RE, def.mainId).text;
+    var m = INFO_SUB_RE.exec(block);
+    if (!m) throw new Error("店舗情報が読み取れません: " + def.mainId);
+    values[def.mainId] = unesc(m[1]);
+    values[def.subId] = unesc(m[2]);
+  });
+}
+function buildTexts(html, values) {
+  TEXT_DEFS.forEach(function (def) {
+    var offset = def.start ? html.indexOf(def.start) : 0;
+    var found0 = findNthBlockAfter(html.slice(offset), def.anchor, def.re, def.nth || 0, def.id);
+    var found = { index: offset + found0.index, text: found0.text };
+    html = html.slice(0, found.index) + blockOf(def, values[def.id]) +
+      html.slice(found.index + found.text.length);
+  });
+  var wc = WHY_CLOSE_RE.exec(html);
+  if (!wc) throw new Error("締めの文が見つかりません");
+  var closeBlock = '<p class="why-close">' +
+    esc(String(values.text_why_close1 || "")).replace(/\n/g, "<br />") +
+    "<br /><strong>" + esc(String(values.text_why_close_strong || "")) + "</strong>" +
+    esc(String(values.text_why_close2 || "")) + "</p>";
+  html = html.slice(0, wc.index) + closeBlock + html.slice(wc.index + wc[0].length);
+  var addrFound = findBlockAfter(html, "<dt>住所</dt>", DD_RE, "住所");
+  var am = ADDRESS_RE.exec(addrFound.text);
+  if (!am) throw new Error("住所が見つかりません");
+  var addrBlock = "<dd>" + esc(String(values.text_info_address || "")) +
+    '<a class="map-link" href="' + am[2] + '"' + am[3] + ">地図を見る</a><br />" +
+    '<span class="sub">' + esc(String(values.text_info_station || "")) + "</span></dd>";
+  html = html.slice(0, addrFound.index) + addrBlock +
+    html.slice(addrFound.index + addrFound.text.length);
+  INFO_SUB_DEFS.forEach(function (def) {
+    var offset = html.indexOf('<dl class="info-table">');
+    var found0 = findBlockAfter(html.slice(offset), def.anchor, DD_RE, def.mainId);
+    var found = { index: offset + found0.index, text: found0.text };
+    var block = "<dd>" + esc(String(values[def.mainId] || "")) +
+      '<span class="sub">' + esc(String(values[def.subId] || "")) + "</span></dd>";
+    html = html.slice(0, found.index) + block + html.slice(found.index + found.text.length);
+  });
+  return html;
+}
+
+/* 空席データ（○×休のみ。顧客情報は入れない設計） */
+var VACANCY_RE = /var VACANCY_DATA = (\{[^}]*\});/;
+function parseVacancy(html) {
+  var m = VACANCY_RE.exec(html);
+  if (!m) throw new Error("空席カレンダーが見つかりません（先にカレンダー付きページを上げてください）");
+  var data;
+  try { data = JSON.parse(m[1]); } catch (e) { throw new Error("空席データが読み取れません"); }
+  Object.keys(data).forEach(function (k) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || ["○", "×", "休"].indexOf(data[k]) < 0) {
+      throw new Error("空席データが正しくありません: " + k);
+    }
+  });
+  return data;
+}
+function vacancyJson(data) {
+  var keys = Object.keys(data || {}).filter(function (k) {
+    return ["○", "×", "休"].indexOf(data[k]) >= 0;
+  }).sort();
+  if (!keys.length) return "{}";
+  return "{" + keys.map(function (k) {
+    return JSON.stringify(k) + ":" + JSON.stringify(data[k]);
+  }).join(",") + "}";
+}
+function buildVacancy(html, data) {
+  var m = VACANCY_RE.exec(html);
+  if (!m) throw new Error("空席カレンダーが見つかりません");
+  return html.slice(0, m.index) + "var VACANCY_DATA = " + vacancyJson(data) + ";" +
+    html.slice(m.index + m[0].length);
+}
+
+FIELD_IDS = FIELD_IDS.concat(TEXT_IDS);
 
 /* ページ内の写真18枚の並び順（スロットのファイル名と対応） */
 var PHOTO_ORDER = ["hero-toro.jpg", "sashimi-box.jpg", "interior.jpg", "sake.jpg", "takeout-box.jpg", "jo.jpg", "tokujo.jpg", "daitokujo.jpg", "special.jpg", "toroakami.jpg", "toroakami-small.jpg", "bara.jpg", "tokujo-bara.jpg", "tokujo-maguro-bara.jpg", "maguro-bara.jpg", "anago-maki.jpg", "negitoro-maki.jpg", "saba.jpg"];
@@ -458,6 +756,9 @@ function parsePage(html) {
     values.notice = "";
   }
 
+  parseTexts(html, values);
+  values.vacancy = parseVacancy(html);
+
   var photos = [];
   var re = /src="(data:image[^"]+)"/g;
   var m;
@@ -489,6 +790,8 @@ function buildPage(values, templateHtml, photos) {
     "<dd>" + esc(values.hours) + "</dd>", "営業時間");
   html = replaceBlockAfter(html, "<dt>定休日</dt>", DD_RE,
     "<dd>" + esc(values.holiday) + "</dd>", "定休日");
+  html = buildTexts(html, values);
+  html = buildVacancy(html, values.vacancy || {});
 
   PRICE_DEFS.forEach(function (def) {
     if (!def.anchor) return; /* take_special_max は special の中で使う */
@@ -536,9 +839,10 @@ function buildPage(values, templateHtml, photos) {
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
-    PRICE_DEFS: PRICE_DEFS, PHOTO_ORDER: PHOTO_ORDER,
+    PRICE_DEFS: PRICE_DEFS, PHOTO_ORDER: PHOTO_ORDER, TEXT_IDS: TEXT_IDS,
     parsePage: parsePage, buildPage: buildPage,
-    validatePrices: validatePrices, isBaseFresh: isBaseFresh
+    validatePrices: validatePrices, isBaseFresh: isBaseFresh,
+    encodeBase64Utf8: encodeBase64Utf8, publishErrorMessage: publishErrorMessage
   };
 }
 
@@ -548,6 +852,8 @@ if (typeof document !== "undefined") {
     var loadedValues = null;  /* 読み込んだ時点の値（戻す用） */
     var loadFailed = false;
     var chosenPhotos = {};
+    var currentVacancy = {};
+    var loadedVacancy = {};
     var photoPending = 0;
 
     var statusEl = document.getElementById("loadStatus");
@@ -559,6 +865,7 @@ if (typeof document !== "undefined") {
         el.disabled = !enabled;
       });
       document.getElementById("resetBtn").disabled = !enabled;
+      renderVacancy(enabled);
     }
     /* 写真の読み込み中と、作る前の確認中は、プレビューと生成を止める */
     var making = false;
@@ -566,6 +873,7 @@ if (typeof document !== "undefined") {
       var busy = photoPending > 0 || making;
       document.getElementById("previewBtn").disabled = busy;
       document.getElementById("makeBtn").disabled = busy;
+      document.getElementById("publishBtn").disabled = busy;
     }
     function updateIncl() {
       PRICE_DEFS.forEach(function (def) {
@@ -586,6 +894,60 @@ if (typeof document !== "undefined") {
       errorEl.style.display = "block";
       setInputsEnabled(false);
     }
+
+
+    /* 空席グリッド: 今月＋翌月＋翌々月。タップで ○→×→休→無印 */
+    function vacancyKey(y, m, d) {
+      return y + "-" + ("0" + (m + 1)).slice(-2) + "-" + ("0" + d).slice(-2);
+    }
+    function renderVacancy(enabled) {
+      var root = document.getElementById("vacancyEditor");
+      root.innerHTML = "";
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var dow = ["日", "月", "火", "水", "木", "金", "土"];
+      for (var k = 0; k < 3; k++) {
+        var first = new Date(today.getFullYear(), today.getMonth() + k, 1);
+        var y = first.getFullYear(), m = first.getMonth();
+        var days = new Date(y, m + 1, 0).getDate();
+        var month = document.createElement("div");
+        month.className = "vac-month";
+        var name = document.createElement("div");
+        name.className = "vac-month-name";
+        name.textContent = y + "年" + (m + 1) + "月";
+        month.appendChild(name);
+        var grid = document.createElement("div");
+        grid.className = "vac-grid";
+        dow.forEach(function (w) {
+          var c = document.createElement("div");
+          c.className = "vac-dow"; c.textContent = w; grid.appendChild(c);
+        });
+        for (var i = 0; i < first.getDay(); i++) grid.appendChild(document.createElement("div"));
+        for (var d = 1; d <= days; d++) {
+          (function (yy, mm, dd) {
+            var key = vacancyKey(yy, mm, dd);
+            var mark = currentVacancy[key] || "";
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.disabled = !enabled;
+            btn.className = "vac-day" +
+              (mark === "○" ? " open" : mark === "×" ? " full" : mark === "休" ? " closed" : "") +
+              (new Date(yy, mm, dd).getTime() === today.getTime() ? " today" : "");
+            btn.setAttribute("aria-label", (mm + 1) + "月" + dd + "日 " + (mark || "未定"));
+            btn.innerHTML = '<span class="d">' + dd + '</span><span class="m">' + mark + "</span>";
+            btn.addEventListener("click", function () {
+              var cur = currentVacancy[key] || "";
+              var next = cur === "" ? "○" : cur === "○" ? "×" : cur === "×" ? "休" : "";
+              if (next) currentVacancy[key] = next; else delete currentVacancy[key];
+              renderVacancy(true);
+            });
+            grid.appendChild(btn);
+          })(y, m, d);
+        }
+        month.appendChild(grid);
+        root.appendChild(month);
+      }
+    }
+    renderVacancy(false);
 
     /* 写真スロット: 今の写真を出しておき、選んだ時だけ差し替える */
     var slots = {};
@@ -663,8 +1025,10 @@ if (typeof document !== "undefined") {
 
     document.getElementById("resetBtn").addEventListener("click", function () {
       if (!loadedValues) return;
-      if (!confirm("今のホームページの値に戻しますか？（選んだ写真も元に戻ります）")) return;
+      if (!confirm("今のホームページの値に戻しますか？（空席・選んだ写真も元に戻ります）")) return;
       fillInputs(loadedValues);
+      currentVacancy = Object.assign({}, loadedVacancy);
+      renderVacancy(true);
       chosenPhotos = {};
       PHOTO_ORDER.forEach(function (filename) {
         var slot = slots[filename];
@@ -690,6 +1054,7 @@ if (typeof document !== "undefined") {
       }
       var values = {};
       FIELD_IDS.forEach(function (id) { values[id] = document.getElementById(id).value; });
+      values.vacancy = Object.assign({}, currentVacancy);
       if (!String(values.hours).trim() || !String(values.holiday).trim()) {
         alert("営業時間と定休日が空っぽです。確認してください。");
         return null;
@@ -728,6 +1093,142 @@ if (typeof document !== "undefined") {
         fallback.style.display = "none";
         try { opened.opener = null; } catch (e) { /* 失敗しても表示はできる */ }
       }
+    });
+
+
+    /* ===== 直接公開（鍵はこの端末のlocalStorageだけに保存） ===== */
+    function getSavedToken() {
+      try { return localStorage.getItem(TOKEN_STORAGE_KEY) || ""; }
+      catch (e) { return ""; }
+    }
+    function refreshTokenStatus() {
+      var el = document.getElementById("tokenStatus");
+      el.textContent = getSavedToken()
+        ? "鍵は入っています。普段はここを触らなくて大丈夫です。"
+        : "鍵はまだ入っていません。最初に1回だけ、下に貼って保存してください。";
+    }
+    document.getElementById("tokenSaveBtn").addEventListener("click", function () {
+      var input = document.getElementById("tokenInput");
+      var token = input.value.trim();
+      if (!token) { alert("鍵が空っぽです。鍵を貼ってから保存してください。"); return; }
+      try {
+        localStorage.setItem(TOKEN_STORAGE_KEY, token);
+      } catch (e) {
+        alert("鍵を保存できませんでした。このブラウザの設定を確認してください。");
+        return;
+      }
+      input.value = "";
+      refreshTokenStatus();
+      alert("鍵を保存しました。次からは「公開する」ボタンだけで公開できます。");
+    });
+    document.getElementById("tokenDeleteBtn").addEventListener("click", function () {
+      if (!confirm("保存した鍵を消しますか？（消すと、もう一度入れるまで公開できません）")) return;
+      try { localStorage.removeItem(TOKEN_STORAGE_KEY); } catch (e) { /* 消せなくても表示は更新する */ }
+      document.getElementById("tokenInput").value = "";
+      refreshTokenStatus();
+      alert("保存した鍵を消しました。");
+    });
+    refreshTokenStatus();
+
+    document.getElementById("publishBtn").addEventListener("click", function () {
+      if (making) return;
+      if (buildCurrentPage() === null) return;
+      var token = getSavedToken();
+      if (!token) {
+        var settings = document.getElementById("tokenSettings");
+        settings.open = true;
+        settings.scrollIntoView();
+        document.getElementById("tokenInput").focus();
+        alert("公開するための鍵がまだ入っていません。下の設定欄に鍵を貼って「鍵を保存する」を押してください。（最初に1回だけです）");
+        return;
+      }
+      if (!confirm("この内容で公開しますか？\n「出来上がりを見る（プレビュー）」で確認済みなら、OKを押してください。")) return;
+
+      making = true;
+      updateMakeButtons();
+      var publishBtn = document.getElementById("publishBtn");
+      var publishBtnText = publishBtn.textContent;
+      publishBtn.textContent = "公開しています…少し待ってください";
+      function donePublishing() {
+        making = false;
+        publishBtn.textContent = publishBtnText;
+        updateMakeButtons();
+      }
+      function githubHeaders() {
+        return {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer " + token,
+          "X-GitHub-Api-Version": "2022-11-28"
+        };
+      }
+      function httpError(status) {
+        var err = new Error("HTTP " + status);
+        err.status = status;
+        return err;
+      }
+
+      /* 公開前に、今公開されているページを読み直して土台と比べる。
+         開いた後に更新されていたら、古い土台で上書きしない。 */
+      fetch(PAGE_URL + "?v=" + Date.now(), { cache: "no-store" })
+        .then(function (res) {
+          if (!res.ok) throw httpError(res.status);
+          return res.text();
+        })
+        .then(function (freshHtml) {
+          if (!isBaseFresh(baseHtml, freshHtml)) {
+            var err = new Error("stale base");
+            err.userMessage = "ページが変わっています。閉じて10分待って開き直してください";
+            throw err;
+          }
+          /* 現在のindex.htmlのSHAを取る（更新に必要） */
+          return fetch(GITHUB_API_URL + "?ref=main", {
+            headers: githubHeaders(), cache: "no-store"
+          });
+        })
+        .then(function (res) {
+          if (!res.ok) throw httpError(res.status);
+          return res.json();
+        })
+        .then(function (current) {
+          if (!current || !current.sha) throw httpError(404);
+          /* 確認の間に直していた場合に備え、ここでもう一度作る */
+          var page = buildCurrentPage();
+          if (page === null) {
+            var err = new Error("build failed");
+            err.userMessage = "";
+            throw err;
+          }
+          return fetch(GITHUB_API_URL, {
+            method: "PUT",
+            headers: Object.assign({ "Content-Type": "application/json" }, githubHeaders()),
+            body: JSON.stringify({
+              message: "ホームページを更新（編集画面から）",
+              content: encodeBase64Utf8(page),
+              sha: current.sha,
+              branch: "main"
+            })
+          });
+        })
+        .then(function (res) {
+          if (!res.ok) throw httpError(res.status);
+          return res.json();
+        })
+        .then(function () {
+          donePublishing();
+          alert("公開しました。反映まで数分待ってください。\nこの編集画面は閉じてください。次に直す時は、10分くらい待って開き直してから直してください。");
+        })
+        .catch(function (err) {
+          donePublishing();
+          if (err && err.userMessage) {
+            if (err.userMessage) alert(err.userMessage);
+            return;
+          }
+          if (err && err.status) {
+            alert(publishErrorMessage(err.status));
+            return;
+          }
+          alert("公開できませんでした。電波の良い所でもう一度「公開する」を押してください。それでもダメならGINに連絡してください。");
+        });
     });
 
     document.getElementById("makeBtn").addEventListener("click", function () {
@@ -798,6 +1299,8 @@ if (typeof document !== "undefined") {
           slot.preview.src = parsed.photos[idx];
           slot.status.textContent = "今の写真です。変える時だけ下で選んでください。";
         });
+        loadedVacancy = Object.assign({}, parsed.values.vacancy || {});
+        currentVacancy = Object.assign({}, loadedVacancy);
         setInputsEnabled(true);
         statusEl.textContent = "今のホームページを読み込みました。下の値段・写真は今出ているものです。直したいところだけ直してください。";
       })

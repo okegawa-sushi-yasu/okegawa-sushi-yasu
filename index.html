@@ -743,6 +743,34 @@
         font-size: 13.5px;
         letter-spacing: 0.08em;
       }
+
+      /* 空席カレンダー（月表示3か月）。データは下のVACANCY_DATA（○×休のみ、
+         顧客情報は入れない）。編集画面から日付タップで切り替えて公開する */
+      .reserve-cal .cal-month { margin: 22px 0 6px; text-align: left; }
+      .reserve-cal .cal-month-name {
+        font-size: 15px; letter-spacing: 0.2em; color: #ece7db;
+        text-align: center; margin-bottom: 10px;
+      }
+      .reserve-cal .cal-grid {
+        display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+      }
+      .reserve-cal .cal-dow {
+        font-size: 11px; letter-spacing: 0.1em; color: #8f8776;
+        text-align: center; padding: 2px 0;
+      }
+      .reserve-cal .cal-day {
+        border: 1px solid #322d26; padding: 6px 0 5px; text-align: center;
+        line-height: 1.35; min-height: 52px;
+      }
+      .reserve-cal .cal-day .d { display: block; font-size: 13px; color: #b3ab99; }
+      .reserve-cal .cal-day .m { display: block; font-size: 16px; min-height: 1.35em; }
+      .reserve-cal .cal-day.open .m { color: #c2a164; }
+      .reserve-cal .cal-day.full .m { color: #8f8776; }
+      .reserve-cal .cal-day.closed .m { color: #6e6759; font-size: 13px; }
+      .reserve-cal .cal-day.today { border-color: #c2a164; }
+      .reserve-cal .cal-day.past { opacity: .38; }
+      .reserve-cal .cal-legend { margin-top: 18px; font-size: 13px; letter-spacing: 0.08em; }
+      .reserve-cal .cal-note { margin-top: 6px; font-size: 13.5px; }
       /* 復活時に差し込む埋め込みカレンダー用。枠いっぱいに収め、
          スマホでも横にはみ出さない高さにしておく */
       .reserve-cal iframe {
@@ -1178,11 +1206,64 @@
               <a class="btn" href="https://www.instagram.com/okegawa_sushiyasu/" target="_blank" rel="noopener">Instagramを開く<span class="arrow">→</span></a>
             </div>
           </div>
-          <!-- 空席カレンダー：店用Googleアカウントができたら、下の「準備中」の文をGoogleカレンダーの埋め込み iframe（○／×表示）に差し替えるだけ。枠と見出しはそのまま残すのでデザインは崩れない。それまではクリックできないグレー表示 -->
-          <div class="reserve-cal" role="note" aria-label="空席カレンダーは準備中です">
+          <!-- 空席カレンダー：○空席あり／×満席／休 休み／無印 未定。
+               データは下のVACANCY_DATAだけ（顧客名などの情報は入れない）。
+               編集画面で日付をタップして切り替え、「公開する」で反映する -->
+          <div class="reserve-cal">
             <span class="cal-title">空席カレンダー</span>
-            <p>準備中です。ご予約可能な日は、LINE・Instagramでお問い合わせください。</p>
+            <div id="vacancyCalendar"></div>
+            <p class="cal-legend">○ 空席あり　× 満席　休 休み</p>
+            <p class="cal-note">ご予約はLINE・Instagramでお願いいたします。</p>
           </div>
+          <script>
+            var VACANCY_DATA = {};
+            (function () {
+              var root = document.getElementById('vacancyCalendar');
+              if (!root) return;
+              var today = new Date(); today.setHours(0, 0, 0, 0);
+              var dow = ['日', '月', '火', '水', '木', '金', '土'];
+              function key(y, m, d) {
+                return y + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + d).slice(-2);
+              }
+              for (var k = 0; k < 3; k++) {
+                var first = new Date(today.getFullYear(), today.getMonth() + k, 1);
+                var y = first.getFullYear(), m = first.getMonth();
+                var days = new Date(y, m + 1, 0).getDate();
+                var month = document.createElement('div');
+                month.className = 'cal-month';
+                var name = document.createElement('div');
+                name.className = 'cal-month-name';
+                name.textContent = y + '年' + (m + 1) + '月';
+                month.appendChild(name);
+                var grid = document.createElement('div');
+                grid.className = 'cal-grid';
+                dow.forEach(function (w) {
+                  var c = document.createElement('div');
+                  c.className = 'cal-dow'; c.textContent = w; grid.appendChild(c);
+                });
+                for (var i = 0; i < first.getDay(); i++) {
+                  grid.appendChild(document.createElement('div'));
+                }
+                for (var d = 1; d <= days; d++) {
+                  var date = new Date(y, m, d);
+                  var mark = VACANCY_DATA[key(y, m, d)] || '';
+                  var cell = document.createElement('div');
+                  cell.className = 'cal-day' +
+                    (mark === '○' ? ' open' : mark === '×' ? ' full' : mark === '休' ? ' closed' : '') +
+                    (date.getTime() === today.getTime() ? ' today' : '') +
+                    (date < today ? ' past' : '');
+                  var dn = document.createElement('span');
+                  dn.className = 'd'; dn.textContent = d;
+                  var mk = document.createElement('span');
+                  mk.className = 'm'; mk.textContent = mark;
+                  cell.appendChild(dn); cell.appendChild(mk);
+                  grid.appendChild(cell);
+                }
+                month.appendChild(grid);
+                root.appendChild(month);
+              }
+            })();
+          </script>
           <p class="reserve-note">昼・夜 各一組限定 ・ ご予約は2日前までにお願いいたします。</p>
         </div>
       </section>
