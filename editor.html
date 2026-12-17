@@ -119,6 +119,8 @@
     <input type="text" id="hours">
     <label for="holiday">定休日</label>
     <input type="text" id="holiday">
+    <label for="notice_heading">お知らせ・見出し</label>
+    <input type="text" id="notice_heading">
     <label for="notice">お知らせ文（書いたときだけ出ます）</label>
     <textarea id="notice" placeholder="例：年末年始は12月30日〜1月4日までお休みします。"></textarea>
     <p class="note">書くと、トップ写真の下に「お知らせ」として出ます。空っぽにすると、お知らせは消えます。</p>
@@ -294,8 +296,34 @@
   </section>
 
   <section>
-    <h2>文章を変える</h2>
-    <p class="note">ホームページの文章です。改行すると、その場所で改行されます。見た目（色・配置）は変わりません。</p>
+    <h2>文章を変える（表示されている文字全部）</h2>
+    <p class="note">ホームページに表示されている文字は、店名・見出し・メニュー名・ボタン・凡例・注釈・フッターまで全部ここで変えられます。改行できる欄では、改行するとその場所で改行されます。見た目（色・配置）は変わりません。営業時間・定休日・お知らせは上のお店の情報にあります。</p>
+    <label for="meta_title">ページタイトル（ブラウザのタブに出る文字）</label>
+    <input type="text" id="meta_title">
+    <label for="meta_description">検索結果に出る説明文</label>
+    <textarea id="meta_description"></textarea>
+    <label for="brand_name">ヘッダー・店名</label>
+    <input type="text" id="brand_name">
+    <label for="brand_sub">ヘッダー・店名の横の小さい文字</label>
+    <input type="text" id="brand_sub">
+    <label for="nav_about">ヘッダーメニュー・1つ目</label>
+    <input type="text" id="nav_about">
+    <label for="nav_omakase">ヘッダーメニュー・2つ目</label>
+    <input type="text" id="nav_omakase">
+    <label for="nav_takeout">ヘッダーメニュー・3つ目</label>
+    <input type="text" id="nav_takeout">
+    <label for="nav_reserve">ヘッダーメニュー・4つ目</label>
+    <input type="text" id="nav_reserve">
+    <label for="nav_info">ヘッダーメニュー・5つ目</label>
+    <input type="text" id="nav_info">
+    <label for="hero_name">トップ写真・店名</label>
+    <input type="text" id="hero_name">
+    <label for="hero_sub">トップ写真・店名の下</label>
+    <input type="text" id="hero_sub">
+    <label for="hero_note">トップ写真・案内文</label>
+    <textarea id="hero_note"></textarea>
+    <label for="about_en">心構え・英語の小見出し</label>
+    <input type="text" id="about_en">
     <label for="text_kokoro_heading">心構え・見出し</label>
     <input type="text" id="text_kokoro_heading">
     <label for="text_kokoro_lead">心構え・大きな文</label>
@@ -304,18 +332,184 @@
     <textarea id="text_kokoro_body1"></textarea>
     <label for="text_kokoro_body2">心構え・本文2</label>
     <textarea id="text_kokoro_body2"></textarea>
+    <label for="fact1_label">心構えの下の表・1つ目の項目名</label>
+    <input type="text" id="fact1_label">
+    <label for="fact1_value">心構えの下の表・1つ目の内容</label>
+    <input type="text" id="fact1_value">
+    <label for="fact2_label">心構えの下の表・2つ目の項目名</label>
+    <input type="text" id="fact2_label">
+    <label for="fact2_value">心構えの下の表・2つ目の内容</label>
+    <input type="text" id="fact2_value">
+    <label for="fact3_label">心構えの下の表・3つ目の項目名</label>
+    <input type="text" id="fact3_label">
+    <label for="fact3_value">心構えの下の表・3つ目の内容</label>
+    <input type="text" id="fact3_value">
+    <label for="fact4_label">心構えの下の表・4つ目の項目名</label>
+    <input type="text" id="fact4_label">
+    <label for="fact4_value">心構えの下の表・4つ目の内容</label>
+    <input type="text" id="fact4_value">
+    <label for="fact5_label">心構えの下の表・5つ目の項目名</label>
+    <input type="text" id="fact5_label">
+    <label for="fact5_value">心構えの下の表・5つ目の内容</label>
+    <input type="text" id="fact5_value">
+    <label for="omakase_en">おまかせ・英語の小見出し</label>
+    <input type="text" id="omakase_en">
+    <label for="omakase_heading">おまかせ・見出し</label>
+    <input type="text" id="omakase_heading">
+    <label for="feature_caption1">おまかせ写真・大きな文（1行目）</label>
+    <input type="text" id="feature_caption1">
+    <label for="feature_caption2">おまかせ写真・大きな文（2行目）</label>
+    <input type="text" id="feature_caption2">
     <label for="text_feature_body1">おまかせ・説明文1</label>
     <textarea id="text_feature_body1"></textarea>
     <label for="text_feature_body2">おまかせ・説明文2</label>
     <textarea id="text_feature_body2"></textarea>
+    <label for="course_kihon_name">基本コース・品名</label>
+    <input type="text" id="course_kihon_name">
     <label for="text_course_kihon_desc">基本コース・説明</label>
     <input type="text" id="text_course_kihon_desc">
-    <label for="text_course_omakase_desc">おまかせ・説明</label>
+    <label for="course_omakase_name">おまかせコース・品名</label>
+    <input type="text" id="course_omakase_name">
+    <label for="text_course_omakase_desc">おまかせコース・説明</label>
     <input type="text" id="text_course_omakase_desc">
+    <label for="course_tokubetsu_name">特別コース・品名</label>
+    <input type="text" id="course_tokubetsu_name">
+    <label for="course_tokubetsu_season">特別コース・時期の小さい文字</label>
+    <input type="text" id="course_tokubetsu_season">
     <label for="text_course_tokubetsu_desc">特別コース・説明</label>
     <input type="text" id="text_course_tokubetsu_desc">
+    <label for="course_maguro_name">鮪スペシャル・品名</label>
+    <input type="text" id="course_maguro_name">
+    <label for="course_maguro_season">鮪スペシャル・時期の小さい文字</label>
+    <input type="text" id="course_maguro_season">
     <label for="text_course_maguro_desc">鮪スペシャル・説明</label>
     <input type="text" id="text_course_maguro_desc">
+    <label for="omakase_note1">おまかせ・注釈1</label>
+    <textarea id="omakase_note1"></textarea>
+    <label for="omakase_note2">おまかせ・注釈2</label>
+    <textarea id="omakase_note2"></textarea>
+    <label for="omakase_note3">おまかせ・注釈3</label>
+    <textarea id="omakase_note3"></textarea>
+    <label for="omakase_note4">おまかせ・注釈4（お酒・持込料）</label>
+    <textarea id="omakase_note4"></textarea>
+    <label for="omakase_note5">おまかせ・注釈5（サービス料）</label>
+    <textarea id="omakase_note5"></textarea>
+    <label for="omakase_note6">おまかせ・注釈6</label>
+    <textarea id="omakase_note6"></textarea>
+    <label for="takeout_en">お持ち帰り・英語の小見出し</label>
+    <input type="text" id="takeout_en">
+    <label for="takeout_heading">お持ち帰り・見出し</label>
+    <input type="text" id="takeout_heading">
+    <label for="takeout_box_caption">持ち帰りの箱・写真の下の文</label>
+    <input type="text" id="takeout_box_caption">
+    <label for="takeout_oke">桶の案内文</label>
+    <textarea id="takeout_oke"></textarea>
+    <label for="group_nigiri_heading">握り・グループ見出し</label>
+    <input type="text" id="group_nigiri_heading">
+    <label for="group_nigiri_sub">握り・グループ見出しの横の文</label>
+    <input type="text" id="group_nigiri_sub">
+    <label for="take_jo_name">上・品名</label>
+    <input type="text" id="take_jo_name">
+    <label for="take_jo_count">上・貫数の小さい文字</label>
+    <input type="text" id="take_jo_count">
+    <label for="take_tokujo_name">特上・品名</label>
+    <input type="text" id="take_tokujo_name">
+    <label for="take_tokujo_count">特上・貫数の小さい文字</label>
+    <input type="text" id="take_tokujo_count">
+    <label for="take_daitokujo_name">大特上・品名</label>
+    <input type="text" id="take_daitokujo_name">
+    <label for="take_daitokujo_count">大特上・貫数の小さい文字</label>
+    <input type="text" id="take_daitokujo_count">
+    <label for="take_special_name">スペシャル・品名</label>
+    <input type="text" id="take_special_name">
+    <label for="take_special_count">スペシャル・貫数の小さい文字</label>
+    <input type="text" id="take_special_count">
+    <label for="take_special_desc">スペシャル・説明</label>
+    <textarea id="take_special_desc"></textarea>
+    <label for="take_toroakami_name">トロあかみ・品名</label>
+    <input type="text" id="take_toroakami_name">
+    <label for="take_toroakami_desc">トロあかみ・説明</label>
+    <input type="text" id="take_toroakami_desc">
+    <label for="take_toroakami_small_name">トロあかみ小・品名</label>
+    <input type="text" id="take_toroakami_small_name">
+    <label for="take_toroakami_small_desc">トロあかみ小・説明</label>
+    <input type="text" id="take_toroakami_small_desc">
+    <label for="group_bara_heading">ばらちらし・グループ見出し</label>
+    <input type="text" id="group_bara_heading">
+    <label for="take_bara_name">ばらちらし・品名</label>
+    <input type="text" id="take_bara_name">
+    <label for="take_tokujo_bara_name">特上バラちらし・品名</label>
+    <input type="text" id="take_tokujo_bara_name">
+    <label for="take_tokujo_maguro_bara_name">特上鮪ばらちらし・品名</label>
+    <input type="text" id="take_tokujo_maguro_bara_name">
+    <label for="take_tokujo_maguro_bara_desc">特上鮪ばらちらし・説明</label>
+    <textarea id="take_tokujo_maguro_bara_desc"></textarea>
+    <label for="take_maguro_bara_name">鮪ばらちらし・品名</label>
+    <input type="text" id="take_maguro_bara_name">
+    <label for="take_maguro_bara_desc">鮪ばらちらし・説明</label>
+    <input type="text" id="take_maguro_bara_desc">
+    <label for="group_rolls_heading">巻物・グループ見出し</label>
+    <input type="text" id="group_rolls_heading">
+    <label for="take_anago_name">穴子太巻・品名</label>
+    <input type="text" id="take_anago_name">
+    <label for="take_negitoro_name">ネギトロ巻・品名</label>
+    <input type="text" id="take_negitoro_name">
+    <label for="take_negitoro_count">ネギトロ巻・小さい文字</label>
+    <input type="text" id="take_negitoro_count">
+    <label for="take_negitoro_desc">ネギトロ巻・説明</label>
+    <textarea id="take_negitoro_desc"></textarea>
+    <label for="roll_anago_chu_name">穴子中巻・品名</label>
+    <input type="text" id="roll_anago_chu_name">
+    <label for="roll_futomaki_name">太巻・品名</label>
+    <input type="text" id="roll_futomaki_name">
+    <label for="roll_futomaki_sub">太巻・小さい文字</label>
+    <input type="text" id="roll_futomaki_sub">
+    <label for="roll_anaq_name">穴きゅう・品名</label>
+    <input type="text" id="roll_anaq_name">
+    <label for="roll_tekka_name">鉄火巻・品名</label>
+    <input type="text" id="roll_tekka_name">
+    <label for="roll_ebi_q_name">車海老きゅうり・品名</label>
+    <input type="text" id="roll_ebi_q_name">
+    <label for="roll_ika_shiso_name">いかしそ・品名</label>
+    <input type="text" id="roll_ika_shiso_name">
+    <label for="roll_kanpyo_name">かんぴょう等・品名</label>
+    <input type="text" id="roll_kanpyo_name">
+    <label for="group_saba_heading">鯖棒寿司・グループ見出し</label>
+    <input type="text" id="group_saba_heading">
+    <label for="saba_name">鯖棒寿司・品名</label>
+    <input type="text" id="saba_name">
+    <label for="saba_desc">鯖棒寿司・説明</label>
+    <input type="text" id="saba_desc">
+    <label for="saba_price_text">鯖棒寿司・値段の場所の文字</label>
+    <input type="text" id="saba_price_text">
+    <label for="takeout_cta_text">注文ボタン・文字</label>
+    <input type="text" id="takeout_cta_text">
+    <label for="takeout_cta_arrow">注文ボタン・矢印</label>
+    <input type="text" id="takeout_cta_arrow">
+    <label for="takeout_note">お持ち帰り・下の注釈</label>
+    <textarea id="takeout_note"></textarea>
+    <label for="reserve_en">ご予約・英語の小見出し</label>
+    <input type="text" id="reserve_en">
+    <label for="reserve_heading">ご予約・見出し</label>
+    <input type="text" id="reserve_heading">
+    <label for="reserve_lead1">ご予約・最初の文（1）</label>
+    <textarea id="reserve_lead1"></textarea>
+    <label for="reserve_lead_strong1">ご予約・最初の文（太字1）</label>
+    <input type="text" id="reserve_lead_strong1">
+    <label for="reserve_lead2">ご予約・最初の文（2）</label>
+    <textarea id="reserve_lead2"></textarea>
+    <label for="reserve_lead_strong2">ご予約・最初の文（太字2）</label>
+    <input type="text" id="reserve_lead_strong2">
+    <label for="reserve_lead3">ご予約・最初の文（3）</label>
+    <textarea id="reserve_lead3"></textarea>
+    <label for="reserve_lead_strong3">ご予約・最初の文（太字3）</label>
+    <input type="text" id="reserve_lead_strong3">
+    <label for="reserve_lead4">ご予約・最初の文（4）</label>
+    <textarea id="reserve_lead4"></textarea>
+    <label for="reserve_lead_strong4">ご予約・最初の文（太字4）</label>
+    <input type="text" id="reserve_lead_strong4">
+    <label for="reserve_lead5">ご予約・最初の文（5）</label>
+    <textarea id="reserve_lead5"></textarea>
     <label for="text_why_heading">「なぜ2日前」・見出し</label>
     <input type="text" id="text_why_heading">
     <label for="text_why_lead">「なぜ2日前」・最初の文</label>
@@ -329,39 +523,129 @@
     <label for="text_why_close_strong">「なぜ2日前」・締めの太字</label>
     <input type="text" id="text_why_close_strong">
     <label for="text_why_close2">「なぜ2日前」・締めの文（太字の後）</label>
-    <input type="text" id="text_why_close2">
+    <textarea id="text_why_close2"></textarea>
+    <label for="line_icon_text">LINEカード・アイコンの中の文字</label>
+    <input type="text" id="line_icon_text">
+    <label for="line_label">LINEカード・上の小さい文字</label>
+    <input type="text" id="line_label">
     <label for="text_line_name">LINEカード・見出し</label>
     <input type="text" id="text_line_name">
     <label for="text_line_body">LINEカード・本文</label>
     <textarea id="text_line_body"></textarea>
+    <label for="line_btn_text">LINEカード・ボタン文字</label>
+    <input type="text" id="line_btn_text">
+    <label for="line_btn_arrow">LINEカード・ボタン矢印</label>
+    <input type="text" id="line_btn_arrow">
+    <label for="insta_label">Instagramカード・上の小さい文字</label>
+    <input type="text" id="insta_label">
     <label for="text_insta_name">Instagramカード・見出し</label>
     <input type="text" id="text_insta_name">
     <label for="text_insta_body">Instagramカード・本文</label>
     <textarea id="text_insta_body"></textarea>
+    <label for="insta_btn_text">Instagramカード・ボタン文字</label>
+    <input type="text" id="insta_btn_text">
+    <label for="insta_btn_arrow">Instagramカード・ボタン矢印</label>
+    <input type="text" id="insta_btn_arrow">
+    <label for="cal_title">空席カレンダー・見出し</label>
+    <input type="text" id="cal_title">
+    <label for="cal_legend">空席カレンダー・凡例</label>
+    <input type="text" id="cal_legend">
+    <label for="cal_note">空席カレンダー・下の文</label>
+    <textarea id="cal_note"></textarea>
+    <label for="cal_dow">空席カレンダー・曜日の並び（カンマ区切り）</label>
+    <input type="text" id="cal_dow">
+    <label for="cal_year_suffix">空席カレンダー・年の後ろの文字</label>
+    <input type="text" id="cal_year_suffix">
+    <label for="cal_month_suffix">空席カレンダー・月の後ろの文字</label>
+    <input type="text" id="cal_month_suffix">
+    <label for="reserve_note">ご予約・一番下の文</label>
+    <textarea id="reserve_note"></textarea>
+    <label for="info_en">店舗情報・英語の小見出し</label>
+    <input type="text" id="info_en">
+    <label for="info_heading">店舗情報・見出し</label>
+    <input type="text" id="info_heading">
+    <label for="info_label_name">店舗情報・項目名（店名の行）</label>
+    <input type="text" id="info_label_name">
     <label for="text_info_name">店舗情報・店名</label>
     <input type="text" id="text_info_name">
+    <label for="info_label_address">店舗情報・項目名（住所の行）</label>
+    <input type="text" id="info_label_address">
     <label for="text_info_address">店舗情報・住所</label>
     <input type="text" id="text_info_address">
+    <label for="map_link_text">店舗情報・地図リンクの文字</label>
+    <input type="text" id="map_link_text">
     <label for="text_info_station">店舗情報・住所の下（駅から）</label>
     <input type="text" id="text_info_station">
+    <label for="info_label_hours">店舗情報・項目名（営業時間の行）</label>
+    <input type="text" id="info_label_hours">
+    <label for="info_label_holiday">店舗情報・項目名（定休日の行）</label>
+    <input type="text" id="info_label_holiday">
+    <label for="info_label_seats">店舗情報・項目名（席数の行）</label>
+    <input type="text" id="info_label_seats">
     <label for="text_info_seats">店舗情報・席数</label>
     <input type="text" id="text_info_seats">
     <label for="text_info_seats_sub">店舗情報・席数の補足</label>
     <input type="text" id="text_info_seats_sub">
+    <label for="info_label_parking">店舗情報・項目名（駐車場の行）</label>
+    <input type="text" id="info_label_parking">
     <label for="text_info_parking">店舗情報・駐車場</label>
     <input type="text" id="text_info_parking">
+    <label for="info_label_payment">店舗情報・項目名（お支払いの行）</label>
+    <input type="text" id="info_label_payment">
     <label for="text_info_payment">店舗情報・お支払い</label>
-    <input type="text" id="text_info_payment">
+    <textarea id="text_info_payment"></textarea>
+    <label for="info_label_smoking">店舗情報・項目名（喫煙の行）</label>
+    <input type="text" id="info_label_smoking">
     <label for="text_info_smoking">店舗情報・喫煙</label>
     <input type="text" id="text_info_smoking">
     <label for="text_info_smoking_sub">店舗情報・喫煙の補足</label>
     <input type="text" id="text_info_smoking_sub">
+    <label for="info_label_reserve">店舗情報・項目名（ご予約の行）</label>
+    <input type="text" id="info_label_reserve">
     <label for="text_info_reserve">店舗情報・ご予約</label>
     <input type="text" id="text_info_reserve">
     <label for="text_info_reserve_sub">店舗情報・ご予約の補足</label>
     <textarea id="text_info_reserve_sub"></textarea>
+    <label for="info_label_note">店舗情報・項目名（備考の行）</label>
+    <input type="text" id="info_label_note">
     <label for="text_info_note">店舗情報・備考</label>
     <textarea id="text_info_note"></textarea>
+    <label for="foot_name">フッター・店名</label>
+    <input type="text" id="foot_name">
+    <label for="foot_addr">フッター・住所の行</label>
+    <input type="text" id="foot_addr">
+    <label for="foot_nav_about">フッターメニュー・1つ目</label>
+    <input type="text" id="foot_nav_about">
+    <label for="foot_nav_omakase">フッターメニュー・2つ目</label>
+    <input type="text" id="foot_nav_omakase">
+    <label for="foot_nav_takeout">フッターメニュー・3つ目</label>
+    <input type="text" id="foot_nav_takeout">
+    <label for="foot_nav_reserve">フッターメニュー・4つ目</label>
+    <input type="text" id="foot_nav_reserve">
+    <label for="foot_nav_info">フッターメニュー・5つ目</label>
+    <input type="text" id="foot_nav_info">
+    <label for="foot_line_icon_text">フッター・LINEアイコンの中の文字</label>
+    <input type="text" id="foot_line_icon_text">
+    <label for="foot_line_text">フッター・LINEの文字</label>
+    <input type="text" id="foot_line_text">
+    <label for="foot_insta_text">フッター・Instagramの文字</label>
+    <input type="text" id="foot_insta_text">
+    <label for="foot_note">フッター・一番下の注釈</label>
+    <textarea id="foot_note"></textarea>
+    <label for="fmt_yen">値段の表示・円の文字</label>
+    <input type="text" id="fmt_yen">
+    <label for="fmt_tax">値段の表示・税込の文字</label>
+    <input type="text" id="fmt_tax">
+    <label for="fmt_per_person">値段の表示・1名様の文字</label>
+    <input type="text" id="fmt_per_person">
+    <label for="fmt_market">値段の表示・時価の文字</label>
+    <input type="text" id="fmt_market">
+    <label for="fmt_range">値段の表示・〜の文字</label>
+    <input type="text" id="fmt_range">
+    <label for="fmt_each">値段の表示・各の文字</label>
+    <input type="text" id="fmt_each">
+    <label for="fmt_half">値段の表示・半分の文字</label>
+    <input type="text" id="fmt_half">
   </section>
 
   <section>
@@ -540,30 +824,30 @@ function publishErrorMessage(status) {
 }
 
 var PRICE_DEFS = [
-    { id: "course_kihon", rate: 1.1, anchor: "<h3>基本コース</h3>", format: "course" },
-    { id: "course_omakase", rate: 1.1, anchor: "<h3>おまかせ</h3>", format: "course" },
-    { id: "course_tokubetsu", rate: 1.1, anchor: "<h3>特別コース", format: "course_range" },
-    { id: "course_maguro", rate: 1.1, anchor: "<h3>鮪スペシャル", format: "course_range" },
-    { id: "take_jo", rate: 1.08, anchor: "<h4>上<span", format: "take" },
-    { id: "take_tokujo", rate: 1.08, anchor: "<h4>特上<span", format: "take" },
-    { id: "take_daitokujo", rate: 1.08, anchor: "<h4>大特上<span", format: "take" },
-    { id: "take_special", rate: 1.08, anchor: "<h4>「スペシャル」<span", format: "special" },
-    { id: "take_special_max", rate: 1.08, anchor: null, format: "special_max" },
-    { id: "take_toroakami", rate: 1.08, anchor: "<h4>トロあかみ</h4>", format: "take" },
-    { id: "take_toroakami_small", rate: 1.08, anchor: "<h4>トロあかみ小</h4>", format: "take" },
-    { id: "take_bara", rate: 1.08, anchor: "<h4>ばらちらし</h4>", format: "take" },
-    { id: "take_tokujo_bara", rate: 1.08, anchor: "<h4>特上バラちらし</h4>", format: "take" },
-    { id: "take_tokujo_maguro_bara", rate: 1.08, anchor: "<h4>特上鮪ばらちらし</h4>", format: "take" },
-    { id: "take_maguro_bara", rate: 1.08, anchor: "<h4>鮪ばらちらし</h4>", format: "take" },
-    { id: "take_anago", rate: 1.08, anchor: "<h4>穴子太巻</h4>", format: "take" },
-    { id: "take_negitoro", rate: 1.08, anchor: "<h4>ネギトロ巻<span", format: "take" },
-    { id: "roll_anago_chu", rate: 1.08, anchor: "<span>穴子中巻", format: "row" },
-    { id: "roll_futomaki", rate: 1.08, anchor: "<span>太巻", format: "row" },
-    { id: "roll_anaq", rate: 1.08, anchor: "<span>穴きゅう</span>", format: "row" },
-    { id: "roll_tekka", rate: 1.08, anchor: "<span>鉄火巻</span>", format: "row" },
-    { id: "roll_ebi_q", rate: 1.08, anchor: "<span>車海老きゅうり</span>", format: "row" },
-    { id: "roll_ika_shiso", rate: 1.08, anchor: "<span>いかしそ</span>", format: "row" },
-    { id: "roll_kanpyo", rate: 1.08, anchor: "<span>かんぴょう・かっぱ・なっとう</span>", format: "row_each" }
+    { id: "course_kihon", rate: 1.1, format: "course" },
+    { id: "course_omakase", rate: 1.1, format: "course" },
+    { id: "course_tokubetsu", rate: 1.1, format: "course_range" },
+    { id: "course_maguro", rate: 1.1, format: "course_range" },
+    { id: "take_jo", rate: 1.08, format: "take" },
+    { id: "take_tokujo", rate: 1.08, format: "take" },
+    { id: "take_daitokujo", rate: 1.08, format: "take" },
+    { id: "take_special", rate: 1.08, format: "special" },
+    { id: "take_special_max", rate: 1.08, format: "special_max" },
+    { id: "take_toroakami", rate: 1.08, format: "take" },
+    { id: "take_toroakami_small", rate: 1.08, format: "take" },
+    { id: "take_bara", rate: 1.08, format: "take" },
+    { id: "take_tokujo_bara", rate: 1.08, format: "take" },
+    { id: "take_tokujo_maguro_bara", rate: 1.08, format: "take" },
+    { id: "take_maguro_bara", rate: 1.08, format: "take" },
+    { id: "take_anago", rate: 1.08, format: "take" },
+    { id: "take_negitoro", rate: 1.08, format: "take" },
+    { id: "roll_anago_chu", rate: 1.08, format: "row" },
+    { id: "roll_futomaki", rate: 1.08, format: "row" },
+    { id: "roll_anaq", rate: 1.08, format: "row" },
+    { id: "roll_tekka", rate: 1.08, format: "row" },
+    { id: "roll_ebi_q", rate: 1.08, format: "row" },
+    { id: "roll_ika_shiso", rate: 1.08, format: "row" },
+    { id: "roll_kanpyo", rate: 1.08, format: "row_each" }
 ];
 
 /* 値段のエラー表示に使う名前（入力欄の表示名と同じ） */
@@ -594,130 +878,299 @@ var PRICE_NAMES = {
     roll_kanpyo: "かんぴょう・かっぱ・なっとう（各）"
 };
 
-var FIELD_IDS = ["hours", "holiday", "notice"].concat(PRICE_DEFS.map(function (d) { return d.id; }));
+var FIELD_IDS = PRICE_DEFS.map(function (d) { return d.id; });
 
-/* 文章の入力欄。anchor（目印）の後ろにある、形式に合うブロックだけを
-   差し替えるので、同じ文言が他の場所にあっても巻き込まない。
-   kind: tag=タグの中身そのまま / br=改行を<br />に / sub=補足<span>付き /
-         address=住所（地図リンク付き） */
+/* 表示文字の全項目。公開ページ側の各文字に付いた data-t="項目名" の目印で
+   場所を特定するので、品名や見出しを変えても次回読み込める。
+   目印を付けられないもの（検索説明文・お知らせ見出し・カレンダーと
+   値段表示の文字）は個別に読み書きする。 */
 var TEXT_DEFS = [
-  { id: "text_kokoro_heading", anchor: '<span class="en">About</span>', re: /<h2>[\s\S]*?<\/h2>/, open: "<h2>", close: "</h2>", kind: "tag" },
-  { id: "text_kokoro_lead", anchor: '<p class="intro-lead">', re: /<p class="intro-lead">[\s\S]*?<\/p>/, open: '<p class="intro-lead">', close: "</p>", kind: "br" },
-  { id: "text_kokoro_body1", anchor: '<div class="intro-body">', re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "br" },
-  { id: "text_kokoro_body2", anchor: '<div class="intro-body">', re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "br", nth: 1 },
-  { id: "text_feature_body1", anchor: '<div class="feature-rule"', re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "br" },
-  { id: "text_feature_body2", anchor: '<div class="feature-rule"', re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "br", nth: 1 },
-  { id: "text_course_kihon_desc", anchor: "<h3>基本コース</h3>", re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "tag" },
-  { id: "text_course_omakase_desc", anchor: "<h3>おまかせ</h3>", re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "tag" },
-  { id: "text_course_tokubetsu_desc", anchor: "<h3>特別コース", re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "tag" },
-  { id: "text_course_maguro_desc", anchor: "<h3>鮪スペシャル", re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "tag" },
-  { id: "text_why_heading", anchor: '<div class="reserve-why">', re: /<h3>[\s\S]*?<\/h3>/, open: "<h3>", close: "</h3>", kind: "tag" },
-  { id: "text_why_lead", anchor: '<p class="why-lead">', re: /<p class="why-lead">[\s\S]*?<\/p>/, open: '<p class="why-lead">', close: "</p>", kind: "br" },
-  { id: "text_why_item_heading", anchor: '<div class="why-item why-item-single">', re: /<h4>[\s\S]*?<\/h4>/, open: "<h4>", close: "</h4>", kind: "tag" },
-  { id: "text_why_item_body", anchor: '<div class="why-item why-item-single">', re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "br" },
-  { id: "text_line_name", anchor: '<div class="reserve-cards" id="reserve-cards">', re: /<div class="name">[\s\S]*?<\/div>/, open: '<div class="name">', close: "</div>", kind: "tag" },
-  { id: "text_line_body", anchor: '<div class="reserve-cards" id="reserve-cards">', re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "br" },
-  { id: "text_insta_name", anchor: "INSTAGRAM</div>", re: /<div class="name">[\s\S]*?<\/div>/, open: '<div class="name">', close: "</div>", kind: "tag" },
-  { id: "text_insta_body", anchor: "INSTAGRAM</div>", re: /<p>[\s\S]*?<\/p>/, open: "<p>", close: "</p>", kind: "br" },
-  { id: "text_info_name", anchor: "<dt>店名</dt>", re: /<dd>[\s\S]*?<\/dd>/, open: "<dd>", close: "</dd>", kind: "tag" },
-  { id: "text_info_parking", anchor: "<dt>駐車場</dt>", start: '<dl class="info-table">', re: /<dd>[\s\S]*?<\/dd>/, open: "<dd>", close: "</dd>", kind: "tag" },
-  { id: "text_info_payment", anchor: "<dt>お支払い</dt>", re: /<dd>[\s\S]*?<\/dd>/, open: "<dd>", close: "</dd>", kind: "tag" },
-  { id: "text_info_note", anchor: "<dt>備考</dt>", re: /<dd>[\s\S]*?<\/dd>/, open: "<dd>", close: "</dd>", kind: "br" }
+  { id: "meta_title", label: "ページタイトル（ブラウザのタブに出る文字）" },
+  { id: "meta_description", label: "検索結果に出る説明文", multi: 1 },
+  { id: "brand_name", label: "ヘッダー・店名" },
+  { id: "brand_sub", label: "ヘッダー・店名の横の小さい文字" },
+  { id: "nav_about", label: "ヘッダーメニュー・1つ目" },
+  { id: "nav_omakase", label: "ヘッダーメニュー・2つ目" },
+  { id: "nav_takeout", label: "ヘッダーメニュー・3つ目" },
+  { id: "nav_reserve", label: "ヘッダーメニュー・4つ目" },
+  { id: "nav_info", label: "ヘッダーメニュー・5つ目" },
+  { id: "hero_name", label: "トップ写真・店名" },
+  { id: "hero_sub", label: "トップ写真・店名の下" },
+  { id: "hero_note", label: "トップ写真・案内文", multi: 1 },
+  { id: "notice_heading", label: "お知らせ・見出し" },
+  { id: "notice", label: "お知らせ文（書いたときだけ出ます）", multi: 1 },
+  { id: "about_en", label: "心構え・英語の小見出し" },
+  { id: "text_kokoro_heading", label: "心構え・見出し" },
+  { id: "text_kokoro_lead", label: "心構え・大きな文", multi: 1 },
+  { id: "text_kokoro_body1", label: "心構え・本文1", multi: 1 },
+  { id: "text_kokoro_body2", label: "心構え・本文2", multi: 1 },
+  { id: "fact1_label", label: "心構えの下の表・1つ目の項目名" },
+  { id: "fact1_value", label: "心構えの下の表・1つ目の内容" },
+  { id: "fact2_label", label: "心構えの下の表・2つ目の項目名" },
+  { id: "fact2_value", label: "心構えの下の表・2つ目の内容" },
+  { id: "fact3_label", label: "心構えの下の表・3つ目の項目名" },
+  { id: "fact3_value", label: "心構えの下の表・3つ目の内容" },
+  { id: "fact4_label", label: "心構えの下の表・4つ目の項目名" },
+  { id: "fact4_value", label: "心構えの下の表・4つ目の内容" },
+  { id: "fact5_label", label: "心構えの下の表・5つ目の項目名" },
+  { id: "fact5_value", label: "心構えの下の表・5つ目の内容" },
+  { id: "omakase_en", label: "おまかせ・英語の小見出し" },
+  { id: "omakase_heading", label: "おまかせ・見出し" },
+  { id: "feature_caption1", label: "おまかせ写真・大きな文（1行目）" },
+  { id: "feature_caption2", label: "おまかせ写真・大きな文（2行目）" },
+  { id: "text_feature_body1", label: "おまかせ・説明文1", multi: 1 },
+  { id: "text_feature_body2", label: "おまかせ・説明文2", multi: 1 },
+  { id: "course_kihon_name", label: "基本コース・品名" },
+  { id: "text_course_kihon_desc", label: "基本コース・説明" },
+  { id: "course_omakase_name", label: "おまかせコース・品名" },
+  { id: "text_course_omakase_desc", label: "おまかせコース・説明" },
+  { id: "course_tokubetsu_name", label: "特別コース・品名" },
+  { id: "course_tokubetsu_season", label: "特別コース・時期の小さい文字" },
+  { id: "text_course_tokubetsu_desc", label: "特別コース・説明" },
+  { id: "course_maguro_name", label: "鮪スペシャル・品名" },
+  { id: "course_maguro_season", label: "鮪スペシャル・時期の小さい文字" },
+  { id: "text_course_maguro_desc", label: "鮪スペシャル・説明" },
+  { id: "omakase_note1", label: "おまかせ・注釈1", multi: 1 },
+  { id: "omakase_note2", label: "おまかせ・注釈2", multi: 1 },
+  { id: "omakase_note3", label: "おまかせ・注釈3", multi: 1 },
+  { id: "omakase_note4", label: "おまかせ・注釈4（お酒・持込料）", multi: 1 },
+  { id: "omakase_note5", label: "おまかせ・注釈5（サービス料）", multi: 1 },
+  { id: "omakase_note6", label: "おまかせ・注釈6", multi: 1 },
+  { id: "takeout_en", label: "お持ち帰り・英語の小見出し" },
+  { id: "takeout_heading", label: "お持ち帰り・見出し" },
+  { id: "takeout_box_caption", label: "持ち帰りの箱・写真の下の文" },
+  { id: "takeout_oke", label: "桶の案内文", multi: 1 },
+  { id: "group_nigiri_heading", label: "握り・グループ見出し" },
+  { id: "group_nigiri_sub", label: "握り・グループ見出しの横の文" },
+  { id: "take_jo_name", label: "上・品名" },
+  { id: "take_jo_count", label: "上・貫数の小さい文字" },
+  { id: "take_tokujo_name", label: "特上・品名" },
+  { id: "take_tokujo_count", label: "特上・貫数の小さい文字" },
+  { id: "take_daitokujo_name", label: "大特上・品名" },
+  { id: "take_daitokujo_count", label: "大特上・貫数の小さい文字" },
+  { id: "take_special_name", label: "スペシャル・品名" },
+  { id: "take_special_count", label: "スペシャル・貫数の小さい文字" },
+  { id: "take_special_desc", label: "スペシャル・説明", multi: 1 },
+  { id: "take_toroakami_name", label: "トロあかみ・品名" },
+  { id: "take_toroakami_desc", label: "トロあかみ・説明" },
+  { id: "take_toroakami_small_name", label: "トロあかみ小・品名" },
+  { id: "take_toroakami_small_desc", label: "トロあかみ小・説明" },
+  { id: "group_bara_heading", label: "ばらちらし・グループ見出し" },
+  { id: "take_bara_name", label: "ばらちらし・品名" },
+  { id: "take_tokujo_bara_name", label: "特上バラちらし・品名" },
+  { id: "take_tokujo_maguro_bara_name", label: "特上鮪ばらちらし・品名" },
+  { id: "take_tokujo_maguro_bara_desc", label: "特上鮪ばらちらし・説明", multi: 1 },
+  { id: "take_maguro_bara_name", label: "鮪ばらちらし・品名" },
+  { id: "take_maguro_bara_desc", label: "鮪ばらちらし・説明" },
+  { id: "group_rolls_heading", label: "巻物・グループ見出し" },
+  { id: "take_anago_name", label: "穴子太巻・品名" },
+  { id: "take_negitoro_name", label: "ネギトロ巻・品名" },
+  { id: "take_negitoro_count", label: "ネギトロ巻・小さい文字" },
+  { id: "take_negitoro_desc", label: "ネギトロ巻・説明", multi: 1 },
+  { id: "roll_anago_chu_name", label: "穴子中巻・品名" },
+  { id: "roll_futomaki_name", label: "太巻・品名" },
+  { id: "roll_futomaki_sub", label: "太巻・小さい文字" },
+  { id: "roll_anaq_name", label: "穴きゅう・品名" },
+  { id: "roll_tekka_name", label: "鉄火巻・品名" },
+  { id: "roll_ebi_q_name", label: "車海老きゅうり・品名" },
+  { id: "roll_ika_shiso_name", label: "いかしそ・品名" },
+  { id: "roll_kanpyo_name", label: "かんぴょう等・品名" },
+  { id: "group_saba_heading", label: "鯖棒寿司・グループ見出し" },
+  { id: "saba_name", label: "鯖棒寿司・品名" },
+  { id: "saba_desc", label: "鯖棒寿司・説明" },
+  { id: "saba_price_text", label: "鯖棒寿司・値段の場所の文字" },
+  { id: "takeout_cta_text", label: "注文ボタン・文字" },
+  { id: "takeout_cta_arrow", label: "注文ボタン・矢印" },
+  { id: "takeout_note", label: "お持ち帰り・下の注釈", multi: 1 },
+  { id: "reserve_en", label: "ご予約・英語の小見出し" },
+  { id: "reserve_heading", label: "ご予約・見出し" },
+  { id: "reserve_lead1", label: "ご予約・最初の文（1）", multi: 1 },
+  { id: "reserve_lead_strong1", label: "ご予約・最初の文（太字1）" },
+  { id: "reserve_lead2", label: "ご予約・最初の文（2）", multi: 1 },
+  { id: "reserve_lead_strong2", label: "ご予約・最初の文（太字2）" },
+  { id: "reserve_lead3", label: "ご予約・最初の文（3）", multi: 1 },
+  { id: "reserve_lead_strong3", label: "ご予約・最初の文（太字3）" },
+  { id: "reserve_lead4", label: "ご予約・最初の文（4）", multi: 1 },
+  { id: "reserve_lead_strong4", label: "ご予約・最初の文（太字4）" },
+  { id: "reserve_lead5", label: "ご予約・最初の文（5）", multi: 1 },
+  { id: "text_why_heading", label: "「なぜ2日前」・見出し" },
+  { id: "text_why_lead", label: "「なぜ2日前」・最初の文", multi: 1 },
+  { id: "text_why_item_heading", label: "「なぜ2日前」・小見出し" },
+  { id: "text_why_item_body", label: "「なぜ2日前」・本文", multi: 1 },
+  { id: "text_why_close1", label: "「なぜ2日前」・締めの文（1行目）", multi: 1 },
+  { id: "text_why_close_strong", label: "「なぜ2日前」・締めの太字" },
+  { id: "text_why_close2", label: "「なぜ2日前」・締めの文（太字の後）", multi: 1 },
+  { id: "line_icon_text", label: "LINEカード・アイコンの中の文字" },
+  { id: "line_label", label: "LINEカード・上の小さい文字" },
+  { id: "text_line_name", label: "LINEカード・見出し" },
+  { id: "text_line_body", label: "LINEカード・本文", multi: 1 },
+  { id: "line_btn_text", label: "LINEカード・ボタン文字" },
+  { id: "line_btn_arrow", label: "LINEカード・ボタン矢印" },
+  { id: "insta_label", label: "Instagramカード・上の小さい文字" },
+  { id: "text_insta_name", label: "Instagramカード・見出し" },
+  { id: "text_insta_body", label: "Instagramカード・本文", multi: 1 },
+  { id: "insta_btn_text", label: "Instagramカード・ボタン文字" },
+  { id: "insta_btn_arrow", label: "Instagramカード・ボタン矢印" },
+  { id: "cal_title", label: "空席カレンダー・見出し" },
+  { id: "cal_legend", label: "空席カレンダー・凡例" },
+  { id: "cal_note", label: "空席カレンダー・下の文", multi: 1 },
+  { id: "cal_dow", label: "空席カレンダー・曜日の並び（カンマ区切り）" },
+  { id: "cal_year_suffix", label: "空席カレンダー・年の後ろの文字" },
+  { id: "cal_month_suffix", label: "空席カレンダー・月の後ろの文字" },
+  { id: "reserve_note", label: "ご予約・一番下の文", multi: 1 },
+  { id: "info_en", label: "店舗情報・英語の小見出し" },
+  { id: "info_heading", label: "店舗情報・見出し" },
+  { id: "info_label_name", label: "店舗情報・項目名（店名の行）" },
+  { id: "text_info_name", label: "店舗情報・店名" },
+  { id: "info_label_address", label: "店舗情報・項目名（住所の行）" },
+  { id: "text_info_address", label: "店舗情報・住所" },
+  { id: "map_link_text", label: "店舗情報・地図リンクの文字" },
+  { id: "text_info_station", label: "店舗情報・住所の下（駅から）" },
+  { id: "info_label_hours", label: "店舗情報・項目名（営業時間の行）" },
+  { id: "hours", label: "営業時間" },
+  { id: "info_label_holiday", label: "店舗情報・項目名（定休日の行）" },
+  { id: "holiday", label: "定休日" },
+  { id: "info_label_seats", label: "店舗情報・項目名（席数の行）" },
+  { id: "text_info_seats", label: "店舗情報・席数" },
+  { id: "text_info_seats_sub", label: "店舗情報・席数の補足" },
+  { id: "info_label_parking", label: "店舗情報・項目名（駐車場の行）" },
+  { id: "text_info_parking", label: "店舗情報・駐車場" },
+  { id: "info_label_payment", label: "店舗情報・項目名（お支払いの行）" },
+  { id: "text_info_payment", label: "店舗情報・お支払い", multi: 1 },
+  { id: "info_label_smoking", label: "店舗情報・項目名（喫煙の行）" },
+  { id: "text_info_smoking", label: "店舗情報・喫煙" },
+  { id: "text_info_smoking_sub", label: "店舗情報・喫煙の補足" },
+  { id: "info_label_reserve", label: "店舗情報・項目名（ご予約の行）" },
+  { id: "text_info_reserve", label: "店舗情報・ご予約" },
+  { id: "text_info_reserve_sub", label: "店舗情報・ご予約の補足", multi: 1 },
+  { id: "info_label_note", label: "店舗情報・項目名（備考の行）" },
+  { id: "text_info_note", label: "店舗情報・備考", multi: 1 },
+  { id: "foot_name", label: "フッター・店名" },
+  { id: "foot_addr", label: "フッター・住所の行" },
+  { id: "foot_nav_about", label: "フッターメニュー・1つ目" },
+  { id: "foot_nav_omakase", label: "フッターメニュー・2つ目" },
+  { id: "foot_nav_takeout", label: "フッターメニュー・3つ目" },
+  { id: "foot_nav_reserve", label: "フッターメニュー・4つ目" },
+  { id: "foot_nav_info", label: "フッターメニュー・5つ目" },
+  { id: "foot_line_icon_text", label: "フッター・LINEアイコンの中の文字" },
+  { id: "foot_line_text", label: "フッター・LINEの文字" },
+  { id: "foot_insta_text", label: "フッター・Instagramの文字" },
+  { id: "foot_note", label: "フッター・一番下の注釈", multi: 1 },
+  { id: "fmt_yen", label: "値段の表示・円の文字" },
+  { id: "fmt_tax", label: "値段の表示・税込の文字" },
+  { id: "fmt_per_person", label: "値段の表示・1名様の文字" },
+  { id: "fmt_market", label: "値段の表示・時価の文字" },
+  { id: "fmt_range", label: "値段の表示・〜の文字" },
+  { id: "fmt_each", label: "値段の表示・各の文字" },
+  { id: "fmt_half", label: "値段の表示・半分の文字" }
 ];
-/* 補足（小さい文字）付きの店舗情報行: 本体と補足を別入力欄にする */
-var INFO_SUB_DEFS = [
-  { mainId: "text_info_seats", subId: "text_info_seats_sub", anchor: "<dt>席数</dt>" },
-  { mainId: "text_info_smoking", subId: "text_info_smoking_sub", anchor: "<dt>喫煙</dt>" },
-  { mainId: "text_info_reserve", subId: "text_info_reserve_sub", anchor: "<dt>ご予約</dt>" }
-];
-var TEXT_IDS = TEXT_DEFS.map(function (d) { return d.id; })
-  .concat(["text_why_close1", "text_why_close_strong", "text_why_close2",
-    "text_info_address", "text_info_station"])
-  .concat(INFO_SUB_DEFS.reduce(function (a, d) { return a.concat([d.mainId, d.subId]); }, []));
+var TEXT_IDS = TEXT_DEFS.map(function (d) { return d.id; });
+var SPECIAL_TEXT_IDS = {
+  meta_description: 1, notice: 1, notice_heading: 1,
+  cal_dow: 1, cal_year_suffix: 1, cal_month_suffix: 1,
+  fmt_yen: 1, fmt_tax: 1, fmt_per_person: 1, fmt_market: 1,
+  fmt_range: 1, fmt_each: 1, fmt_half: 1
+};
+var CALENDAR_TEXT_RE = /var CALENDAR_TEXT = (\{[^\n]*\});/;
+var PRICE_TEXT_RE = /var PRICE_TEXT = (\{[^\n]*\});/;
+var META_DESC_RE = /<meta name="description" data-t="meta_description" content="([^"]*)" \/>/;
 
-function findNthBlockAfter(html, anchor, re, nth, label) {
-  var a = html.indexOf(anchor);
-  if (a < 0) throw new Error("場所が見つかりません: " + label);
-  var rest = html.slice(a);
-  var flags = re.flags.indexOf("g") >= 0 ? re.flags : re.flags + "g";
-  var globalRe = new RegExp(re.source, flags);
-  var m, i = 0;
-  while ((m = globalRe.exec(rest)) !== null) {
-    if (i === (nth || 0)) return { index: a + m.index, text: m[0] };
-    i++;
-  }
-  throw new Error("元の文が見つかりません: " + label);
+function findTextElement(html, id) {
+  var marker = 'data-t="' + id + '"';
+  var i = html.indexOf(marker);
+  if (i < 0) return null;
+  var start = html.lastIndexOf("<", i);
+  var tagM = /^<([a-zA-Z][a-zA-Z0-9]*)/.exec(html.slice(start, start + 40));
+  if (!tagM) return null;
+  var tag = tagM[1];
+  var openEnd = html.indexOf(">", i);
+  var close = "</" + tag + ">";
+  var end = html.indexOf(close, openEnd);
+  if (openEnd < 0 || end < 0) return null;
+  return {
+    index: start, text: html.slice(start, end + close.length), tag: tag,
+    attrs: html.slice(start + 1 + tag.length, openEnd),
+    inner: html.slice(openEnd + 1, end)
+  };
 }
-function innerOf(block, def) {
-  var inner = block.slice(def.open.length, block.length - def.close.length);
-  if (def.kind === "br") inner = inner.replace(/<br \/>/g, "\n");
-  return unesc(inner);
+function parseJsonVar(html, re, label) {
+  var m = re.exec(html);
+  if (!m) throw new Error(label + "が見つかりません（先に全文字編集対応のページを上げてください）");
+  try { return JSON.parse(m[1]); } catch (e) { throw new Error(label + "が読み取れません"); }
 }
-function blockOf(def, value) {
-  var inner = esc(String(value == null ? "" : value));
-  if (def.kind === "br") inner = inner.replace(/\n/g, "<br />");
-  return def.open + inner + def.close;
+function jsonVarText(obj) {
+  return JSON.stringify(obj).replace(/<\//g, "<\\/");
 }
-var WHY_CLOSE_RE = /<p class="why-close">([\s\S]*?)<br \/><strong>([\s\S]*?)<\/strong>([\s\S]*?)<\/p>/;
-var ADDRESS_RE = /<dd>([^<]*)<a class="map-link" href="([^"]*)"([^>]*)>地図を見る<\/a><br \/><span class="sub">([\s\S]*?)<\/span><\/dd>/;
-var INFO_SUB_RE = /<dd>([^<]*)<span class="sub">([\s\S]*?)<\/span><\/dd>/;
-
 function parseTexts(html, values) {
   TEXT_DEFS.forEach(function (def) {
-    var src = def.start ? html.slice(html.indexOf(def.start)) : html;
-    var block = findNthBlockAfter(src, def.anchor, def.re, def.nth || 0, def.id).text;
-    values[def.id] = innerOf(block, def);
+    if (SPECIAL_TEXT_IDS[def.id]) return;
+    var m = findTextElement(html, def.id);
+    if (!m) throw new Error("文字の場所が見つかりません: " + def.label);
+    var inner = m.inner;
+    if (def.multi) inner = inner.replace(/<br \/>/g, "\n");
+    values[def.id] = unesc(inner);
   });
-  var wc = WHY_CLOSE_RE.exec(html);
-  if (!wc) throw new Error("締めの文が読み取れません");
-  values.text_why_close1 = unesc(wc[1].replace(/<br \/>/g, "\n"));
-  values.text_why_close_strong = unesc(wc[2]);
-  values.text_why_close2 = unesc(wc[3]);
-  var addr = findBlockAfter(html, "<dt>住所</dt>", DD_RE, "住所").text;
-  var am = ADDRESS_RE.exec(addr);
-  if (!am) throw new Error("住所が読み取れません");
-  values.text_info_address = unesc(am[1]);
-  values.text_info_station = unesc(am[4]);
-  INFO_SUB_DEFS.forEach(function (def) {
-    var block = findBlockAfter(html.slice(html.indexOf('<dl class="info-table">')), def.anchor, DD_RE, def.mainId).text;
-    var m = INFO_SUB_RE.exec(block);
-    if (!m) throw new Error("店舗情報が読み取れません: " + def.mainId);
-    values[def.mainId] = unesc(m[1]);
-    values[def.subId] = unesc(m[2]);
-  });
+  var md = META_DESC_RE.exec(html);
+  if (!md) throw new Error("検索結果の説明文が読み取れません");
+  values.meta_description = unesc(md[1]);
+  var cal = parseJsonVar(html, CALENDAR_TEXT_RE, "カレンダーの文字");
+  values.cal_dow = cal.dow == null ? "" : String(cal.dow);
+  values.cal_year_suffix = cal.year == null ? "" : String(cal.year);
+  values.cal_month_suffix = cal.month == null ? "" : String(cal.month);
+  var fmt = parseJsonVar(html, PRICE_TEXT_RE, "値段表示の文字");
+  values.fmt_yen = fmt.yen == null ? "" : String(fmt.yen);
+  values.fmt_tax = fmt.tax == null ? "" : String(fmt.tax);
+  values.fmt_per_person = fmt.perPerson == null ? "" : String(fmt.perPerson);
+  values.fmt_market = fmt.market == null ? "" : String(fmt.market);
+  values.fmt_range = fmt.range == null ? "" : String(fmt.range);
+  values.fmt_each = fmt.each == null ? "" : String(fmt.each);
+  values.fmt_half = fmt.half == null ? "" : String(fmt.half);
+  if (values.notice_heading == null) values.notice_heading = "お知らせ";
 }
 function buildTexts(html, values) {
   TEXT_DEFS.forEach(function (def) {
-    var offset = def.start ? html.indexOf(def.start) : 0;
-    var found0 = findNthBlockAfter(html.slice(offset), def.anchor, def.re, def.nth || 0, def.id);
-    var found = { index: offset + found0.index, text: found0.text };
-    html = html.slice(0, found.index) + blockOf(def, values[def.id]) +
-      html.slice(found.index + found.text.length);
+    if (SPECIAL_TEXT_IDS[def.id]) return;
+    var m = findTextElement(html, def.id);
+    if (!m) throw new Error("文字の場所が見つかりません: " + def.label);
+    var inner = esc(String(values[def.id] == null ? "" : values[def.id]));
+    if (def.multi) inner = inner.replace(/\n/g, "<br />");
+    var block = "<" + m.tag + m.attrs + ">" + inner + "</" + m.tag + ">";
+    html = html.slice(0, m.index) + block + html.slice(m.index + m.text.length);
   });
-  var wc = WHY_CLOSE_RE.exec(html);
-  if (!wc) throw new Error("締めの文が見つかりません");
-  var closeBlock = '<p class="why-close">' +
-    esc(String(values.text_why_close1 || "")).replace(/\n/g, "<br />") +
-    "<br /><strong>" + esc(String(values.text_why_close_strong || "")) + "</strong>" +
-    esc(String(values.text_why_close2 || "")) + "</p>";
-  html = html.slice(0, wc.index) + closeBlock + html.slice(wc.index + wc[0].length);
-  var addrFound = findBlockAfter(html, "<dt>住所</dt>", DD_RE, "住所");
-  var am = ADDRESS_RE.exec(addrFound.text);
-  if (!am) throw new Error("住所が見つかりません");
-  var addrBlock = "<dd>" + esc(String(values.text_info_address || "")) +
-    '<a class="map-link" href="' + am[2] + '"' + am[3] + ">地図を見る</a><br />" +
-    '<span class="sub">' + esc(String(values.text_info_station || "")) + "</span></dd>";
-  html = html.slice(0, addrFound.index) + addrBlock +
-    html.slice(addrFound.index + addrFound.text.length);
-  INFO_SUB_DEFS.forEach(function (def) {
-    var offset = html.indexOf('<dl class="info-table">');
-    var found0 = findBlockAfter(html.slice(offset), def.anchor, DD_RE, def.mainId);
-    var found = { index: offset + found0.index, text: found0.text };
-    var block = "<dd>" + esc(String(values[def.mainId] || "")) +
-      '<span class="sub">' + esc(String(values[def.subId] || "")) + "</span></dd>";
-    html = html.slice(0, found.index) + block + html.slice(found.index + found.text.length);
-  });
+  var md = META_DESC_RE.exec(html);
+  if (!md) throw new Error("検索結果の説明文が見つかりません");
+  html = html.slice(0, md.index) +
+    '<meta name="description" data-t="meta_description" content="' +
+    esc(String(values.meta_description == null ? "" : values.meta_description)) + '" />' +
+    html.slice(md.index + md[0].length);
+  var calM = CALENDAR_TEXT_RE.exec(html);
+  if (!calM) throw new Error("カレンダーの文字が見つかりません");
+  html = html.slice(0, calM.index) + "var CALENDAR_TEXT = " + jsonVarText({
+    dow: String(values.cal_dow == null ? "" : values.cal_dow),
+    year: String(values.cal_year_suffix == null ? "" : values.cal_year_suffix),
+    month: String(values.cal_month_suffix == null ? "" : values.cal_month_suffix)
+  }) + ";" + html.slice(calM.index + calM[0].length);
+  var fmtM = PRICE_TEXT_RE.exec(html);
+  if (!fmtM) throw new Error("値段表示の文字が見つかりません");
+  html = html.slice(0, fmtM.index) + "var PRICE_TEXT = " + jsonVarText({
+    yen: String(values.fmt_yen == null ? "" : values.fmt_yen),
+    tax: String(values.fmt_tax == null ? "" : values.fmt_tax),
+    perPerson: String(values.fmt_per_person == null ? "" : values.fmt_per_person),
+    market: String(values.fmt_market == null ? "" : values.fmt_market),
+    range: String(values.fmt_range == null ? "" : values.fmt_range),
+    each: String(values.fmt_each == null ? "" : values.fmt_each),
+    half: String(values.fmt_half == null ? "" : values.fmt_half)
+  }) + ";" + html.slice(fmtM.index + fmtM[0].length);
   return html;
+}
+function priceTextOf(values) {
+  function pick(id, dflt) { return values && values[id] != null ? String(values[id]) : dflt; }
+  return {
+    yen: pick("fmt_yen", "円"), tax: pick("fmt_tax", "税込"),
+    perPerson: pick("fmt_per_person", "・1名様"), market: pick("fmt_market", "時価"),
+    range: pick("fmt_range", "〜"), each: pick("fmt_each", "各"),
+    half: pick("fmt_half", "半分")
+  };
 }
 
 /* 空席データ（×休のみ保存し、未入力日は○として表示。顧客情報は入れない設計） */
@@ -896,7 +1349,8 @@ function extraPhotoHtml(def, it, n, cls, indent) {
   return indent + '<figure class="' + cls + '"><img data-extra-photo="' + def.key + "-" + n +
     '" alt="' + esc(it.name) + 'の写真" loading="lazy" /></figure>\n';
 }
-function extraItemHtml(def, it, n) {
+function extraItemHtml(def, it, n, values) {
+  var pt = priceTextOf(values);
   var incl = inclOf(it.price, def.rate);
   var desc = it.desc ? esc(it.desc).replace(/\n/g, "<br />") : "";
   var badge = extraBadgeHtml(it);
@@ -909,7 +1363,7 @@ function extraItemHtml(def, it, n) {
         (it.heading ? '<span class="season">' + esc(it.heading) + "</span>" : "") + "</h3>\n" +
       (desc ? "                <p>" + desc + "</p>\n" : "") +
       "              </div>\n" +
-      '              <div class="price">' + fmt(it.price) + "円<small>税込" + fmt(incl) + "円・1名様</small></div>\n" +
+      '              <div class="price">' + fmt(it.price) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(incl) + esc(pt.yen) + esc(pt.perPerson) + "</small></div>\n" +
       "            </div>\n";
   }
   if (def.key === "takeout") {
@@ -921,7 +1375,7 @@ function extraItemHtml(def, it, n) {
         (it.heading ? '<span class="count">' + esc(it.heading) + "</span>" : "") + "</h4>\n" +
       (desc ? "                <p>" + desc + "</p>\n" : "") +
       "              </div>\n" +
-      '              <div class="price">' + fmt(it.price) + "円<small>税込" + fmt(incl) + "円</small></div>\n" +
+      '              <div class="price">' + fmt(it.price) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(incl) + esc(pt.yen) + "</small></div>\n" +
       "            </div>\n";
   }
   if (it.photo) {
@@ -934,16 +1388,16 @@ function extraItemHtml(def, it, n) {
         (it.heading ? '<span class="count">' + esc(it.heading) + "</span>" : "") + "</h4>\n" +
       (desc ? "                <p>" + desc + "</p>\n" : "") +
       "              </div>\n" +
-      '              <div class="price">' + fmt(it.price) + "円<small>税込" + fmt(incl) + "円</small></div>\n" +
+      '              <div class="price">' + fmt(it.price) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(incl) + esc(pt.yen) + "</small></div>\n" +
       "            </div>\n";
   }
   return '              <div class="row"><span>' +
     (badge ? badge + "<br />" : "") + esc(it.name) +
     (it.heading ? ' <span class="sub">' + esc(it.heading) + "</span>" : "") +
     (desc ? '<span class="desc">' + desc + "</span>" : "") +
-    '</span><span class="yen">' + fmt(it.price) + "円<small>税込" + fmt(incl) + "円</small></span></div>\n";
+    '</span><span class="yen">' + fmt(it.price) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(incl) + esc(pt.yen) + "</small></span></div>\n";
 }
-function extraBlockHtml(def, items) {
+function extraBlockHtml(def, items, values) {
   var entries = items.map(function (it, i) { return { it: it, n: i + 1 }; })
     .filter(function (e) { return e.it; });
   if (!entries.length) return "";
@@ -960,14 +1414,14 @@ function extraBlockHtml(def, items) {
     entries.forEach(function (e) {
       if (e.it.photo) {
         flushRows();
-        body += extraItemHtml(def, e.it, e.n);
+        body += extraItemHtml(def, e.it, e.n, values);
       } else {
-        rows += extraItemHtml(def, e.it, e.n);
+        rows += extraItemHtml(def, e.it, e.n, values);
       }
     });
     flushRows();
   } else {
-    body = entries.map(function (e) { return extraItemHtml(def, e.it, e.n); }).join("");
+    body = entries.map(function (e) { return extraItemHtml(def, e.it, e.n, values); }).join("");
   }
   return "            <!-- extra-" + def.key + ":start -->\n" + body +
     "            <!-- extra-" + def.key + ":end -->\n";
@@ -979,7 +1433,7 @@ function buildExtra(html, values) {
   html = html.slice(0, m.index) + "var EXTRA_MENU_DATA = " + extraJson(data) + ";" +
     html.slice(m.index + m[0].length);
   EXTRA_DEFS.forEach(function (def) {
-    var block = extraBlockHtml(def, data[def.key] || []);
+    var block = extraBlockHtml(def, data[def.key] || [], values);
     var existing = def.blockRe.exec(html);
     if (existing) {
       html = html.slice(0, existing.index) + block +
@@ -1059,44 +1513,52 @@ function replaceBlockAfter(html, anchor, re, newText, label) {
   return html.slice(0, found.index) + newText + html.slice(found.index + found.text.length);
 }
 
-var PRICE_DIV_RE = /<div class="price">[\s\S]*?<\/div>/;
-var PRICE_ROW_RE = /<span class="yen">[\s\S]*?<\/span>/;
-var DD_RE = /<dd>[\s\S]*?<\/dd>/;
-function priceBlockRe(def) {
-  return (def.format === "row" || def.format === "row_each") ? PRICE_ROW_RE : PRICE_DIV_RE;
+function findPriceBlock(html, def) {
+  var marker = 'data-price="' + def.id + '"';
+  var i = html.indexOf(marker);
+  if (i < 0) throw new Error("値段の場所が見つかりません: " + def.id);
+  var start = html.lastIndexOf("<", i);
+  var tagM = /^<([a-zA-Z][a-zA-Z0-9]*)/.exec(html.slice(start, start + 40));
+  var close = "</" + tagM[1] + ">";
+  var end = html.indexOf(close, i);
+  if (end < 0) throw new Error("値段の場所が見つかりません: " + def.id);
+  return { index: start, text: html.slice(start, end + close.length) };
 }
 
 function priceDiv(def, values) {
+  var pt = priceTextOf(values);
   var v = Number(values[def.id]);
   var incl = inclOf(v, def.rate);
+  var open = (def.format === "row" || def.format === "row_each")
+    ? '<span class="yen" data-price="' + def.id + '">'
+    : '<div class="price" data-price="' + def.id + '">';
+  var close = (def.format === "row" || def.format === "row_each") ? "</span>" : "</div>";
   if (def.format === "course") {
-    return '<div class="price">' + fmt(v) + '円<small>税込' + fmt(incl) + '円・1名様</small></div>';
+    return open + fmt(v) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(incl) + esc(pt.yen) + esc(pt.perPerson) + "</small>" + close;
   }
   if (def.format === "course_range") {
-    return '<div class="price">' + fmt(v) + '円〜<small>時価・税込' + fmt(incl) + '円〜・1名様</small></div>';
+    return open + fmt(v) + esc(pt.yen) + esc(pt.range) + "<small>" + esc(pt.market) + "・" + esc(pt.tax) + fmt(incl) + esc(pt.yen) + esc(pt.range) + esc(pt.perPerson) + "</small>" + close;
   }
   if (def.format === "special") {
     var vmax = Number(values.take_special_max);
-    return '<div class="price">' + fmt(v) + '円〜<small>税込' + fmt(incl) + '〜' +
-      fmt(inclOf(vmax, def.rate)) + '円・時価</small></div>';
-  }
-  if (def.format === "row") {
-    return '<span class="yen">' + fmt(v) + '円<small>税込' + fmt(incl) + '円</small></span>';
+    return open + fmt(v) + esc(pt.yen) + esc(pt.range) + "<small>" + esc(pt.tax) + fmt(incl) + esc(pt.range) +
+      fmt(inclOf(vmax, def.rate)) + esc(pt.yen) + "・" + esc(pt.market) + "</small>" + close;
   }
   if (def.format === "row_each") {
-    return '<span class="yen">各' + fmt(v) + '円<small>税込各' + fmt(incl) + '円</small></span>';
+    return open + esc(pt.each) + fmt(v) + esc(pt.yen) + "<small>" + esc(pt.tax) + esc(pt.each) + fmt(incl) + esc(pt.yen) + "</small>" + close;
   }
-  return '<div class="price">' + fmt(v) + '円<small>税込' + fmt(incl) + '円</small></div>';
+  return open + fmt(v) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(incl) + esc(pt.yen) + "</small>" + close;
 }
 
 /* お知らせブロック。入れる場所はトップ写真の下（Aboutの直前）。 */
 var NOTICE_MARKER = "      <!-- About -->";
 var NOTICE_BLOCK_RE = /      <section aria-label="お知らせ"[\s\S]*?<\/section>\n\n/;
-function noticeBlock(notice) {
+function noticeBlock(notice, heading) {
   return '      <section aria-label="お知らせ" style="padding:36px 20px 0;">\n' +
     '        <div style="max-width:760px;margin:0 auto;border:1px solid #c2a164;' +
     'background:rgba(194,161,100,.08);padding:24px 26px;text-align:center;">\n' +
-    '          <div style="font-size:13px;letter-spacing:.34em;color:#c2a164;margin-bottom:10px;">お知らせ</div>\n' +
+    '          <div style="font-size:13px;letter-spacing:.34em;color:#c2a164;margin-bottom:10px;">' +
+    esc(heading == null ? "お知らせ" : heading) + "</div>\n" +
     '          <p style="margin:0;font-size:15.5px;line-height:1.95;color:#ece7db;">' +
     esc(notice).replace(/\n/g, "<br />") + "</p>\n" +
     "        </div>\n      </section>\n\n";
@@ -1106,15 +1568,9 @@ function noticeBlock(notice) {
    1つでも読み取れなければ例外を投げ、生成させない。 */
 function parsePage(html) {
   var values = {};
-  var hours = findBlockAfter(html, "<dt>営業時間</dt>", DD_RE, "営業時間").text;
-  var holiday = findBlockAfter(html, "<dt>定休日</dt>", DD_RE, "定休日").text;
-  values.hours = unesc(hours.replace(/^<dd>/, "").replace(/<\/dd>$/, ""));
-  values.holiday = unesc(holiday.replace(/^<dd>/, "").replace(/<\/dd>$/, ""));
-  if (!values.hours || !values.holiday) throw new Error("営業時間・定休日が空です");
-
   PRICE_DEFS.forEach(function (def) {
-    if (!def.anchor) return; /* take_special_max は special の中で読む */
-    var block = findBlockAfter(html, def.anchor, priceBlockRe(def), def.id).text;
+    if (def.id === "take_special_max") return; /* special の中で読む */
+    var block = findPriceBlock(html, def).text;
     var nums = block.match(/[\d,]+/g);
     if (!nums || !nums.length) throw new Error("値段が読み取れません: " + def.id);
     values[def.id] = numOf(nums[0]);
@@ -1132,11 +1588,17 @@ function parsePage(html) {
     var p = /<p style="margin:0;[^"]*">([\s\S]*?)<\/p>/.exec(noticeMatch[0]);
     if (!p) throw new Error("お知らせが読み取れません");
     values.notice = unesc(p[1].replace(/<br \/>/g, "\n"));
+    var nh = /letter-spacing:\.34em;color:#c2a164;margin-bottom:10px;">([\s\S]*?)<\/div>/.exec(noticeMatch[0]);
+    values.notice_heading = nh ? unesc(nh[1]) : "お知らせ";
   } else {
     values.notice = "";
+    values.notice_heading = "お知らせ";
   }
 
   parseTexts(html, values);
+  if (!String(values.hours).trim() || !String(values.holiday).trim()) {
+    throw new Error("営業時間・定休日が空です");
+  }
   values.vacancy = parseVacancy(html);
   parseExtra(html, values);
 
@@ -1169,42 +1631,39 @@ function buildPage(values, templateHtml, photos) {
   var extraError = validateExtra(values);
   if (extraError) throw new Error(extraError);
   var html = templateHtml;
-  html = replaceBlockAfter(html, "<dt>営業時間</dt>", DD_RE,
-    "<dd>" + esc(values.hours) + "</dd>", "営業時間");
-  html = replaceBlockAfter(html, "<dt>定休日</dt>", DD_RE,
-    "<dd>" + esc(values.holiday) + "</dd>", "定休日");
   html = buildTexts(html, values);
   html = buildVacancy(html, values.vacancy || {});
   html = buildExtra(html, values);
 
   PRICE_DEFS.forEach(function (def) {
-    if (!def.anchor) return; /* take_special_max は special の中で使う */
-    html = replaceBlockAfter(html, def.anchor, priceBlockRe(def), priceDiv(def, values), def.id);
+    if (def.id === "take_special_max") return; /* special の中で使う */
+    var found = findPriceBlock(html, def);
+    html = html.slice(0, found.index) + priceDiv(def, values) +
+      html.slice(found.index + found.text.length);
   });
 
-  /* 穴子太巻の「半分」は本体の半額で自動追随（今の表示額によらず置き換える） */
-  var half = Math.round(Number(values.take_anago) / 2);
-  html = replaceBlockAfter(html, "<h4>穴子太巻</h4>",
-    /<p>半分 [\d,]+円（税込[\d,]+円）<\/p>/,
-    "<p>半分 " + fmt(half) + "円（税込" + fmt(inclOf(half, 1.08)) + "円）</p>", "穴子太巻・半分");
-
-  /* 穴子中巻の「半分」も本体の半額で自動追随 */
-  var halfChu = Math.round(Number(values.roll_anago_chu) / 2);
-  html = replaceBlockAfter(html, "<span>穴子中巻",
-    /<span class="sub">半分 [\d,]+円（税込[\d,]+円）<\/span>/,
-    '<span class="sub">半分 ' + fmt(halfChu) + "円（税込" + fmt(inclOf(halfChu, 1.08)) + "円）</span>",
-    "穴子中巻・半分");
+  /* 「半分」は本体の半額で自動追随（今の表示額によらず置き換える） */
+  var pt = priceTextOf(values);
+  [["take_anago", "p"], ["roll_anago_chu", "span"]].forEach(function (pair) {
+    var half = Math.round(Number(values[pair[0]]) / 2);
+    var re = new RegExp('<' + pair[1] + '([^>]*\\bdata-half="' + pair[0] + '"[^>]*)>[\\s\\S]*?</' + pair[1] + '>');
+    var m = re.exec(html);
+    if (!m) throw new Error("半分の値段の場所が見つかりません: " + pair[0]);
+    var block = "<" + pair[1] + m[1] + ">" + esc(pt.half) + " " + fmt(half) + esc(pt.yen) +
+      "（" + esc(pt.tax) + fmt(inclOf(half, 1.08)) + esc(pt.yen) + "）</" + pair[1] + ">";
+    html = html.slice(0, m.index) + block + html.slice(m.index + m[0].length);
+  });
 
   /* お知らせ: 書いてあれば入れる（既にあれば差し替え）、空っぽなら消す */
   var notice = String(values.notice || "").trim();
   var existing = NOTICE_BLOCK_RE.exec(html);
   if (notice) {
     if (existing) {
-      html = html.slice(0, existing.index) + noticeBlock(notice) +
+      html = html.slice(0, existing.index) + noticeBlock(notice, values.notice_heading) +
         html.slice(existing.index + existing[0].length);
     } else {
       if (html.indexOf(NOTICE_MARKER) < 0) throw new Error("お知らせの入れる場所が見つかりません");
-      html = html.replace(NOTICE_MARKER, noticeBlock(notice) + NOTICE_MARKER);
+      html = html.replace(NOTICE_MARKER, noticeBlock(notice, values.notice_heading) + NOTICE_MARKER);
     }
   } else if (existing) {
     html = html.slice(0, existing.index) + html.slice(existing.index + existing[0].length);
@@ -1223,7 +1682,7 @@ function buildPage(values, templateHtml, photos) {
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
-    PRICE_DEFS: PRICE_DEFS, PHOTO_ORDER: PHOTO_ORDER, TEXT_IDS: TEXT_IDS,
+    PRICE_DEFS: PRICE_DEFS, PHOTO_ORDER: PHOTO_ORDER, TEXT_IDS: TEXT_IDS, TEXT_DEFS: TEXT_DEFS,
     parsePage: parsePage, buildPage: buildPage,
     validatePrices: validatePrices, validateExtra: validateExtra, isBaseFresh: isBaseFresh,
     encodeBase64Utf8: encodeBase64Utf8, publishErrorMessage: publishErrorMessage
