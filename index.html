@@ -558,12 +558,26 @@
       .maki-list .row .sub { color: var(--ink-faint); font-size: 12px; letter-spacing: 0.08em; }
       .maki-list .row .yen { font-weight: 600; white-space: nowrap; text-align: right; line-height: 1.55; }
       .maki-list .row .yen small { display: block; font-size: 11px; font-weight: 400; color: var(--ink-faint); letter-spacing: 0.1em; }
-      /* 追加メニュー枠（編集画面で入れた時だけ出る。写真なし） */
+      /* 追加メニュー枠（編集画面で入れた時だけ出る。バッジ・写真は任意） */
       .menu-item.no-thumb { grid-template-columns: 1fr auto; grid-template-areas: "dish price"; }
       @media (max-width: 560px) {
         .menu-item.no-thumb { grid-template-columns: minmax(0, 1fr); grid-template-areas: "dish" "price"; }
       }
       .maki-list .row .desc { display: block; color: var(--ink-soft); font-size: 12.5px; letter-spacing: 0.06em; line-height: 1.8; }
+      .extra-badge {
+        display: inline-block; margin: 0 0 6px; padding: 1px 10px;
+        border: 1px solid var(--gold); color: var(--gold);
+        font-size: 11px; font-weight: 700; letter-spacing: 0.18em;
+        line-height: 1.8; white-space: nowrap; vertical-align: middle;
+      }
+      .maki-list .row .extra-badge { margin-bottom: 2px; }
+      .course-item.extra-with-photo { align-items: center; }
+      .course-item .extra-thumb { flex: 0 0 132px; margin: 0; overflow: hidden; }
+      .course-item .extra-thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+      @media (max-width: 520px) {
+        .course-item .extra-thumb { flex: none; width: 100%; }
+        .course-item .extra-thumb img { aspect-ratio: 16 / 9; }
+      }
       .takeout-cta { text-align: center; margin-top: 60px; }
       .takeout-note {
         max-width: 620px;
@@ -1274,6 +1288,14 @@
                 root.appendChild(month);
               }
             })();
+            /* 追加メニュー枠の写真はEXTRA_MENU_DATAの中に1回だけ持ち、
+               ここで表示用のimgに割り当てる（同じ写真を2回埋め込まないため） */
+            document.querySelectorAll('img[data-extra-photo]').forEach(function (img) {
+              var parts = img.getAttribute('data-extra-photo').split('-');
+              var items = EXTRA_MENU_DATA[parts[0]] || [];
+              var it = items[Number(parts[1]) - 1];
+              if (it && it.photo) img.src = it.photo;
+            });
           </script>
           <p class="reserve-note">昼・夜 各一組限定 ・ ご予約は2日前までにお願いいたします。</p>
         </div>

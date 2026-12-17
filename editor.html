@@ -92,6 +92,9 @@
   .extra-slot { border:2px dashed #c9a86a; border-radius:16px; padding:6px 16px 16px; margin:16px 0; background:#fffdf8; }
   .extra-slot h3 { font-size:21px; margin:14px 0 0; }
   .extra-slot textarea { min-height:80px; }
+  .extra-photo img.preview { display:block; width:100%; max-height:320px; object-fit:cover; border-radius:12px; margin:12px 0; }
+  .extra-photo img.preview:not([src]) { display:none; }
+  .extra-photo input[type="file"] { width:100%; font-size:19px; padding:14px 8px; }
 </style>
 </head>
 <body>
@@ -158,10 +161,12 @@
 
   <section>
     <h2>追加メニュー枠（期間限定など）</h2>
-    <p class="note">コース・お持ち帰り・巻物のそれぞれに2つずつ枠があります。品名を入れた時だけ、そのメニューの末尾に表示されます。品名を空っぽにすると消えます。見出しは「期間限定」など自由に書けます（空っぽでも大丈夫です）。値段は税抜で入れてください。税込は自動で計算されます。</p>
+    <p class="note">コース・お持ち帰り・巻物のそれぞれに2つずつ枠があります。品名を入れた時だけ、そのメニューの末尾に表示されます。品名を空っぽにすると消えます。見出しは「期間限定」など自由に書けます（空っぽでも大丈夫です）。バッジ（例：NEW）も自由に書け、空っぽにすると消えます。写真も任意で付けられます。値段は税抜で入れてください。税込は自動で計算されます。</p>
     <div class="extra-group">コース（おまかせ）の追加枠</div>
     <div class="extra-slot">
       <h3>追加枠1</h3>
+      <label for="extra_course_1_badge">バッジ（例：NEW。空っぽなら出ません）</label>
+      <input type="text" id="extra_course_1_badge" placeholder="例：NEW">
       <label for="extra_course_1_heading">見出し（例：期間限定）</label>
       <input type="text" id="extra_course_1_heading" placeholder="例：期間限定">
       <label for="extra_course_1_name">品名（入れると表示されます）</label>
@@ -170,9 +175,18 @@
       <div class="price-row"><input type="number" inputmode="numeric" id="extra_course_1_price"><span class="yen">円</span><span class="incl" id="incl_extra_course_1_price"></span></div>
       <label for="extra_course_1_desc">説明文（任意）</label>
       <textarea id="extra_course_1_desc" placeholder="例：良いものが入った時だけお出しします。"></textarea>
+      <label>写真（任意）</label>
+      <div class="extra-photo" data-extra-key="extra_course_1">
+        <img class="preview" alt="追加枠の写真プレビュー">
+        <input type="file" accept="image/*">
+        <button type="button" class="small-btn extra-photo-delete">写真を消す</button>
+        <p class="photo-status">写真は任意です。選ぶと表示されます。</p>
+      </div>
     </div>
     <div class="extra-slot">
       <h3>追加枠2</h3>
+      <label for="extra_course_2_badge">バッジ（例：NEW。空っぽなら出ません）</label>
+      <input type="text" id="extra_course_2_badge" placeholder="例：NEW">
       <label for="extra_course_2_heading">見出し（例：期間限定）</label>
       <input type="text" id="extra_course_2_heading" placeholder="例：期間限定">
       <label for="extra_course_2_name">品名（入れると表示されます）</label>
@@ -181,10 +195,19 @@
       <div class="price-row"><input type="number" inputmode="numeric" id="extra_course_2_price"><span class="yen">円</span><span class="incl" id="incl_extra_course_2_price"></span></div>
       <label for="extra_course_2_desc">説明文（任意）</label>
       <textarea id="extra_course_2_desc" placeholder="例：良いものが入った時だけお出しします。"></textarea>
+      <label>写真（任意）</label>
+      <div class="extra-photo" data-extra-key="extra_course_2">
+        <img class="preview" alt="追加枠の写真プレビュー">
+        <input type="file" accept="image/*">
+        <button type="button" class="small-btn extra-photo-delete">写真を消す</button>
+        <p class="photo-status">写真は任意です。選ぶと表示されます。</p>
+      </div>
     </div>
     <div class="extra-group">お持ち帰りの追加枠</div>
     <div class="extra-slot">
       <h3>追加枠1</h3>
+      <label for="extra_takeout_1_badge">バッジ（例：NEW。空っぽなら出ません）</label>
+      <input type="text" id="extra_takeout_1_badge" placeholder="例：NEW">
       <label for="extra_takeout_1_heading">見出し（例：期間限定）</label>
       <input type="text" id="extra_takeout_1_heading" placeholder="例：期間限定">
       <label for="extra_takeout_1_name">品名（入れると表示されます）</label>
@@ -193,9 +216,18 @@
       <div class="price-row"><input type="number" inputmode="numeric" id="extra_takeout_1_price"><span class="yen">円</span><span class="incl" id="incl_extra_takeout_1_price"></span></div>
       <label for="extra_takeout_1_desc">説明文（任意）</label>
       <textarea id="extra_takeout_1_desc" placeholder="例：良いものが入った時だけお出しします。"></textarea>
+      <label>写真（任意）</label>
+      <div class="extra-photo" data-extra-key="extra_takeout_1">
+        <img class="preview" alt="追加枠の写真プレビュー">
+        <input type="file" accept="image/*">
+        <button type="button" class="small-btn extra-photo-delete">写真を消す</button>
+        <p class="photo-status">写真は任意です。選ぶと表示されます。</p>
+      </div>
     </div>
     <div class="extra-slot">
       <h3>追加枠2</h3>
+      <label for="extra_takeout_2_badge">バッジ（例：NEW。空っぽなら出ません）</label>
+      <input type="text" id="extra_takeout_2_badge" placeholder="例：NEW">
       <label for="extra_takeout_2_heading">見出し（例：期間限定）</label>
       <input type="text" id="extra_takeout_2_heading" placeholder="例：期間限定">
       <label for="extra_takeout_2_name">品名（入れると表示されます）</label>
@@ -204,10 +236,19 @@
       <div class="price-row"><input type="number" inputmode="numeric" id="extra_takeout_2_price"><span class="yen">円</span><span class="incl" id="incl_extra_takeout_2_price"></span></div>
       <label for="extra_takeout_2_desc">説明文（任意）</label>
       <textarea id="extra_takeout_2_desc" placeholder="例：良いものが入った時だけお出しします。"></textarea>
+      <label>写真（任意）</label>
+      <div class="extra-photo" data-extra-key="extra_takeout_2">
+        <img class="preview" alt="追加枠の写真プレビュー">
+        <input type="file" accept="image/*">
+        <button type="button" class="small-btn extra-photo-delete">写真を消す</button>
+        <p class="photo-status">写真は任意です。選ぶと表示されます。</p>
+      </div>
     </div>
     <div class="extra-group">巻物の追加枠</div>
     <div class="extra-slot">
       <h3>追加枠1</h3>
+      <label for="extra_rolls_1_badge">バッジ（例：NEW。空っぽなら出ません）</label>
+      <input type="text" id="extra_rolls_1_badge" placeholder="例：NEW">
       <label for="extra_rolls_1_heading">見出し（例：期間限定）</label>
       <input type="text" id="extra_rolls_1_heading" placeholder="例：期間限定">
       <label for="extra_rolls_1_name">品名（入れると表示されます）</label>
@@ -216,9 +257,18 @@
       <div class="price-row"><input type="number" inputmode="numeric" id="extra_rolls_1_price"><span class="yen">円</span><span class="incl" id="incl_extra_rolls_1_price"></span></div>
       <label for="extra_rolls_1_desc">説明文（任意）</label>
       <textarea id="extra_rolls_1_desc" placeholder="例：良いものが入った時だけお出しします。"></textarea>
+      <label>写真（任意）</label>
+      <div class="extra-photo" data-extra-key="extra_rolls_1">
+        <img class="preview" alt="追加枠の写真プレビュー">
+        <input type="file" accept="image/*">
+        <button type="button" class="small-btn extra-photo-delete">写真を消す</button>
+        <p class="photo-status">写真は任意です。選ぶと表示されます。</p>
+      </div>
     </div>
     <div class="extra-slot">
       <h3>追加枠2</h3>
+      <label for="extra_rolls_2_badge">バッジ（例：NEW。空っぽなら出ません）</label>
+      <input type="text" id="extra_rolls_2_badge" placeholder="例：NEW">
       <label for="extra_rolls_2_heading">見出し（例：期間限定）</label>
       <input type="text" id="extra_rolls_2_heading" placeholder="例：期間限定">
       <label for="extra_rolls_2_name">品名（入れると表示されます）</label>
@@ -227,6 +277,13 @@
       <div class="price-row"><input type="number" inputmode="numeric" id="extra_rolls_2_price"><span class="yen">円</span><span class="incl" id="incl_extra_rolls_2_price"></span></div>
       <label for="extra_rolls_2_desc">説明文（任意）</label>
       <textarea id="extra_rolls_2_desc" placeholder="例：良いものが入った時だけお出しします。"></textarea>
+      <label>写真（任意）</label>
+      <div class="extra-photo" data-extra-key="extra_rolls_2">
+        <img class="preview" alt="追加枠の写真プレビュー">
+        <input type="file" accept="image/*">
+        <button type="button" class="small-btn extra-photo-delete">写真を消す</button>
+        <p class="photo-status">写真は任意です。選ぶと表示されます。</p>
+      </div>
     </div>
   </section>
 
@@ -712,7 +769,7 @@ var EXTRA_DEFS = [
 var EXTRA_IDS = [];
 EXTRA_DEFS.forEach(function (def) {
   [1, 2].forEach(function (n) {
-    ["heading", "name", "price", "desc"].forEach(function (f) {
+    ["badge", "heading", "name", "price", "desc"].forEach(function (f) {
       EXTRA_IDS.push("extra_" + def.key + "_" + n + "_" + f);
     });
   });
@@ -741,8 +798,11 @@ function parseExtraData(html) {
       if (it === null) return; /* 空の枠（位置を保つため） */
       if (!it || typeof it.name !== "string" || !it.name.trim() ||
           typeof it.price !== "number" || Math.floor(it.price) !== it.price || it.price <= 0 ||
+          (it.badge != null && typeof it.badge !== "string") ||
           (it.heading != null && typeof it.heading !== "string") ||
-          (it.desc != null && typeof it.desc !== "string")) {
+          (it.desc != null && typeof it.desc !== "string") ||
+          (it.photo != null && (typeof it.photo !== "string" ||
+            !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(it.photo)))) {
         throw new Error("追加メニューのデータが正しくありません: " + def.key);
       }
     });
@@ -756,10 +816,12 @@ function parseExtra(html, values) {
     [1, 2].forEach(function (n) {
       var it = items[n - 1] || {};
       var base = "extra_" + def.key + "_" + n + "_";
+      values[base + "badge"] = it.badge || "";
       values[base + "heading"] = it.heading || "";
       values[base + "name"] = it.name || "";
       values[base + "price"] = it.price == null ? "" : it.price;
       values[base + "desc"] = it.desc || "";
+      values[base + "photo"] = it.photo || "";
     });
   });
 }
@@ -770,16 +832,21 @@ function validateExtra(values) {
     for (var n = 1; n <= 2; n++) {
       var base = "extra_" + def.key + "_" + n + "_";
       var name = String(values[base + "name"] || "").trim();
+      var badge = String(values[base + "badge"] || "").trim();
       var heading = String(values[base + "heading"] || "").trim();
       var desc = String(values[base + "desc"] || "").trim();
+      var photo = String(values[base + "photo"] || "");
       var priceRaw = values[base + "price"];
       var priceStr = String(priceRaw == null ? "" : priceRaw).trim();
       var label = def.label + "の追加枠" + n;
       if (!name) {
-        if (heading || desc || priceStr) {
-          return "「" + label + "」に品名が入っていません。品名を入れるか、見出し・値段・説明文も空っぽにしてください。";
+        if (badge || heading || desc || priceStr || photo) {
+          return "「" + label + "」に品名が入っていません。品名を入れるか、バッジ・見出し・値段・説明文も空っぽにして、写真も消してください。";
         }
         continue;
+      }
+      if (photo && !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(photo)) {
+        return "「" + label + "」の写真が使えません。写真を選び直してください。";
       }
       var ok = typeof priceRaw === "number"
         ? isFinite(priceRaw) && Math.floor(priceRaw) === priceRaw && priceRaw > 0
@@ -800,12 +867,16 @@ function collectExtra(values) {
       var name = String(values[base + "name"] || "").trim();
       if (!name) return;
       var it = {};
+      var badge = String(values[base + "badge"] || "").trim();
       var heading = String(values[base + "heading"] || "").trim();
       var desc = String(values[base + "desc"] || "").trim();
+      var photo = String(values[base + "photo"] || "");
+      if (badge) it.badge = badge;
       if (heading) it.heading = heading;
       it.name = name;
       it.price = Number(values[base + "price"]);
       if (desc) it.desc = desc;
+      if (photo) it.photo = photo;
       items[n - 1] = it;
     });
     while (items.length && items[items.length - 1] === null) items.pop();
@@ -816,12 +887,24 @@ function collectExtra(values) {
 function extraJson(data) {
   return JSON.stringify(data).replace(/<\//g, "<\\/");
 }
-function extraItemHtml(def, it) {
+function extraBadgeHtml(it) {
+  return it.badge ? '<span class="extra-badge">' + esc(it.badge) + "</span>" : "";
+}
+function extraPhotoHtml(def, it, n, cls, indent) {
+  if (!it.photo) return "";
+  /* 写真の実体はEXTRA_MENU_DATAの中だけ。表示用imgには公開ページ側で割り当てる */
+  return indent + '<figure class="' + cls + '"><img data-extra-photo="' + def.key + "-" + n +
+    '" alt="' + esc(it.name) + 'の写真" loading="lazy" /></figure>\n';
+}
+function extraItemHtml(def, it, n) {
   var incl = inclOf(it.price, def.rate);
   var desc = it.desc ? esc(it.desc).replace(/\n/g, "<br />") : "";
+  var badge = extraBadgeHtml(it);
   if (def.key === "course") {
-    return '            <div class="course-item">\n' +
+    return '            <div class="course-item' + (it.photo ? " extra-with-photo" : "") + '">\n' +
+      extraPhotoHtml(def, it, n, "extra-thumb", "              ") +
       '              <div class="dish">\n' +
+      (badge ? "                " + badge + "\n" : "") +
       "                <h3>" + esc(it.name) +
         (it.heading ? '<span class="season">' + esc(it.heading) + "</span>" : "") + "</h3>\n" +
       (desc ? "                <p>" + desc + "</p>\n" : "") +
@@ -830,8 +913,10 @@ function extraItemHtml(def, it) {
       "            </div>\n";
   }
   if (def.key === "takeout") {
-    return '            <div class="menu-item no-thumb">\n' +
+    return '            <div class="menu-item' + (it.photo ? "" : " no-thumb") + '">\n' +
+      extraPhotoHtml(def, it, n, "thumb", "              ") +
       '              <div class="dish">\n' +
+      (badge ? "                " + badge + "\n" : "") +
       "                <h4>" + esc(it.name) +
         (it.heading ? '<span class="count">' + esc(it.heading) + "</span>" : "") + "</h4>\n" +
       (desc ? "                <p>" + desc + "</p>\n" : "") +
@@ -839,17 +924,50 @@ function extraItemHtml(def, it) {
       '              <div class="price">' + fmt(it.price) + "円<small>税込" + fmt(incl) + "円</small></div>\n" +
       "            </div>\n";
   }
-  return '              <div class="row"><span>' + esc(it.name) +
+  if (it.photo) {
+    /* 巻物でも写真がある時は、他の写真付きメニューと同じ書式にする */
+    return '            <div class="menu-item">\n' +
+      extraPhotoHtml(def, it, n, "thumb", "              ") +
+      '              <div class="dish">\n' +
+      (badge ? "                " + badge + "\n" : "") +
+      "                <h4>" + esc(it.name) +
+        (it.heading ? '<span class="count">' + esc(it.heading) + "</span>" : "") + "</h4>\n" +
+      (desc ? "                <p>" + desc + "</p>\n" : "") +
+      "              </div>\n" +
+      '              <div class="price">' + fmt(it.price) + "円<small>税込" + fmt(incl) + "円</small></div>\n" +
+      "            </div>\n";
+  }
+  return '              <div class="row"><span>' +
+    (badge ? badge + "<br />" : "") + esc(it.name) +
     (it.heading ? ' <span class="sub">' + esc(it.heading) + "</span>" : "") +
     (desc ? '<span class="desc">' + desc + "</span>" : "") +
     '</span><span class="yen">' + fmt(it.price) + "円<small>税込" + fmt(incl) + "円</small></span></div>\n";
 }
 function extraBlockHtml(def, items) {
-  items = items.filter(function (it) { return it; });
-  if (!items.length) return "";
-  var body = items.map(function (it) { return extraItemHtml(def, it); }).join("");
+  var entries = items.map(function (it, i) { return { it: it, n: i + 1 }; })
+    .filter(function (e) { return e.it; });
+  if (!entries.length) return "";
+  var body = "";
   if (def.key === "rolls") {
-    body = '            <div class="maki-list">\n' + body + "            </div>\n";
+    /* 写真なしは巻物リストの行、写真ありは写真付きメニューとして順番通りに出す */
+    var rows = "";
+    function flushRows() {
+      if (rows) {
+        body += '            <div class="maki-list">\n' + rows + "            </div>\n";
+        rows = "";
+      }
+    }
+    entries.forEach(function (e) {
+      if (e.it.photo) {
+        flushRows();
+        body += extraItemHtml(def, e.it, e.n);
+      } else {
+        rows += extraItemHtml(def, e.it, e.n);
+      }
+    });
+    flushRows();
+  } else {
+    body = entries.map(function (e) { return extraItemHtml(def, e.it, e.n); }).join("");
   }
   return "            <!-- extra-" + def.key + ":start -->\n" + body +
     "            <!-- extra-" + def.key + ":end -->\n";
@@ -1118,6 +1236,7 @@ if (typeof document !== "undefined") {
     var loadedValues = null;  /* 読み込んだ時点の値（戻す用） */
     var loadFailed = false;
     var chosenPhotos = {};
+    var extraPhotos = {}; /* 追加枠の写真（キー: extra_course_1 など） */
     var currentVacancy = {};
     var loadedVacancy = {};
     var photoPending = 0;
@@ -1128,6 +1247,9 @@ if (typeof document !== "undefined") {
     function setInputsEnabled(enabled) {
       FIELD_IDS.forEach(function (id) { document.getElementById(id).disabled = !enabled; });
       document.querySelectorAll('.photo-slot input[type="file"]').forEach(function (el) {
+        el.disabled = !enabled;
+      });
+      document.querySelectorAll('.extra-photo input[type="file"], .extra-photo button').forEach(function (el) {
         el.disabled = !enabled;
       });
       document.getElementById("resetBtn").disabled = !enabled;
@@ -1298,6 +1420,92 @@ if (typeof document !== "undefined") {
       });
     });
 
+    /* 追加枠の写真: 既存写真と同じくJPEG変換・長辺1600pxで埋め込む。
+       変換できない写真は使わない（EXIF/GPS付きのまま公開しないため）。 */
+    var extraPhotoSlots = {};
+    function renderExtraPhoto(key) {
+      var slot = extraPhotoSlots[key];
+      if (!slot) return;
+      if (extraPhotos[key]) {
+        slot.preview.src = extraPhotos[key];
+        slot.status.textContent = "この写真が表示されます。消す時は「写真を消す」を押してください。";
+      } else {
+        slot.preview.removeAttribute("src");
+        slot.status.textContent = "写真は任意です。選ぶと表示されます。";
+      }
+    }
+    function syncExtraPhotosFromValues(values) {
+      extraPhotos = {};
+      EXTRA_DEFS.forEach(function (def) {
+        [1, 2].forEach(function (n) {
+          var key = "extra_" + def.key + "_" + n;
+          if (values[key + "_photo"]) extraPhotos[key] = values[key + "_photo"];
+          var slot = extraPhotoSlots[key];
+          if (slot) slot.input.value = "";
+          renderExtraPhoto(key);
+        });
+      });
+    }
+    document.querySelectorAll(".extra-photo").forEach(function (slotEl) {
+      var key = slotEl.getAttribute("data-extra-key");
+      var input = slotEl.querySelector('input[type="file"]');
+      var preview = slotEl.querySelector("img.preview");
+      var status = slotEl.querySelector(".photo-status");
+      var deleteBtn = slotEl.querySelector(".extra-photo-delete");
+      extraPhotoSlots[key] = { input: input, preview: preview, status: status };
+      deleteBtn.addEventListener("click", function () {
+        delete extraPhotos[key];
+        input.value = "";
+        renderExtraPhoto(key);
+      });
+      input.addEventListener("change", function () {
+        var file = input.files && input.files[0] ? input.files[0] : null;
+        if (!file) return;
+        photoPending++;
+        updateMakeButtons();
+        status.textContent = "写真を読み込んでいます…";
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        var finished = false;
+        function finish() {
+          if (finished) return;
+          finished = true;
+          URL.revokeObjectURL(url);
+          photoPending--;
+          updateMakeButtons();
+        }
+        function rejectPhoto() {
+          input.value = "";
+          renderExtraPhoto(key);
+          status.textContent = "この写真は使えません。別の写真を選んでください";
+          alert("この写真は使えません。別の写真を選んでください");
+          finish();
+        }
+        img.onload = function () {
+          try {
+            if (!img.naturalWidth || !img.naturalHeight) throw new Error("no size");
+            var maxSide = 1600;
+            var scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+            var canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            var dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+            if (!dataUrl || dataUrl.indexOf("data:image/jpeg") !== 0) {
+              throw new Error("convert failed");
+            }
+            extraPhotos[key] = dataUrl;
+            renderExtraPhoto(key);
+            finish();
+          } catch (e) {
+            rejectPhoto();
+          }
+        };
+        img.onerror = function () { rejectPhoto(); };
+        img.src = url;
+      });
+    });
+
     FIELD_IDS.forEach(function (id) {
       document.getElementById(id).addEventListener("input", updateIncl);
     });
@@ -1306,6 +1514,7 @@ if (typeof document !== "undefined") {
       if (!loadedValues) return;
       if (!confirm("今のホームページの値に戻しますか？（空席・選んだ写真も元に戻ります）")) return;
       fillInputs(loadedValues);
+      syncExtraPhotosFromValues(loadedValues);
       currentVacancy = Object.assign({}, loadedVacancy);
       renderVacancy(true);
       chosenPhotos = {};
@@ -1333,6 +1542,12 @@ if (typeof document !== "undefined") {
       }
       var values = {};
       FIELD_IDS.forEach(function (id) { values[id] = document.getElementById(id).value; });
+      EXTRA_DEFS.forEach(function (def) {
+        [1, 2].forEach(function (n) {
+          var key = "extra_" + def.key + "_" + n;
+          values[key + "_photo"] = extraPhotos[key] || "";
+        });
+      });
       values.vacancy = Object.assign({}, currentVacancy);
       if (!String(values.hours).trim() || !String(values.holiday).trim()) {
         alert("営業時間と定休日が空っぽです。確認してください。");
@@ -1571,6 +1786,7 @@ if (typeof document !== "undefined") {
         baseHtml = html;
         loadedValues = parsed.values;
         fillInputs(parsed.values);
+        syncExtraPhotosFromValues(parsed.values);
         PHOTO_ORDER.forEach(function (filename, idx) {
           var slot = slots[filename];
           if (!slot) return;
