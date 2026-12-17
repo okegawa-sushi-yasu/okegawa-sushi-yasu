@@ -1181,7 +1181,7 @@
                 <h4><span data-t="saba_name">鯖棒寿司</span></h4>
                 <p data-t="saba_desc">良い鯖に出逢う、その日まで。</p>
               </div>
-              <div class="price" data-t="saba_price_text">—</div>
+              <div class="price" data-t="saba_price_text" data-saba-price="1">—</div>
             </div>
           </div>
           <div class="takeout-cta">
@@ -1243,6 +1243,7 @@
             var CALENDAR_TEXT = {"dow":"日,月,火,水,木,金,土","year":"年","month":"月"};
             var PRICE_TEXT = {"yen":"円","tax":"税込","perPerson":"・1名様","market":"時価","range":"〜","each":"各","half":"半分"};
             var EXTRA_MENU_DATA = {};
+            var SABA_DATA = {"price":null,"text":"—"};
             (function () {
               var root = document.getElementById('vacancyCalendar');
               if (!root) return;

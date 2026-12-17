@@ -480,8 +480,11 @@
     <input type="text" id="saba_name">
     <label for="saba_desc">鯖棒寿司・説明</label>
     <input type="text" id="saba_desc">
-    <label for="saba_price_text">鯖棒寿司・値段の場所の文字</label>
+    <label for="saba_price_text">鯖棒寿司・値段の場所の文字（値段が空っぽの時に出ます）</label>
     <input type="text" id="saba_price_text">
+    <label for="saba_price">鯖棒寿司・値段（税抜。空っぽなら上の文字表示、入れると値段表示・税込8%自動）</label>
+    <input type="number" inputmode="numeric" id="saba_price">
+    <p class="note"><span class="incl" id="incl_saba_price"></span></p>
     <label for="takeout_cta_text">注文ボタン・文字</label>
     <input type="text" id="takeout_cta_text">
     <label for="takeout_cta_arrow">注文ボタン・矢印</label>
@@ -1066,7 +1069,7 @@ var TEXT_DEFS = [
 ];
 var TEXT_IDS = TEXT_DEFS.map(function (d) { return d.id; });
 var SPECIAL_TEXT_IDS = {
-  meta_description: 1, notice: 1, notice_heading: 1,
+  meta_description: 1, notice: 1, notice_heading: 1, saba_price_text: 1,
   cal_dow: 1, cal_year_suffix: 1, cal_month_suffix: 1,
   fmt_yen: 1, fmt_tax: 1, fmt_per_person: 1, fmt_market: 1,
   fmt_range: 1, fmt_each: 1, fmt_half: 1
@@ -1448,7 +1451,7 @@ function buildExtra(html, values) {
   return html;
 }
 
-FIELD_IDS = FIELD_IDS.concat(TEXT_IDS).concat(EXTRA_IDS);
+FIELD_IDS = FIELD_IDS.concat(TEXT_IDS).concat(EXTRA_IDS).concat(["saba_price"]);
 
 /* ページ内の写真18枚の並び順（スロットのファイル名と対応） */
 var PHOTO_ORDER = ["hero-toro.jpg", "sashimi-box.jpg", "interior.jpg", "sake.jpg", "takeout-box.jpg", "jo.jpg", "tokujo.jpg", "daitokujo.jpg", "special.jpg", "toroakami.jpg", "toroakami-small.jpg", "bara.jpg", "tokujo-bara.jpg", "tokujo-maguro-bara.jpg", "maguro-bara.jpg", "anago-maki.jpg", "negitoro-maki.jpg", "saba.jpg"];
@@ -1483,6 +1486,15 @@ function validatePrices(values) {
     }
     if (!ok) {
       return "「" + name + "」の値段が正しくありません。1円単位の数字（小数なし）で入れてください。";
+    }
+  }
+  var sabaRaw = values.saba_price;
+  if (sabaRaw != null && String(sabaRaw).trim() !== "") {
+    var sabaOk = (typeof sabaRaw === "number")
+      ? (isFinite(sabaRaw) && Math.floor(sabaRaw) === sabaRaw && sabaRaw > 0)
+      : (/^[0-9]+$/.test(String(sabaRaw).trim()) && Number(sabaRaw) > 0);
+    if (!sabaOk) {
+      return "「鯖棒寿司」の値段が正しくありません。空っぽ（文字表示）か、1円単位の数字（小数なし）で入れてください。";
     }
   }
   if (Number(values.take_special_max) < Number(values.take_special)) {
@@ -1564,6 +1576,56 @@ function noticeBlock(notice, heading) {
     "        </div>\n      </section>\n\n";
 }
 
+/* 鯖棒寿司の値段（任意）。値段が入っていれば値段表示（税込8%自動）、
+   空っぽなら saba_price_text の文字表示（例: —）。データはSABA_DATAに持つ。 */
+var SABA_DATA_RE = /var SABA_DATA = (\{[^\n]*\});/;
+function parseSaba(html, values) {
+  var m = SABA_DATA_RE.exec(html);
+  if (!m) {
+    /* 旧ページ（SABA_DATAなし）: 文字表示のまま読み取り、生成時に足す */
+    var el = findTextElement(html, "saba_price_text");
+    values.saba_price = "";
+    values.saba_price_text = el ? unesc(el.inner) : "—";
+    return;
+  }
+  var data;
+  try { data = JSON.parse(m[1]); } catch (e) { throw new Error("鯖棒寿司のデータが読み取れません"); }
+  if (!data || typeof data !== "object" || Array.isArray(data) ||
+      (data.price != null && (typeof data.price !== "number" ||
+        Math.floor(data.price) !== data.price || data.price <= 0)) ||
+      (data.text != null && typeof data.text !== "string")) {
+    throw new Error("鯖棒寿司のデータが正しくありません");
+  }
+  values.saba_price = data.price == null ? "" : data.price;
+  values.saba_price_text = data.text == null ? "—" : data.text;
+}
+function buildSaba(html, values) {
+  var raw = values.saba_price;
+  var price = (raw == null || String(raw).trim() === "") ? null : Number(raw);
+  var text = String(values.saba_price_text == null ? "—" : values.saba_price_text);
+  var el = findTextElement(html, "saba_price_text");
+  if (!el) throw new Error("鯖棒寿司の値段の場所が見つかりません");
+  var pt = priceTextOf(values);
+  var inner = price == null ? esc(text)
+    : fmt(price) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(inclOf(price, 1.08)) + esc(pt.yen) + "</small>";
+  var attrs = el.attrs;
+  if (attrs.indexOf("data-saba-price") < 0) attrs += ' data-saba-price="1"';
+  html = html.slice(0, el.index) + "<" + el.tag + attrs + ">" + inner + "</" + el.tag + ">" +
+    html.slice(el.index + el.text.length);
+  var json = jsonVarText({ price: price, text: text });
+  var m = SABA_DATA_RE.exec(html);
+  if (m) {
+    html = html.slice(0, m.index) + "var SABA_DATA = " + json + ";" + html.slice(m.index + m[0].length);
+  } else {
+    var anchor = "var EXTRA_MENU_DATA = ";
+    var ai = html.indexOf(anchor);
+    if (ai < 0) throw new Error("鯖棒寿司のデータの入れる場所が見つかりません");
+    var lineEnd = html.indexOf("\n", ai);
+    html = html.slice(0, lineEnd) + "\n            var SABA_DATA = " + json + ";" + html.slice(lineEnd);
+  }
+  return html;
+}
+
 /* 今のページから、入力欄に出す値と現在の写真18枚を読み取る。
    1つでも読み取れなければ例外を投げ、生成させない。 */
 function parsePage(html) {
@@ -1596,6 +1658,7 @@ function parsePage(html) {
   }
 
   parseTexts(html, values);
+  parseSaba(html, values);
   if (!String(values.hours).trim() || !String(values.holiday).trim()) {
     throw new Error("営業時間・定休日が空です");
   }
@@ -1632,6 +1695,7 @@ function buildPage(values, templateHtml, photos) {
   if (extraError) throw new Error(extraError);
   var html = templateHtml;
   html = buildTexts(html, values);
+  html = buildSaba(html, values);
   html = buildVacancy(html, values.vacancy || {});
   html = buildExtra(html, values);
 
@@ -1732,6 +1796,11 @@ if (typeof document !== "undefined") {
           el.textContent = v > 0 ? "税込 " + fmt(inclOf(v, def.rate)) + "円" : "";
         });
       });
+      var sabaEl = document.getElementById("incl_saba_price");
+      if (sabaEl) {
+        var sv = Number(document.getElementById("saba_price").value || 0);
+        sabaEl.textContent = sv > 0 ? "税込 " + fmt(inclOf(sv, 1.08)) + "円" : "";
+      }
       PRICE_DEFS.forEach(function (def) {
         var el = document.getElementById("incl_" + def.id);
         if (!el) return;
