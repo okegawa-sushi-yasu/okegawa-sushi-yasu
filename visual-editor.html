@@ -49,7 +49,7 @@
     box-shadow:0 -6px 24px rgba(0,0,0,.35); }
   #sheetTitle { font-size:25px; font-weight:bold; margin:0 0 8px; }
   #sheet label { display:block; font-weight:bold; margin:16px 0 6px; font-size:20px; }
-  #sheet input[type="text"], #sheet input[type="number"], #sheet textarea {
+  #sheet input[type="text"], #sheet input[type="number"], #sheet textarea, #sheet select {
     width:100%; font-size:23px; padding:15px; border:3px solid #bbb; border-radius:12px; background:#fff; }
   #sheet textarea { min-height:120px; }
   .sheet-note { font-size:18px; color:#555; margin:8px 0 0; }
@@ -560,7 +560,7 @@ var EXTRA_DEFS = [
 var EXTRA_IDS = [];
 EXTRA_DEFS.forEach(function (def) {
   [1, 2].forEach(function (n) {
-    ["badge", "heading", "name", "price", "desc"].forEach(function (f) {
+    ["badge", "heading", "name", "price", "price_style", "desc"].forEach(function (f) {
       EXTRA_IDS.push("extra_" + def.key + "_" + n + "_" + f);
     });
   });
@@ -592,6 +592,7 @@ function parseExtraData(html) {
           (it.badge != null && typeof it.badge !== "string") ||
           (it.heading != null && typeof it.heading !== "string") ||
           (it.desc != null && typeof it.desc !== "string") ||
+          (it.priceStyle != null && ["range", "market"].indexOf(it.priceStyle) < 0) ||
           (it.photo != null && (typeof it.photo !== "string" ||
             !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(it.photo)))) {
         throw new Error("追加メニューのデータが正しくありません: " + def.key);
@@ -611,6 +612,7 @@ function parseExtra(html, values) {
       values[base + "heading"] = it.heading || "";
       values[base + "name"] = it.name || "";
       values[base + "price"] = it.price == null ? "" : it.price;
+      values[base + "price_style"] = it.priceStyle || "";
       values[base + "desc"] = it.desc || "";
       values[base + "photo"] = it.photo || "";
     });
@@ -627,17 +629,21 @@ function validateExtra(values) {
       var heading = String(values[base + "heading"] || "").trim();
       var desc = String(values[base + "desc"] || "").trim();
       var photo = String(values[base + "photo"] || "");
+      var priceStyle = String(values[base + "price_style"] || "");
       var priceRaw = values[base + "price"];
       var priceStr = String(priceRaw == null ? "" : priceRaw).trim();
       var label = def.label + "の追加枠" + n;
       if (!name) {
-        if (badge || heading || desc || priceStr || photo) {
-          return "「" + label + "」に品名が入っていません。品名を入れるか、バッジ・見出し・値段・説明文も空っぽにして、写真も消してください。";
+        if (badge || heading || desc || priceStr || photo || priceStyle) {
+          return "「" + label + "」に品名が入っていません。品名を入れるか、「この枠を全部消す」を押してください。";
         }
         continue;
       }
       if (photo && !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(photo)) {
         return "「" + label + "」の写真が使えません。写真を選び直してください。";
+      }
+      if (["", "range", "market"].indexOf(priceStyle) < 0) {
+        return "「" + label + "」の値段の表示の選び方が正しくありません。";
       }
       var ok = typeof priceRaw === "number"
         ? isFinite(priceRaw) && Math.floor(priceRaw) === priceRaw && priceRaw > 0
@@ -666,6 +672,8 @@ function collectExtra(values) {
       if (heading) it.heading = heading;
       it.name = name;
       it.price = Number(values[base + "price"]);
+      var priceStyle = String(values[base + "price_style"] || "");
+      if (priceStyle) it.priceStyle = priceStyle;
       if (desc) it.desc = desc;
       if (photo) it.photo = photo;
       items[n - 1] = it;
@@ -692,6 +700,8 @@ function extraItemHtml(def, it, n, values) {
   var incl = inclOf(it.price, def.rate);
   var desc = it.desc ? esc(it.desc).replace(/\n/g, "<br />") : "";
   var badge = extraBadgeHtml(it);
+  var rangeSuffix = it.priceStyle ? esc(pt.range) : "";
+  var marketPrefix = it.priceStyle === "market" ? esc(pt.market) + "・" : "";
   if (def.key === "course") {
     return '            <div class="course-item' + (it.photo ? " extra-with-photo" : "") + '">\n' +
       extraPhotoHtml(def, it, n, "extra-thumb", "              ") +
@@ -701,7 +711,7 @@ function extraItemHtml(def, it, n, values) {
         (it.heading ? '<span class="season">' + esc(it.heading) + "</span>" : "") + "</h3>\n" +
       (desc ? "                <p>" + desc + "</p>\n" : "") +
       "              </div>\n" +
-      '              <div class="price">' + fmt(it.price) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(incl) + esc(pt.yen) + esc(pt.perPerson) + "</small></div>\n" +
+      '              <div class="price">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + esc(pt.perPerson) + "</small></div>\n" +
       "            </div>\n";
   }
   if (def.key === "takeout") {
@@ -713,7 +723,7 @@ function extraItemHtml(def, it, n, values) {
         (it.heading ? '<span class="count">' + esc(it.heading) + "</span>" : "") + "</h4>\n" +
       (desc ? "                <p>" + desc + "</p>\n" : "") +
       "              </div>\n" +
-      '              <div class="price">' + fmt(it.price) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(incl) + esc(pt.yen) + "</small></div>\n" +
+      '              <div class="price">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + "</small></div>\n" +
       "            </div>\n";
   }
   if (it.photo) {
@@ -726,14 +736,14 @@ function extraItemHtml(def, it, n, values) {
         (it.heading ? '<span class="count">' + esc(it.heading) + "</span>" : "") + "</h4>\n" +
       (desc ? "                <p>" + desc + "</p>\n" : "") +
       "              </div>\n" +
-      '              <div class="price">' + fmt(it.price) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(incl) + esc(pt.yen) + "</small></div>\n" +
+      '              <div class="price">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + "</small></div>\n" +
       "            </div>\n";
   }
   return '              <div class="row"><span>' +
     (badge ? badge + "<br />" : "") + esc(it.name) +
     (it.heading ? ' <span class="sub">' + esc(it.heading) + "</span>" : "") +
     (desc ? '<span class="desc">' + desc + "</span>" : "") +
-    '</span><span class="yen">' + fmt(it.price) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(incl) + esc(pt.yen) + "</small></span></div>\n";
+    '</span><span class="yen">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + "</small></span></div>\n";
 }
 function extraBlockHtml(def, items, values) {
   var entries = items.map(function (it, i) { return { it: it, n: i + 1 }; })
@@ -1253,7 +1263,12 @@ if (typeof document !== "undefined") {
           var m = /extra-(course|takeout|rolls):start/.exec(node.nodeValue || "");
           if (!m) continue;
           var key = m[1];
-          var n = 1;
+          /* 表示されている要素は、品名が入っている枠の順に対応する
+             （枠1が空で枠2だけ入っている時もずれない） */
+          var filled = [1, 2].filter(function (nn) {
+            return String(values["extra_" + key + "_" + nn + "_name"] || "").trim();
+          });
+          var fi = 0;
           var sib = node.nextSibling;
           while (sib && !((sib.nodeType === 8) &&
                  (sib.nodeValue || "").indexOf("extra-" + key + ":end") >= 0)) {
@@ -1261,10 +1276,10 @@ if (typeof document !== "undefined") {
               /* 巻物の写真なし行は .maki-list の中に行が入っている */
               if (key === "rolls" && sib.classList.contains("maki-list")) {
                 Array.prototype.forEach.call(sib.children, function (row) {
-                  extraEls[key][n++] = row;
+                  if (filled[fi]) extraEls[key][filled[fi++]] = row;
                 });
-              } else {
-                extraEls[key][n++] = sib;
+              } else if (filled[fi]) {
+                extraEls[key][filled[fi++]] = sib;
               }
             }
             sib = sib.nextSibling;
@@ -1371,7 +1386,11 @@ if (typeof document !== "undefined") {
             ph2.className = "ve-placeholder";
             ph2.textContent = def.label + "の追加枠" + n +
               "（期間限定など）は今ありません。ここを押して入れる";
-            var marker = findMarker(doc, def);
+            /* 空枠の点線枠は枠の順番通りに置く。枠1が入っていて枠2が空の時は
+               表示ブロックの後（元のマーカーの前）に置き、枠1より上に来ないようにする */
+            var marker = (n === 2 &&
+              String(values[base.replace(/_2$/, "_1") + "_name"] || "").trim())
+              ? findMarker(doc, def, true) : findMarker(doc, def);
             if (marker && marker.parentNode) {
               marker.parentNode.insertBefore(ph2, marker);
             }
@@ -1420,7 +1439,7 @@ if (typeof document !== "undefined") {
         });
       });
     }
-    function findMarker(doc, def) {
+    function findMarker(doc, def, originalOnly) {
       var walker = doc.createTreeWalker(doc.body, 128);
       var node;
       var want = "EXTRA-" + def.key.toUpperCase();
@@ -1428,7 +1447,7 @@ if (typeof document !== "undefined") {
       var marker = null;
       while ((node = walker.nextNode())) {
         var v = node.nodeValue || "";
-        if (v.indexOf(startWant) >= 0) return node;
+        if (!originalOnly && v.indexOf(startWant) >= 0) return node;
         if (v.indexOf(want) >= 0) marker = node;
       }
       return marker;
@@ -1447,7 +1466,15 @@ if (typeof document !== "undefined") {
         label.textContent = f.label;
         sheetBody.appendChild(label);
         var input;
-        if (f.type === "textarea") {
+        if (f.type === "select") {
+          input = document.createElement("select");
+          (f.options || []).forEach(function (o) {
+            var opt = document.createElement("option");
+            opt.value = o.value;
+            opt.textContent = o.label;
+            input.appendChild(opt);
+          });
+        } else if (f.type === "textarea") {
           input = document.createElement("textarea");
         } else {
           input = document.createElement("input");
@@ -1550,6 +1577,11 @@ if (typeof document !== "undefined") {
         { id: base + "_heading", label: "見出し（例：期間限定）", type: "text" },
         { id: base + "_name", label: "品名（入れると表示されます）", type: "text" },
         { id: base + "_price", label: "値段（税抜）", type: "number" },
+        { id: base + "_price_style", label: "値段の表示", type: "select", options: [
+          { value: "", label: "通常（例：30,000円／税込33,000円）" },
+          { value: "range", label: "〜付き（例：30,000円〜／税込33,000円〜）" },
+          { value: "market", label: "時価（例：30,000円〜／時価・税込33,000円〜）" }
+        ] },
         { id: base + "_desc", label: "説明文（任意）", type: "textarea" }
       ];
       var stagedPhoto = values[base + "_photo"] || "";
@@ -1595,7 +1627,7 @@ if (typeof document !== "undefined") {
       clear.textContent = "この枠を全部消す（表示されなくなります）";
       clear.addEventListener("click", function () {
         if (!confirm("この追加枠を全部消しますか？")) return;
-        ["badge", "heading", "name", "price", "desc", "photo"].forEach(function (f) {
+        ["badge", "heading", "name", "price", "price_style", "desc", "photo"].forEach(function (f) {
           values[base + "_" + f] = "";
         });
         closeSheet();
