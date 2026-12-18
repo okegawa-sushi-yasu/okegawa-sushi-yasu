@@ -379,6 +379,27 @@ var TEXT_DEFS = [
   { id: "reserve_lead_strong4", label: "ご予約・最初の文（太字4）" },
   { id: "reserve_lead5", label: "ご予約・最初の文（5）", multi: 1 },
   { id: "fragrance_note", label: "香りの案内（空っぽなら出ません）", multi: 1 },
+  { id: "lang_btn_zh_hans", label: "外国語案内・简体中文ボタン" },
+  { id: "lang_zh_hans_heading", label: "外国語案内・简体中文見出し" },
+  { id: "lang_zh_hans_item1", label: "外国語案内・简体中文項目1", multi: 1 },
+  { id: "lang_zh_hans_item2", label: "外国語案内・简体中文項目2", multi: 1 },
+  { id: "lang_zh_hans_item3", label: "外国語案内・简体中文項目3", multi: 1 },
+  { id: "lang_zh_hans_item4", label: "外国語案内・简体中文項目4", multi: 1 },
+  { id: "lang_zh_hans_item5", label: "外国語案内・简体中文項目5", multi: 1 },
+  { id: "lang_btn_zh_hant", label: "外国語案内・繁體中文ボタン" },
+  { id: "lang_zh_hant_heading", label: "外国語案内・繁體中文見出し" },
+  { id: "lang_zh_hant_item1", label: "外国語案内・繁體中文項目1", multi: 1 },
+  { id: "lang_zh_hant_item2", label: "外国語案内・繁體中文項目2", multi: 1 },
+  { id: "lang_zh_hant_item3", label: "外国語案内・繁體中文項目3", multi: 1 },
+  { id: "lang_zh_hant_item4", label: "外国語案内・繁體中文項目4", multi: 1 },
+  { id: "lang_zh_hant_item5", label: "外国語案内・繁體中文項目5", multi: 1 },
+  { id: "lang_btn_en", label: "外国語案内・Englishボタン" },
+  { id: "lang_en_heading", label: "外国語案内・English見出し" },
+  { id: "lang_en_item1", label: "外国語案内・English項目1", multi: 1 },
+  { id: "lang_en_item2", label: "外国語案内・English項目2", multi: 1 },
+  { id: "lang_en_item3", label: "外国語案内・English項目3", multi: 1 },
+  { id: "lang_en_item4", label: "外国語案内・English項目4", multi: 1 },
+  { id: "lang_en_item5", label: "外国語案内・English項目5", multi: 1 },
   { id: "text_why_heading", label: "「なぜ2日前」・見出し" },
   { id: "text_why_lead", label: "「なぜ2日前」・最初の文", multi: 1 },
   { id: "text_why_item_heading", label: "「なぜ2日前」・小見出し" },
@@ -1040,7 +1061,7 @@ function noticeBlock(notice, heading) {
 
 /* 香りの案内（任意枠）。空欄なら公開ページに出ず、編集画面にだけ
    点線枠と例文を入れるボタンが出る。 */
-var FRAGRANCE_EXAMPLE = "鮨の香りをお楽しみいただくため、香水・整髪料・柔軟剤など、強い香りのご使用はお控えくださいますようお願いいたします。";
+var FRAGRANCE_EXAMPLE = "鮨の香りをお楽しみいただくため、香水・整髪料・柔軟剤など、強い香りのご使用はお控えいただきますようお願いいたします。";
 var FRAGRANCE_MARKER = "          <!-- fragrance-note -->";
 var FRAGRANCE_BLOCK_RE = /          <p class="fragrance-note" data-t="fragrance_note">[\s\S]*?<\/p>\n/;
 function fragranceBlock(text) {
@@ -1072,6 +1093,28 @@ function buildFragrance(html, values) {
       html.slice(existing.index + existing[0].length);
   }
   return html;
+}
+
+/* 外国語案内（任意枠）。hiddenの間は公開ページに出ず、
+   編集画面の点線枠から表示／非表示を切り替える。 */
+function parseLangGuide(html, values) {
+  if (html.indexOf('<div class="lang-guide" hidden>') >= 0) {
+    values.lang_guide_enabled = "off";
+  } else if (html.indexOf('<div class="lang-guide">') >= 0) {
+    values.lang_guide_enabled = "on";
+  } else {
+    throw new Error("外国語案内の枠が見つかりません");
+  }
+}
+function buildLangGuide(html, values) {
+  var on = values.lang_guide_enabled === "on";
+  if (html.indexOf('<div class="lang-guide" hidden>') >= 0) {
+    return on ? html.replace('<div class="lang-guide" hidden>', '<div class="lang-guide">') : html;
+  }
+  if (html.indexOf('<div class="lang-guide">') >= 0) {
+    return on ? html : html.replace('<div class="lang-guide">', '<div class="lang-guide" hidden>');
+  }
+  throw new Error("外国語案内の枠が見つかりません");
 }
 
 /* 鯖棒寿司の値段（任意）。値段が入っていれば値段表示（税込8%自動）、
@@ -1198,6 +1241,7 @@ function parsePage(html) {
 
   parseTexts(html, values);
   parseFragrance(html, values);
+  parseLangGuide(html, values);
   parseSaba(html, values);
   if (!String(values.hours).trim() || !String(values.holiday).trim()) {
     throw new Error("営業時間・定休日が空です");
@@ -1237,6 +1281,7 @@ function buildPage(values, templateHtml, photos) {
   var html = templateHtml;
   html = buildTexts(html, values);
   html = buildFragrance(html, values);
+  html = buildLangGuide(html, values);
   html = buildSaba(html, values);
   html = buildVacancy(html, values.vacancy || {});
   html = buildExtra(html, values);
@@ -1662,6 +1707,20 @@ if (typeof document !== "undefined") {
         fragrancePh.addEventListener("click", function () { openFragranceSheet(); });
       }
 
+      /* --- 外国語案内（任意枠。編集画面では常に出し、表示／非表示を切り替える） --- */
+      (function () {
+        var guide = q(".lang-guide");
+        if (!guide || !guide.parentNode) return;
+        guide.style.display = "none";
+        var ph = doc.createElement("div");
+        ph.className = "ve-placeholder";
+        ph.textContent = values.lang_guide_enabled === "on"
+          ? "外国語案内（简体中文・繁體中文・English）は表示中です。ここを押して切り替える"
+          : "外国語案内（简体中文・繁體中文・English）は今出ていません。ここを押して表示できる";
+        guide.parentNode.insertBefore(ph, guide);
+        ph.addEventListener("click", function () { openLangGuideSheet(); });
+      })();
+
       /* --- 追加メニュー枠（入っている枠はタップで編集、空の枠は点線枠） --- */
       EXTRA_DEFS.forEach(function (def) {
         [1, 2].forEach(function (n) {
@@ -1867,6 +1926,28 @@ if (typeof document !== "undefined") {
         example: FRAGRANCE_EXAMPLE,
         note: "「例文を入れる」を押すと、用意してある文がそのまま入ります。そのまま保存しても、直してから保存しても大丈夫です。"
       }], null);
+    }
+
+    function openLangGuideSheet() {
+      var fields = [{
+        id: "lang_guide_enabled",
+        label: "外国語案内の表示",
+        type: "select",
+        options: [
+          { value: "off", label: "表示しない（今まで通り）" },
+          { value: "on", label: "表示する（简体中文・繁體中文・English）" }
+        ],
+        note: "表示すると、ご予約の説明の下に3つのボタンが出ます。下の外国語文は、翻訳してもらった文を貼り付けて直せます。"
+      }];
+      ["zh_hans", "zh_hant", "en"].forEach(function (prefix) {
+        fields.push({ id: "lang_btn_" + prefix, label: TEXT_LABELS["lang_btn_" + prefix], type: "text" });
+        fields.push({ id: "lang_" + prefix + "_heading", label: TEXT_LABELS["lang_" + prefix + "_heading"], type: "text" });
+        [1, 2, 3, 4, 5].forEach(function (n) {
+          var id = "lang_" + prefix + "_item" + n;
+          fields.push({ id: id, label: TEXT_LABELS[id], type: "textarea" });
+        });
+      });
+      openSheet("外国語案内", fields, null);
     }
 
     function openPriceSheet(id) {

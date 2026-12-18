@@ -657,6 +657,24 @@
         line-height: 1.9;
         text-align: center;
       }
+      .lang-guide { max-width: 680px; margin: -24px auto 52px; text-align: center; }
+      .lang-guide[hidden] { display: none; }
+      .lang-guide-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+      .lang-guide-buttons button {
+        appearance: none; border: 1px solid rgba(194,161,100,.75); background: transparent;
+        color: #ece7db; padding: 8px 18px; border-radius: 999px; font: inherit;
+        font-size: 13.5px; cursor: pointer;
+      }
+      .lang-guide-buttons button[aria-expanded="true"] { background: #c2a164; color: #17140f; }
+      .lang-guide-panel {
+        display: none; text-align: left; margin-top: 18px; padding: 24px 26px;
+        border: 1px solid rgba(194,161,100,.55); background: rgba(194,161,100,.07);
+        color: #d8d0bf; font-size: 14.5px; line-height: 1.9;
+      }
+      .lang-guide-panel.open { display: block; }
+      .lang-guide-panel h3 { margin: 0 0 14px; text-align: center; font-weight: 500; letter-spacing: .08em; color: #f5f1e8; }
+      .lang-guide-panel ul { margin: 0; padding-left: 1.3em; }
+      .lang-guide-panel li { margin: 8px 0; }
       .reserve-why {
         max-width: 680px;
         margin: 0 auto 60px;
@@ -1385,6 +1403,67 @@
           </div>
           <p class="reserve-lead"><span data-t="reserve_lead1">お昼・夜ともに、一組様限定の完全予約制です。ご予約は </span><strong data-t="reserve_lead_strong1">2日前まで</strong><span data-t="reserve_lead2"> に、</span><strong data-t="reserve_lead_strong2">LINE</strong><span data-t="reserve_lead3"> または </span><strong data-t="reserve_lead_strong3">InstagramのDM</strong><span data-t="reserve_lead4"> からお願いいたします（1日前でも受けられる時がございますので、お問合せください）。</span><strong data-t="reserve_lead_strong4">お電話はございません</strong><span data-t="reserve_lead5">ので、あらかじめご了承ください。</span></p>
           <!-- fragrance-note -->
+          <!-- 外国語案内（任意枠。hiddenの間は公開ページに出ない。
+               編集画面の点線枠から表示／非表示を切り替える） -->
+          <div class="lang-guide" hidden>
+            <div class="lang-guide-buttons">
+              <button type="button" data-lang-guide="zh-hans" aria-expanded="false" data-t="lang_btn_zh_hans">简体中文</button>
+              <button type="button" data-lang-guide="zh-hant" aria-expanded="false" data-t="lang_btn_zh_hant">繁體中文</button>
+              <button type="button" data-lang-guide="en" aria-expanded="false" data-t="lang_btn_en">English</button>
+            </div>
+            <section class="lang-guide-panel" data-lang-panel="zh-hans" lang="zh-CN">
+              <h3 data-t="lang_zh_hans_heading">预约指南</h3>
+              <ul>
+                <li data-t="lang_zh_hans_item1">本店为完全预约制，午餐和晚餐各接待一组客人。</li>
+                <li data-t="lang_zh_hans_item2">请至少提前两天，通过LINE或Instagram私信预约。本店不接受电话预约。</li>
+                <li data-t="lang_zh_hans_item3">同行客人请统一选择相同的套餐。另收取5%的服务费。</li>
+                <li data-t="lang_zh_hans_item4">店内为榻榻米座席，需要脱鞋入内。敬请穿着袜子，避免赤脚。</li>
+                <li data-t="lang_zh_hans_item5">为了让您更好地品味寿司的香气，敬请尽量避免使用香水、发用造型产品、衣物柔顺剂等气味较强的产品。感谢您的理解与配合。</li>
+              </ul>
+            </section>
+            <section class="lang-guide-panel" data-lang-panel="zh-hant" lang="zh-TW">
+              <h3 data-t="lang_zh_hant_heading">預約指南</h3>
+              <ul>
+                <li data-t="lang_zh_hant_item1">本店採完全預約制，午餐與晚餐各接待一組客人。</li>
+                <li data-t="lang_zh_hant_item2">請至少提前兩天，透過LINE或Instagram私訊預約。本店不接受電話預約。</li>
+                <li data-t="lang_zh_hant_item3">同行客人請統一選擇相同套餐。另收5%服務費。</li>
+                <li data-t="lang_zh_hant_item4">店內為榻榻米座席，需要脫鞋入內。敬請穿著襪子，避免赤腳。</li>
+                <li data-t="lang_zh_hant_item5">為了讓您更好地品味壽司的香氣，敬請盡量避免使用香水、髮用造型產品、衣物柔順劑等氣味較強的產品。感謝您的理解與配合。</li>
+              </ul>
+            </section>
+            <section class="lang-guide-panel" data-lang-panel="en" lang="en">
+              <h3 data-t="lang_en_heading">Reservation Guide</h3>
+              <ul>
+                <li data-t="lang_en_item1">Reservations are required. We welcome one party at lunch and one party at dinner.</li>
+                <li data-t="lang_en_item2">Please reserve at least two days in advance by LINE or Instagram DM. We do not accept reservations by telephone.</li>
+                <li data-t="lang_en_item3">All guests in your party are kindly asked to choose the same course. A 5% service charge applies.</li>
+                <li data-t="lang_en_item4">Our seating is on tatami, and shoes are removed at the entrance. Please wear socks and avoid bare feet.</li>
+                <li data-t="lang_en_item5">To help you enjoy the aroma of the sushi, we kindly ask that you refrain from wearing strongly scented perfume, hair products, or fabric softener. Thank you for your understanding.</li>
+              </ul>
+            </section>
+          </div>
+          <script>
+            (function () {
+              if (window.__SUSHIYASU_EDITING__) return;
+              var guide = document.querySelector('.lang-guide');
+              if (!guide || guide.hidden) return;
+              var buttons = guide.querySelectorAll('[data-lang-guide]');
+              var panels = guide.querySelectorAll('[data-lang-panel]');
+              Array.prototype.forEach.call(buttons, function (button) {
+                button.addEventListener('click', function () {
+                  var key = button.getAttribute('data-lang-guide');
+                  var panel = guide.querySelector('[data-lang-panel="' + key + '"]');
+                  var willOpen = panel && !panel.classList.contains('open');
+                  Array.prototype.forEach.call(panels, function (p) { p.classList.remove('open'); });
+                  Array.prototype.forEach.call(buttons, function (b) { b.setAttribute('aria-expanded', 'false'); });
+                  if (willOpen) {
+                    panel.classList.add('open');
+                    button.setAttribute('aria-expanded', 'true');
+                  }
+                });
+              });
+            })();
+          </script>
 
           <div class="reserve-why">
             <h3 data-t="text_why_heading">なぜ、2日前までのご予約なのか</h3>
