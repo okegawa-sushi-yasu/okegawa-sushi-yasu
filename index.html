@@ -495,6 +495,13 @@
         line-height: 1.95; letter-spacing: 0.06em;
         color: var(--ink);
       }
+      .socks-lang { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(194,161,100,.45); }
+      .socks-lang[hidden] { display: none; }
+      .socks-lang p {
+        font-size: 11.5px; line-height: 1.65; letter-spacing: 0;
+        color: #c9c2b2; margin-top: 8px;
+      }
+      .socks-lang p:first-child { margin-top: 0; }
 
       /* ---------- Takeout ---------- */
       .takeout { background: var(--bg-deep); }
@@ -1239,6 +1246,11 @@
               <h3 data-t="socks_heading">お履物について</h3>
               <span class="socks-line" aria-hidden="true"></span>
               <p data-t="socks_body">お履物を脱いでお上がりいただく、畳敷きのお店です。素足はご遠慮いただき、靴下のご着用をお願いいたします。</p>
+              <div class="socks-lang" hidden>
+                <p data-t="socks_lang_zh_hans" lang="zh-CN">店内为榻榻米座席，需要脱鞋入内。敬请穿着袜子，避免赤脚。</p>
+                <p data-t="socks_lang_zh_hant" lang="zh-TW">店內為榻榻米座席，需要脫鞋入內。敬請穿著襪子，避免赤腳。</p>
+                <p data-t="socks_lang_en" lang="en">Our seating is on tatami, and shoes are removed at the entrance. Please wear socks and avoid bare feet.</p>
+              </div>
             </div>
           </div>
         </div>
