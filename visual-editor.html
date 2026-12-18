@@ -419,6 +419,9 @@ var TEXT_DEFS = [
   { id: "reserve_lead_strong4", label: "ご予約・最初の文（太字4）" },
   { id: "reserve_lead5", label: "ご予約・最初の文（5）", multi: 1 },
   { id: "fragrance_note", label: "香りの案内（空っぽなら出ません）", multi: 1 },
+  { id: "socks_lang_zh_hans", label: "履物案内・简体中文", multi: 1 },
+  { id: "socks_lang_zh_hant", label: "履物案内・繁體中文", multi: 1 },
+  { id: "socks_lang_en", label: "履物案内・English", multi: 1 },
   { id: "lang_btn_zh_hans", label: "外国語案内・简体中文ボタン" },
   { id: "lang_zh_hans_heading", label: "外国語案内・简体中文見出し" },
   { id: "lang_zh_hans_item1", label: "外国語案内・简体中文項目1", multi: 1 },
@@ -1149,12 +1152,19 @@ function parseLangGuide(html, values) {
 function buildLangGuide(html, values) {
   var on = values.lang_guide_enabled === "on";
   if (html.indexOf('<div class="lang-guide" hidden>') >= 0) {
-    return on ? html.replace('<div class="lang-guide" hidden>', '<div class="lang-guide">') : html;
+    if (on) html = html.replace('<div class="lang-guide" hidden>', '<div class="lang-guide">');
+  } else if (html.indexOf('<div class="lang-guide">') >= 0) {
+    if (!on) html = html.replace('<div class="lang-guide">', '<div class="lang-guide" hidden>');
+  } else {
+    throw new Error("外国語案内の枠が見つかりません");
   }
-  if (html.indexOf('<div class="lang-guide">') >= 0) {
-    return on ? html : html.replace('<div class="lang-guide">', '<div class="lang-guide" hidden>');
+  /* 履物パネル内の外国語3行も、同じ表示切替に連動する */
+  if (html.indexOf('<div class="socks-lang" hidden>') >= 0) {
+    if (on) html = html.replace('<div class="socks-lang" hidden>', '<div class="socks-lang">');
+  } else if (html.indexOf('<div class="socks-lang">') >= 0) {
+    if (!on) html = html.replace('<div class="socks-lang">', '<div class="socks-lang" hidden>');
   }
-  throw new Error("外国語案内の枠が見つかりません");
+  return html;
 }
 
 /* 鯖棒寿司の値段（任意）。値段が入っていれば値段表示（税込8%自動）、
@@ -1993,6 +2003,9 @@ if (typeof document !== "undefined") {
         ],
         note: "表示すると、ご予約の説明の下に3つのボタンが出ます。下の外国語文は、翻訳してもらった文を貼り付けて直せます。"
       }];
+      ["socks_lang_zh_hans", "socks_lang_zh_hant", "socks_lang_en"].forEach(function (id) {
+        fields.push({ id: id, label: TEXT_LABELS[id], type: "textarea" });
+      });
       ["zh_hans", "zh_hant", "en"].forEach(function (prefix) {
         fields.push({ id: "lang_btn_" + prefix, label: TEXT_LABELS["lang_btn_" + prefix], type: "text" });
         fields.push({ id: "lang_" + prefix + "_heading", label: TEXT_LABELS["lang_" + prefix + "_heading"], type: "text" });
