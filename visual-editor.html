@@ -747,6 +747,9 @@ var EXTRA_DEFS = [
   { key: "course", label: "コース", tax: "dinein",
     marker: "            <!-- EXTRA-COURSE -->",
     blockRe: /            <!-- extra-course:start -->[\s\S]*?            <!-- extra-course:end -->\n/ },
+  { key: "seasonal", label: "季節のコース", tax: "dinein",
+    marker: "            <!-- EXTRA-SEASONAL -->",
+    blockRe: /            <!-- extra-seasonal:start -->[\s\S]*?            <!-- extra-seasonal:end -->\n/ },
   { key: "takeout", label: "お持ち帰り", tax: "takeout",
     marker: "            <!-- EXTRA-TAKEOUT -->",
     blockRe: /            <!-- extra-takeout:start -->[\s\S]*?            <!-- extra-takeout:end -->\n/ },
@@ -1610,7 +1613,7 @@ if (typeof document !== "undefined") {
         var walker = doc.createTreeWalker(doc.body, 128 /* SHOW_COMMENT */);
         var node;
         while ((node = walker.nextNode())) {
-          var m = /extra-(course|takeout|rolls):start/.exec(node.nodeValue || "");
+          var m = /extra-(course|seasonal|takeout|rolls):start/.exec(node.nodeValue || "");
           if (!m) continue;
           var key = m[1];
           /* 表示されている要素は、品名が入っている枠の順に対応する
