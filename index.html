@@ -1052,11 +1052,11 @@
       .pair .socks-note.reveal.is-in { transform: none; }
       @media (max-width: 640px) {
         .pair figure.reveal { transform: translateY(28px); }
-        .pair .socks-note.reveal { transform: translateY(28px); transition-delay: .45s; }
+        .pair .socks-note.reveal { transform: translateY(64px) scale(.98); transition-duration: .85s; transition-delay: .1s; }
         .pair figure.reveal.is-in,
         .pair .socks-note.reveal.is-in { transform: none; }
-        html.js .socks-line { transition-delay: 1.35s; }
-        .pair.socks-play .socks-note::after { animation-delay: 2.45s; }
+        html.js .socks-line { transition-duration: .8s; transition-delay: 1.0s; }
+        .pair.socks-play .socks-note::after { animation-delay: 1.95s; }
       }
       .hero-name { animation: heroTextIn 2.6s ease .3s both; }
       .hero-rule { animation: heroTextIn 2.2s ease 1.2s both; }
@@ -1897,7 +1897,7 @@
               socksIo.unobserve(e.target);
             }
           });
-        }, window.innerWidth <= 640 ? { threshold: 0.35, rootMargin: '0px 0px -12% 0px' } : { threshold: 0.72, rootMargin: '0px 0px -22% 0px' });
+        }, window.innerWidth <= 640 ? { threshold: 0.22, rootMargin: '0px 0px -8% 0px' } : { threshold: 0.72, rootMargin: '0px 0px -22% 0px' });
         socksIo.observe(window.innerWidth <= 640 ? socksPair.querySelector('.socks-note') : socksPair);
         if (window.innerWidth <= 640) {
           var photoIo = new IntersectionObserver(function (entries) {
@@ -1925,7 +1925,7 @@
             io.unobserve(e.target);
           }
         });
-      }, { threshold: 0.35, rootMargin: '0px 0px -12% 0px' });
+      }, { threshold: 0.22, rootMargin: '0px 0px -8% 0px' });
       targets.forEach(function (el) {
         if (!el.classList.contains('is-in')) io.observe(el);
       });
