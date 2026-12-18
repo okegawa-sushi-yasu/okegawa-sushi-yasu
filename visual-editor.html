@@ -429,6 +429,9 @@ var TEXT_DEFS = [
   { id: "lang_zh_hans_item3", label: "外国語案内・简体中文項目3", multi: 1 },
   { id: "lang_zh_hans_item4", label: "外国語案内・简体中文項目4", multi: 1 },
   { id: "lang_zh_hans_item5", label: "外国語案内・简体中文項目5", multi: 1 },
+  { id: "lang_zh_hans_item6", label: "外国語案内・简体中文項目6", multi: 1 },
+  { id: "lang_zh_hans_item7", label: "外国語案内・简体中文項目7", multi: 1 },
+  { id: "lang_zh_hans_item8", label: "外国語案内・简体中文項目8", multi: 1 },
   { id: "lang_btn_zh_hant", label: "外国語案内・繁體中文ボタン" },
   { id: "lang_zh_hant_heading", label: "外国語案内・繁體中文見出し" },
   { id: "lang_zh_hant_item1", label: "外国語案内・繁體中文項目1", multi: 1 },
@@ -436,6 +439,9 @@ var TEXT_DEFS = [
   { id: "lang_zh_hant_item3", label: "外国語案内・繁體中文項目3", multi: 1 },
   { id: "lang_zh_hant_item4", label: "外国語案内・繁體中文項目4", multi: 1 },
   { id: "lang_zh_hant_item5", label: "外国語案内・繁體中文項目5", multi: 1 },
+  { id: "lang_zh_hant_item6", label: "外国語案内・繁體中文項目6", multi: 1 },
+  { id: "lang_zh_hant_item7", label: "外国語案内・繁體中文項目7", multi: 1 },
+  { id: "lang_zh_hant_item8", label: "外国語案内・繁體中文項目8", multi: 1 },
   { id: "lang_btn_en", label: "外国語案内・Englishボタン" },
   { id: "lang_en_heading", label: "外国語案内・English見出し" },
   { id: "lang_en_item1", label: "外国語案内・English項目1", multi: 1 },
@@ -443,6 +449,9 @@ var TEXT_DEFS = [
   { id: "lang_en_item3", label: "外国語案内・English項目3", multi: 1 },
   { id: "lang_en_item4", label: "外国語案内・English項目4", multi: 1 },
   { id: "lang_en_item5", label: "外国語案内・English項目5", multi: 1 },
+  { id: "lang_en_item6", label: "外国語案内・English項目6", multi: 1 },
+  { id: "lang_en_item7", label: "外国語案内・English項目7", multi: 1 },
+  { id: "lang_en_item8", label: "外国語案内・English項目8", multi: 1 },
   { id: "text_why_heading", label: "「なぜ2日前」・見出し" },
   { id: "text_why_lead", label: "「なぜ2日前」・最初の文", multi: 1 },
   { id: "text_why_item_heading", label: "「なぜ2日前」・小見出し" },
@@ -2009,7 +2018,7 @@ if (typeof document !== "undefined") {
       ["zh_hans", "zh_hant", "en"].forEach(function (prefix) {
         fields.push({ id: "lang_btn_" + prefix, label: TEXT_LABELS["lang_btn_" + prefix], type: "text" });
         fields.push({ id: "lang_" + prefix + "_heading", label: TEXT_LABELS["lang_" + prefix + "_heading"], type: "text" });
-        [1, 2, 3, 4, 5].forEach(function (n) {
+        [1, 2, 3, 4, 5, 6, 7, 8].forEach(function (n) {
           var id = "lang_" + prefix + "_item" + n;
           fields.push({ id: id, label: TEXT_LABELS[id], type: "textarea" });
         });
