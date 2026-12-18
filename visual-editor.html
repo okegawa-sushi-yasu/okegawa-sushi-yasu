@@ -203,31 +203,71 @@ function publishErrorMessage(status) {
   return "公開できませんでした（エラー " + status + "）。電波の良い所でもう一度試してください。それでもダメならGINに連絡してください。";
 }
 
+/* 税率はページ内のTAX_RATES_DATAに持つ。店内と持ち帰りを別々に
+   エディターで変えられ、税込表示は全部自動で計算し直す。 */
+var TAX_RATES_RE = /var TAX_RATES_DATA = (\{[^\n]*\});/;
+function taxPercent(values, kind) {
+  var raw = values ? values[kind === "dinein" ? "tax_dinein" : "tax_takeout"] : null;
+  var n = Number(raw);
+  if (raw == null || String(raw).trim() === "" || !isFinite(n) || n < 0 || n > 100) {
+    return kind === "dinein" ? 10 : 8;
+  }
+  return n;
+}
+function taxRate(values, kind) { return 1 + taxPercent(values, kind) / 100; }
+function parseTaxRates(html, values) {
+  var m = TAX_RATES_RE.exec(html);
+  if (!m) { values.tax_dinein = 10; values.tax_takeout = 8; return; }
+  var data;
+  try { data = JSON.parse(m[1]); } catch (e) { throw new Error("税率のデータが読み取れません"); }
+  values.tax_dinein = data && data.dinein != null ? data.dinein : 10;
+  values.tax_takeout = data && data.takeout != null ? data.takeout : 8;
+}
+function buildTaxRates(html, values) {
+  ["tax_dinein", "tax_takeout"].forEach(function (id) {
+    var n = Number(values[id]);
+    if (String(values[id]).trim() === "" || !isFinite(n) || n < 0 || n > 100) {
+      throw new Error("税率は0から100の数字で入れてください");
+    }
+  });
+  var json = JSON.stringify({
+    dinein: Number(values.tax_dinein),
+    takeout: Number(values.tax_takeout)
+  });
+  if (TAX_RATES_RE.test(html)) {
+    return html.replace(TAX_RATES_RE, "var TAX_RATES_DATA = " + json + ";");
+  }
+  var anchor = "var EXTRA_MENU_DATA = ";
+  var ai = html.indexOf(anchor);
+  if (ai < 0) throw new Error("税率の入れる場所が見つかりません");
+  return html.slice(0, ai) + "var TAX_RATES_DATA = " + json + ";\n            " + html.slice(ai);
+}
+
 var PRICE_DEFS = [
-    { id: "course_kihon", rate: 1.1, format: "course" },
-    { id: "course_omakase", rate: 1.1, format: "course" },
-    { id: "course_tokubetsu", rate: 1.1, format: "course_range" },
-    { id: "course_maguro", rate: 1.1, format: "course_range" },
-    { id: "take_jo", rate: 1.08, format: "take" },
-    { id: "take_tokujo", rate: 1.08, format: "take" },
-    { id: "take_daitokujo", rate: 1.08, format: "take" },
-    { id: "take_special", rate: 1.08, format: "special" },
-    { id: "take_special_max", rate: 1.08, format: "special_max" },
-    { id: "take_toroakami", rate: 1.08, format: "take" },
-    { id: "take_toroakami_small", rate: 1.08, format: "take" },
-    { id: "take_bara", rate: 1.08, format: "take" },
-    { id: "take_tokujo_bara", rate: 1.08, format: "take" },
-    { id: "take_tokujo_maguro_bara", rate: 1.08, format: "take" },
-    { id: "take_maguro_bara", rate: 1.08, format: "take" },
-    { id: "take_anago", rate: 1.08, format: "take" },
-    { id: "take_negitoro", rate: 1.08, format: "take" },
-    { id: "roll_anago_chu", rate: 1.08, format: "row" },
-    { id: "roll_futomaki", rate: 1.08, format: "row" },
-    { id: "roll_anaq", rate: 1.08, format: "row" },
-    { id: "roll_tekka", rate: 1.08, format: "row" },
-    { id: "roll_ebi_q", rate: 1.08, format: "row" },
-    { id: "roll_ika_shiso", rate: 1.08, format: "row" },
-    { id: "roll_kanpyo", rate: 1.08, format: "row_each" }
+    { id: "course_kihon", tax: "dinein", format: "course" },
+    { id: "course_omakase", tax: "dinein", format: "course" },
+    { id: "course_tokubetsu", tax: "dinein", format: "course_range" },
+    { id: "course_maguro", tax: "dinein", format: "course_range" },
+    { id: "take_jo", tax: "takeout", format: "take" },
+    { id: "take_tokujo", tax: "takeout", format: "take" },
+    { id: "take_daitokujo", tax: "takeout", format: "take" },
+    { id: "take_special", tax: "takeout", format: "special" },
+    { id: "take_special_max", tax: "takeout", format: "special_max" },
+    { id: "take_toroakami", tax: "takeout", format: "take" },
+    { id: "take_toroakami_small", tax: "takeout", format: "take" },
+    { id: "take_bara", tax: "takeout", format: "take" },
+    { id: "take_tokujo_bara", tax: "takeout", format: "take" },
+    { id: "take_tokujo_maguro_bara", tax: "takeout", format: "take" },
+    { id: "take_maguro_bara", tax: "takeout", format: "take" },
+    { id: "take_anago", tax: "takeout", format: "take" },
+    { id: "take_negitoro", tax: "takeout", format: "take" },
+    { id: "roll_anago_chu", tax: "takeout", format: "row" },
+    { id: "roll_futomaki", tax: "takeout", format: "row" },
+    { id: "roll_anaq", tax: "takeout", format: "row" },
+    { id: "roll_tekka", tax: "takeout", format: "row" },
+    { id: "roll_ebi_q", tax: "takeout", format: "row" },
+    { id: "roll_ika_shiso", tax: "takeout", format: "row" },
+    { id: "roll_kanpyo", tax: "takeout", format: "row_each" }
 ];
 
 /* 値段のエラー表示に使う名前（入力欄の表示名と同じ） */
@@ -685,13 +725,13 @@ function buildVacancy(html, data) {
    データはページ内のEXTRA_MENU_DATA（JSON）に持ち、表示は静的HTMLとして
    マーカーの前に生成する。初期値（全枠空）ではブロック自体が出ない。 */
 var EXTRA_DEFS = [
-  { key: "course", label: "コース", rate: 1.1,
+  { key: "course", label: "コース", tax: "dinein",
     marker: "            <!-- EXTRA-COURSE -->",
     blockRe: /            <!-- extra-course:start -->[\s\S]*?            <!-- extra-course:end -->\n/ },
-  { key: "takeout", label: "お持ち帰り", rate: 1.08,
+  { key: "takeout", label: "お持ち帰り", tax: "takeout",
     marker: "            <!-- EXTRA-TAKEOUT -->",
     blockRe: /            <!-- extra-takeout:start -->[\s\S]*?            <!-- extra-takeout:end -->\n/ },
-  { key: "rolls", label: "巻物", rate: 1.08,
+  { key: "rolls", label: "巻物", tax: "takeout",
     marker: "            <!-- EXTRA-ROLLS -->",
     blockRe: /            <!-- extra-rolls:start -->[\s\S]*?            <!-- extra-rolls:end -->\n/ }
 ];
@@ -835,7 +875,7 @@ function extraPhotoHtml(def, it, n, cls, indent) {
 }
 function extraItemHtml(def, it, n, values) {
   var pt = priceTextOf(values);
-  var incl = inclOf(it.price, def.rate);
+  var incl = inclOf(it.price, taxRate(values, def.tax));
   var desc = it.desc ? esc(it.desc).replace(/\n/g, "<br />") : "";
   var badge = extraBadgeHtml(it);
   var rangeSuffix = it.priceStyle ? esc(pt.range) : "";
@@ -1023,7 +1063,7 @@ function findPriceBlock(html, def) {
 function priceDiv(def, values) {
   var pt = priceTextOf(values);
   var v = Number(values[def.id]);
-  var incl = inclOf(v, def.rate);
+  var incl = inclOf(v, taxRate(values, def.tax));
   var open = (def.format === "row" || def.format === "row_each")
     ? '<span class="yen" data-price="' + def.id + '">'
     : '<div class="price" data-price="' + def.id + '">';
@@ -1037,7 +1077,7 @@ function priceDiv(def, values) {
   if (def.format === "special") {
     var vmax = Number(values.take_special_max);
     return open + fmt(v) + esc(pt.yen) + esc(pt.range) + "<small>" + esc(pt.tax) + fmt(incl) + esc(pt.range) +
-      fmt(inclOf(vmax, def.rate)) + esc(pt.yen) + "・" + esc(pt.market) + "</small>" + close;
+      fmt(inclOf(vmax, taxRate(values, def.tax))) + esc(pt.yen) + "・" + esc(pt.market) + "</small>" + close;
   }
   if (def.format === "row_each") {
     return open + esc(pt.each) + fmt(v) + esc(pt.yen) + "<small>" + esc(pt.tax) + esc(pt.each) + fmt(incl) + esc(pt.yen) + "</small>" + close;
@@ -1148,7 +1188,7 @@ function buildSaba(html, values) {
   if (!el) throw new Error("鯖棒寿司の値段の場所が見つかりません");
   var pt = priceTextOf(values);
   var inner = price == null ? esc(text)
-    : fmt(price) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(inclOf(price, 1.08)) + esc(pt.yen) + "</small>";
+    : fmt(price) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(inclOf(price, taxRate(values, "takeout"))) + esc(pt.yen) + "</small>";
   var attrs = el.attrs;
   if (attrs.indexOf("data-saba-price") < 0) attrs += ' data-saba-price="1"';
   html = html.slice(0, el.index) + "<" + el.tag + attrs + ">" + inner + "</" + el.tag + ">" +
@@ -1212,6 +1252,7 @@ function buildInfoBg(html, values) {
    1つでも読み取れなければ例外を投げ、生成させない。 */
 function parsePage(html) {
   var values = {};
+  parseTaxRates(html, values);
   PRICE_DEFS.forEach(function (def) {
     if (def.id === "take_special_max") return; /* special の中で読む */
     var block = findPriceBlock(html, def).text;
@@ -1222,7 +1263,7 @@ function parsePage(html) {
     if (def.format === "special") {
       /* 「11,000円〜 税込11,880〜16,200円」→ 上の値段は税込の上限から逆算 */
       if (nums.length < 3) throw new Error("値段が読み取れません: take_special_max");
-      values.take_special_max = Math.round(numOf(nums[2]) / def.rate);
+      values.take_special_max = Math.round(numOf(nums[2]) / taxRate(values, def.tax));
       if (!(values.take_special_max > 0)) throw new Error("値段が読み取れません: take_special_max");
     }
   });
@@ -1282,6 +1323,7 @@ function buildPage(values, templateHtml, photos) {
   html = buildTexts(html, values);
   html = buildFragrance(html, values);
   html = buildLangGuide(html, values);
+  html = buildTaxRates(html, values);
   html = buildSaba(html, values);
   html = buildVacancy(html, values.vacancy || {});
   html = buildExtra(html, values);
@@ -1302,7 +1344,7 @@ function buildPage(values, templateHtml, photos) {
     var m = re.exec(html);
     if (!m) throw new Error("半分の値段の場所が見つかりません: " + pair[0]);
     var block = "<" + pair[1] + m[1] + ">" + esc(pt.half) + " " + fmt(half) + esc(pt.yen) +
-      "（" + esc(pt.tax) + fmt(inclOf(half, 1.08)) + esc(pt.yen) + "）</" + pair[1] + ">";
+      "（" + esc(pt.tax) + fmt(inclOf(half, taxRate(values, "takeout"))) + esc(pt.yen) + "）</" + pair[1] + ">";
     html = html.slice(0, m.index) + block + html.slice(m.index + m[0].length);
   });
 
@@ -1677,6 +1719,18 @@ if (typeof document !== "undefined") {
         hero.parentNode.insertBefore(box, hero.nextSibling);
       })();
 
+      /* --- 税率設定（編集画面だけ。公開ページには出ない） --- */
+      (function () {
+        var ph = doc.createElement("div");
+        ph.className = "ve-placeholder";
+        ph.textContent = "税率設定：店内 " + taxPercent(values, "dinein") +
+          "% ／ 持ち帰り " + taxPercent(values, "takeout") +
+          "%。ここを押して変える（税込表示は全部自動で直ります）";
+        var about = q("#about");
+        if (about && about.parentNode) about.parentNode.insertBefore(ph, about);
+        ph.addEventListener("click", function () { openTaxSheet(); });
+      })();
+
       /* --- お知らせ（空の時は点線枠だけ出す） --- */
       var noticeSec = q('section[aria-label="お知らせ"]');
       if (noticeSec) {
@@ -1950,10 +2004,19 @@ if (typeof document !== "undefined") {
       openSheet("外国語案内", fields, null);
     }
 
+    function openTaxSheet() {
+      openSheet("税率設定", [
+        { id: "tax_dinein", label: "店内の消費税率（％）", type: "text",
+          note: "コースの税込表示に使います。今は10です。" },
+        { id: "tax_takeout", label: "持ち帰りの消費税率（％）", type: "text",
+          note: "持ち帰り・巻物・鯖棒寿司・半分の税込表示に使います。今は8、2027年4月からは1に変えてください。" }
+      ], null);
+    }
+
     function openPriceSheet(id) {
       var def = null;
       PRICE_DEFS.forEach(function (d) { if (d.id === id) def = d; });
-      var rate = def ? def.rate : 1.08;
+      var rate = taxRate(values, def ? def.tax : "takeout");
       var fields = [{ id: id, label: (PRICE_NAMES[id] || id) + "の値段（税抜）", type: "number" }];
       if (id === "take_special") {
         fields.push({ id: "take_special_max", label: "「スペシャル」の上の値段（税抜）", type: "number" });
@@ -2001,7 +2064,7 @@ if (typeof document !== "undefined") {
       sheetBody.appendChild(incl);
       function showIncl() {
         var v = Number(sheetFields[1].el.value || 0);
-        incl.textContent = v > 0 ? "税込 " + fmt(inclOf(v, 1.08)) + "円になります" : "値段が空っぽの間は、文字が表示されます";
+        incl.textContent = v > 0 ? "税込 " + fmt(inclOf(v, taxRate(values, "takeout"))) + "円になります" : "値段が空っぽの間は、文字が表示されます";
       }
       sheetFields[1].el.addEventListener("input", showIncl);
       showIncl();
