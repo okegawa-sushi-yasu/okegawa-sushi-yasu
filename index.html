@@ -478,7 +478,7 @@
       }
       .socks-note { position: relative; overflow: hidden; }
       .socks-line {
-        display: block; width: 72px; height: 1px;
+        display: block; flex: none; width: 72px; height: 1px;
         margin: -4px auto 16px; background: var(--gold-bright);
       }
       html.js .socks-line { width: 0; transition: width 1s ease .8s; }
@@ -1050,6 +1050,14 @@
       .pair .socks-note.reveal { transform: translateX(34px); }
       .pair figure.reveal.is-in,
       .pair .socks-note.reveal.is-in { transform: none; }
+      @media (max-width: 640px) {
+        .pair figure.reveal { transform: translateY(28px); }
+        .pair .socks-note.reveal { transform: translateY(28px); transition-delay: .45s; }
+        .pair figure.reveal.is-in,
+        .pair .socks-note.reveal.is-in { transform: none; }
+        html.js .socks-line { transition-delay: 1.35s; }
+        .pair.socks-play .socks-note::after { animation-delay: 2.45s; }
+      }
       .hero-name { animation: heroTextIn 2.6s ease .3s both; }
       .hero-rule { animation: heroTextIn 2.2s ease 1.2s both; }
       .hero-sub { animation: heroTextIn 2.2s ease 1.5s both; }
@@ -1064,6 +1072,7 @@
         .hero img.bg:not(.is-active) { opacity: 0; }
         .hero-dots { display: none; }
         .reveal { opacity: 1; transform: none; }
+        html.js .socks-line { width: 72px; transition: none; }
         .hero-name, .hero-rule, .hero-sub, .hero-note { animation: none; }
         .motion-band .band-bg { inset: 0; }
       }
@@ -1888,8 +1897,16 @@
               socksIo.unobserve(e.target);
             }
           });
-        }, { threshold: 0.45, rootMargin: '0px 0px -18% 0px' });
-        socksIo.observe(socksPair);
+        }, window.innerWidth <= 640 ? { threshold: 0.35, rootMargin: '0px 0px -12% 0px' } : { threshold: 0.72, rootMargin: '0px 0px -22% 0px' });
+        socksIo.observe(window.innerWidth <= 640 ? socksPair.querySelector('.socks-note') : socksPair);
+        if (window.innerWidth <= 640) {
+          var photoIo = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) { e.target.classList.add('is-in'); photoIo.unobserve(e.target); }
+            });
+          }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+          photoIo.observe(socksPair.querySelector('figure'));
+        }
       }
       targets.forEach(function (el, i) {
         var r = el.getBoundingClientRect();
@@ -1908,14 +1925,14 @@
             io.unobserve(e.target);
           }
         });
-      }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+      }, { threshold: 0.35, rootMargin: '0px 0px -12% 0px' });
       targets.forEach(function (el) {
         if (!el.classList.contains('is-in')) io.observe(el);
       });
       var rescue = setInterval(function () {
         if (socksPair && !socksPair.classList.contains('socks-play')) {
           var sr = socksPair.getBoundingClientRect();
-          if (sr.bottom < window.innerHeight * 0.82) playSocks();
+          if (window.innerWidth <= 640 ? (socksPair.querySelector('.socks-note').getBoundingClientRect().top < window.innerHeight * 0.72) : (sr.top < window.innerHeight * 0.42)) playSocks();
         }
         var left = 0;
         targets.forEach(function (el) {
