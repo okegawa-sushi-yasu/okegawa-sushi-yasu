@@ -64,13 +64,65 @@
     border-radius:16px; border:none; cursor:pointer; }
   #sheetSave { background:#1e7d32; color:#fff; }
   #sheetCancel { background:#eee; color:#333; border:2px solid #999; }
+
+  /* ===== PC（広い画面）だけの表示改善 =====
+     900px未満（スマホ）は上のCSSのまま一切変えない。
+     ここから下は min-width:900px の中だけなので、スマホ表示には影響しない。 */
+  @media (min-width: 900px) {
+    body { font-size: 16px; }
+    header { padding: 6px 16px; text-align: left; }
+    header h1 { font-size: 18px; line-height: 1.3; }
+    .steps { display: flex; gap: 18px; align-items: flex-start;
+      border-width: 2px; border-radius: 10px;
+      padding: 7px 14px; margin: 8px 12px; font-size: 14px; line-height: 1.45; }
+    .steps div { margin: 0; flex: 1; }
+    .steps div:nth-child(2) { flex: 1.7; }
+    .load-status { border-width: 2px; border-radius: 10px;
+      padding: 5px 14px; margin: 0 12px 8px; font-size: 14px; line-height: 1.45; }
+    .load-error { border-width: 3px; border-radius: 10px;
+      padding: 12px 16px; margin: 0 12px 8px; font-size: 18px; line-height: 1.5; }
+    /* 編集領域を画面いっぱい近くまで広げる（最低でも画面の高さの8割） */
+    #pageFrame { height: calc(100vh - 175px); min-height: 80vh; }
+    .warn { margin: 6px 12px; font-size: 14px; line-height: 1.5; }
+    /* 下の2つのボタンを横並びにして縦を節約（stickyのまま常に見える） */
+    .bottom-bar { display: flex; gap: 12px; align-items: stretch;
+      padding: 8px 12px 10px; }
+    .big-btn { flex: 1; width: auto; margin: 0;
+      font-size: 20px; line-height: 1.4; padding: 12px 16px; border-radius: 12px; }
+    .publish-btn { font-size: 22px; }
+    details.settings, details.backup { max-width: 760px;
+      border-radius: 12px; padding: 10px 16px; margin: 8px 12px; }
+    details summary { font-size: 16px; }
+    .small-btn { font-size: 16px; padding: 10px 12px; margin: 8px 0; }
+    input[type="password"] { font-size: 16px; padding: 10px; }
+    .reset-btn { margin: 10px auto; font-size: 16px; padding: 9px 20px; }
+    /* 入力シートは下からではなく右側のパネルにし、ページを見ながら入力できる */
+    #sheet { left: auto; right: 0; top: 0; bottom: 0;
+      width: 480px; max-width: 92vw; max-height: none; height: 100%;
+      border-top: none; border-left: 5px solid #5b3a1e; border-radius: 0;
+      padding: 18px 20px 22px; box-shadow: -6px 0 24px rgba(0,0,0,.35); }
+    #sheetTitle { font-size: 22px; }
+    #sheet label { margin: 14px 0 5px; font-size: 17px; }
+    #sheet input[type="text"], #sheet input[type="number"], #sheet textarea, #sheet select {
+      font-size: 19px; padding: 11px 12px; }
+    #sheet textarea { min-height: 100px; }
+    .sheet-note { font-size: 15px; }
+    .sheet-photo { max-height: 240px; }
+    .sheet-btn { font-size: 18px; padding: 12px; margin: 10px 0; }
+    .sheet-actions { position: sticky; bottom: 0; background: #fff;
+      padding: 12px 0 2px; margin-top: 16px; }
+    .sheet-actions button { font-size: 20px; padding: 14px 10px; border-radius: 12px; }
+    /* シートを開いている間はページ側をパネルの分だけ細くし、全体が見えるようにする
+       （対応していないブラウザではパネルが右側に重なるだけで、入力はできる） */
+    body:has(#sheet[style*="block"]) #pageFrame { width: calc(100% - 480px); }
+  }
 </style>
 </head>
 <body>
 <header><h1>鮨やす 見ながら編集</h1></header>
 <div class="steps">
   <div>1．下のホームページで、直したいところを押す</div>
-  <div>2．文字や値段を直して「保存する」を押す（写真は押すと選べます。空席は日付を押すだけ）</div>
+  <div>2．文字や値段を直して「保存する」を押す（写真は押すと選べます。空席は昼／夜を押すだけ）</div>
   <div>3．「出来上がりを見る」で確認して、「公開する」を押す</div>
 </div>
 <div class="load-status" id="loadStatus">今のホームページを読み込んでいます…</div>
@@ -264,12 +316,15 @@ var TEXT_DEFS = [
   { id: "omakase_note4", label: "おまかせ・注釈4（お酒・持込料）", multi: 1 },
   { id: "omakase_note5", label: "おまかせ・注釈5（サービス料）", multi: 1 },
   { id: "omakase_note6", label: "おまかせ・注釈6", multi: 1 },
+  { id: "socks_heading", label: "お履物案内・見出し（店内写真の横）" },
+  { id: "socks_body", label: "お履物案内・本文（店内写真の横）", multi: 1 },
   { id: "takeout_en", label: "お持ち帰り・英語の小見出し" },
   { id: "takeout_heading", label: "お持ち帰り・見出し" },
   { id: "takeout_box_caption", label: "持ち帰りの箱・写真の下の文" },
   { id: "takeout_oke", label: "桶の案内文", multi: 1 },
   { id: "group_nigiri_heading", label: "握り・グループ見出し" },
   { id: "group_nigiri_sub", label: "握り・グループ見出しの横の文" },
+  { id: "zoom_note", label: "写真拡大の案内文（握りの見出しの下）" },
   { id: "take_jo_name", label: "上・品名" },
   { id: "take_jo_count", label: "上・貫数の小さい文字" },
   { id: "take_tokujo_name", label: "特上・品名" },
@@ -323,6 +378,7 @@ var TEXT_DEFS = [
   { id: "reserve_lead4", label: "ご予約・最初の文（4）", multi: 1 },
   { id: "reserve_lead_strong4", label: "ご予約・最初の文（太字4）" },
   { id: "reserve_lead5", label: "ご予約・最初の文（5）", multi: 1 },
+  { id: "fragrance_note", label: "香りの案内（空っぽなら出ません）", multi: 1 },
   { id: "text_why_heading", label: "「なぜ2日前」・見出し" },
   { id: "text_why_lead", label: "「なぜ2日前」・最初の文", multi: 1 },
   { id: "text_why_item_heading", label: "「なぜ2日前」・小見出し" },
@@ -392,11 +448,11 @@ var TEXT_DEFS = [
   { id: "fmt_market", label: "値段の表示・時価の文字" },
   { id: "fmt_range", label: "値段の表示・〜の文字" },
   { id: "fmt_each", label: "値段の表示・各の文字" },
-  { id: "fmt_half", label: "値段の表示・半分の文字" }
+  { id: "fmt_half", label: "値段の表示・半分の文字（穴子太巻・穴子中巻）" }
 ];
 var TEXT_IDS = TEXT_DEFS.map(function (d) { return d.id; });
 var SPECIAL_TEXT_IDS = {
-  meta_description: 1, notice: 1, notice_heading: 1, saba_price_text: 1,
+  meta_description: 1, notice: 1, notice_heading: 1, fragrance_note: 1, saba_price_text: 1,
   cal_dow: 1, cal_year_suffix: 1, cal_month_suffix: 1,
   fmt_yen: 1, fmt_tax: 1, fmt_per_person: 1, fmt_market: 1,
   fmt_range: 1, fmt_each: 1, fmt_half: 1
@@ -432,7 +488,10 @@ function jsonVarText(obj) {
   return JSON.stringify(obj).replace(/<\//g, "<\\/");
 }
 var OPTIONAL_TEXT_DEFAULTS = {
-  band_text: "静かな時間の中で", band_sub: "昼・夜 各一組だけ"
+  band_text: "静かな時間の中で", band_sub: "昼・夜 各一組だけ",
+  /* 素足案内パネルがない旧ページでも読み取れるようにする */
+  socks_heading: "お履物について",
+  socks_body: "お履物を脱いでお上がりいただきますので、素足はご遠慮ください。"
 };
 function parseTexts(html, values) {
   TEXT_DEFS.forEach(function (def) {
@@ -511,27 +570,85 @@ function priceTextOf(values) {
   };
 }
 
-/* 空席データ（×休のみ保存し、未入力日は○として表示。顧客情報は入れない設計） */
-var VACANCY_RE = /var VACANCY_DATA = (\{[^}]*\});/;
+/* 空席データ（昼・夜別。×休のみ保存し、未入力は○として表示。
+   顧客情報は入れない設計）
+   新形式: {"2026-12-20":{"lunch":"×","dinner":"休"}}
+   旧形式（日付ごとに記号1つ）も読め、昼夜両方に引き継ぐ
+   （誤って空席表示しないため）。
+   読み取り後は {日付: {lunch, dinner}} にそろえ、昼夜とも○の日は持たない。 */
+var VACANCY_RE = /var VACANCY_DATA = (\{[^\n]*\});/;
+var VACANCY_MARKS = ["○", "×", "休"];
+function normalizeVacancyEntry(entry, key) {
+  if (typeof entry === "string") {
+    if (VACANCY_MARKS.indexOf(entry) < 0) {
+      throw new Error("空席データが正しくありません: " + key);
+    }
+    return { lunch: entry, dinner: entry };
+  }
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+    throw new Error("空席データが正しくありません: " + key);
+  }
+  Object.keys(entry).forEach(function (part) {
+    if (part !== "lunch" && part !== "dinner") {
+      throw new Error("空席データが正しくありません: " + key);
+    }
+  });
+  var lunch = entry.lunch == null ? "○" : entry.lunch;
+  var dinner = entry.dinner == null ? "○" : entry.dinner;
+  if (VACANCY_MARKS.indexOf(lunch) < 0 || VACANCY_MARKS.indexOf(dinner) < 0) {
+    throw new Error("空席データが正しくありません: " + key);
+  }
+  return { lunch: lunch, dinner: dinner };
+}
 function parseVacancy(html) {
   var m = VACANCY_RE.exec(html);
   if (!m) throw new Error("空席カレンダーが見つかりません（先にカレンダー付きページを上げてください）");
   var data;
   try { data = JSON.parse(m[1]); } catch (e) { throw new Error("空席データが読み取れません"); }
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("空席データが正しくありません");
+  }
+  var normalized = {};
   Object.keys(data).forEach(function (k) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || ["○", "×", "休"].indexOf(data[k]) < 0) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) {
       throw new Error("空席データが正しくありません: " + k);
     }
+    var entry = normalizeVacancyEntry(data[k], k);
+    if (entry.lunch !== "○" || entry.dinner !== "○") normalized[k] = entry;
   });
-  return data;
+  return normalized;
+}
+function cloneVacancy(data) {
+  var copy = {};
+  Object.keys(data || {}).forEach(function (k) {
+    var entry = normalizeVacancyEntry(data[k], k);
+    if (entry.lunch !== "○" || entry.dinner !== "○") copy[k] = entry;
+  });
+  return copy;
+}
+function vacancyMark(data, key, part) {
+  if (!data || !data[key]) return "○";
+  return normalizeVacancyEntry(data[key], key)[part];
+}
+function setVacancyMark(data, key, part, mark) {
+  var entry = data[key] ? normalizeVacancyEntry(data[key], key)
+    : { lunch: "○", dinner: "○" };
+  entry[part] = mark;
+  if (entry.lunch === "○" && entry.dinner === "○") delete data[key];
+  else data[key] = entry;
 }
 function vacancyJson(data) {
   var keys = Object.keys(data || {}).filter(function (k) {
-    return ["×", "休"].indexOf(data[k]) >= 0;
+    var entry = normalizeVacancyEntry(data[k], k);
+    return entry.lunch !== "○" || entry.dinner !== "○";
   }).sort();
   if (!keys.length) return "{}";
   return "{" + keys.map(function (k) {
-    return JSON.stringify(k) + ":" + JSON.stringify(data[k]);
+    var entry = normalizeVacancyEntry(data[k], k);
+    var parts = {};
+    if (entry.lunch !== "○") parts.lunch = entry.lunch;
+    if (entry.dinner !== "○") parts.dinner = entry.dinner;
+    return JSON.stringify(k) + ":" + JSON.stringify(parts);
   }).join(",") + "}";
 }
 function buildVacancy(html, data) {
@@ -798,8 +915,8 @@ function buildExtra(html, values) {
 
 FIELD_IDS = FIELD_IDS.concat(TEXT_IDS).concat(EXTRA_IDS).concat(["saba_price"]);
 
-/* ページ内の写真18枚の並び順（スロットのファイル名と対応） */
-var PHOTO_ORDER = ["hero-toro.jpg", "sashimi-box.jpg", "interior.jpg", "sake.jpg", "takeout-box.jpg", "jo.jpg", "tokujo.jpg", "daitokujo.jpg", "special.jpg", "toroakami.jpg", "toroakami-small.jpg", "bara.jpg", "tokujo-bara.jpg", "tokujo-maguro-bara.jpg", "maguro-bara.jpg", "anago-maki.jpg", "negitoro-maki.jpg", "saba.jpg"];
+/* ページ内の写真17枚の並び順（スロットのファイル名と対応） */
+var PHOTO_ORDER = ["hero-toro.jpg", "sashimi-box.jpg", "interior.jpg", "takeout-box.jpg", "jo.jpg", "tokujo.jpg", "daitokujo.jpg", "special.jpg", "toroakami.jpg", "toroakami-small.jpg", "bara.jpg", "tokujo-bara.jpg", "tokujo-maguro-bara.jpg", "maguro-bara.jpg", "anago-maki.jpg", "negitoro-maki.jpg", "saba.jpg"];
 
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -921,6 +1038,42 @@ function noticeBlock(notice, heading) {
     "        </div>\n      </section>\n\n";
 }
 
+/* 香りの案内（任意枠）。空欄なら公開ページに出ず、編集画面にだけ
+   点線枠と例文を入れるボタンが出る。 */
+var FRAGRANCE_EXAMPLE = "鮨の香りをお楽しみいただくため、香水・整髪料・柔軟剤など、強い香りのご使用はお控えくださいますようお願いいたします。";
+var FRAGRANCE_MARKER = "          <!-- fragrance-note -->";
+var FRAGRANCE_BLOCK_RE = /          <p class="fragrance-note" data-t="fragrance_note">[\s\S]*?<\/p>\n/;
+function fragranceBlock(text) {
+  return '          <p class="fragrance-note" data-t="fragrance_note">' +
+    esc(text).replace(/\n/g, "<br />") + "</p>\n";
+}
+function parseFragrance(html, values) {
+  var m = FRAGRANCE_BLOCK_RE.exec(html);
+  if (!m) { values.fragrance_note = ""; return; }
+  var inner = />([\s\S]*?)<\/p>/.exec(m[0]);
+  values.fragrance_note = inner ? unesc(inner[1].replace(/<br \/>/g, "\n")) : "";
+}
+function buildFragrance(html, values) {
+  var text = String(values.fragrance_note || "").trim();
+  var existing = FRAGRANCE_BLOCK_RE.exec(html);
+  if (text) {
+    if (existing) {
+      return html.slice(0, existing.index) + fragranceBlock(text) +
+        html.slice(existing.index + existing[0].length);
+    }
+    if (html.indexOf(FRAGRANCE_MARKER) < 0) {
+      throw new Error("香りの案内の入れる場所が見つかりません");
+    }
+    return html.replace(FRAGRANCE_MARKER,
+      fragranceBlock(text) + FRAGRANCE_MARKER);
+  }
+  if (existing) {
+    return html.slice(0, existing.index) +
+      html.slice(existing.index + existing[0].length);
+  }
+  return html;
+}
+
 /* 鯖棒寿司の値段（任意）。値段が入っていれば値段表示（税込8%自動）、
    空っぽなら saba_price_text の文字表示（例: —）。データはSABA_DATAに持つ。 */
 var SABA_DATA_RE = /var SABA_DATA = (\{[^\n]*\});/;
@@ -971,7 +1124,48 @@ function buildSaba(html, values) {
   return html;
 }
 
-/* 今のページから、入力欄に出す値と現在の写真18枚を読み取る。
+/* 店舗情報の全画面背景（任意枠）。玄関・外観と駐車場の写真は
+   INFO_BG_DATA の中だけに持ち、空欄なら演出なしの通常表示になる。 */
+var INFO_BG_DEFS = [
+  { key: "entrance", id: "info_entrance_photo", label: "玄関・外観の写真" },
+  { key: "parking", id: "info_parking_photo", label: "駐車場の写真" }
+];
+function validInfoPhoto(v) {
+  return v === "" || /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v);
+}
+function parseInfoBg(html, values) {
+  var m = /var INFO_BG_DATA = (\{[\s\S]*?\});/.exec(html);
+  if (!m) throw new Error("店舗情報の写真枠が見つかりません");
+  var data;
+  try { data = JSON.parse(m[1]); } catch (e) {
+    throw new Error("店舗情報の写真枠が読み取れません");
+  }
+  INFO_BG_DEFS.forEach(function (def) {
+    var v = data[def.key] == null ? "" : data[def.key];
+    if (typeof v !== "string" || !validInfoPhoto(v)) {
+      throw new Error("「" + def.label + "」が読み取れません");
+    }
+    values[def.id] = v;
+  });
+}
+function buildInfoBg(html, values) {
+  var data = {};
+  INFO_BG_DEFS.forEach(function (def) {
+    var v = String(values[def.id] || "");
+    if (!validInfoPhoto(v)) {
+      throw new Error("「" + def.label + "」が使えません。写真を選び直してください。");
+    }
+    data[def.key] = v || null;
+  });
+  var json = JSON.stringify(data);
+  if (!/var INFO_BG_DATA = \{[\s\S]*?\};/.test(html)) {
+    throw new Error("店舗情報の写真枠が見つかりません");
+  }
+  return html.replace(/var INFO_BG_DATA = \{[\s\S]*?\};/,
+    "var INFO_BG_DATA = " + json + ";");
+}
+
+/* 今のページから、入力欄に出す値と現在の写真17枚を読み取る。
    1つでも読み取れなければ例外を投げ、生成させない。 */
 function parsePage(html) {
   var values = {};
@@ -1003,12 +1197,14 @@ function parsePage(html) {
   }
 
   parseTexts(html, values);
+  parseFragrance(html, values);
   parseSaba(html, values);
   if (!String(values.hours).trim() || !String(values.holiday).trim()) {
     throw new Error("営業時間・定休日が空です");
   }
   values.vacancy = parseVacancy(html);
   parseExtra(html, values);
+  parseInfoBg(html, values);
 
   var photos = [];
   var re = /src="(data:image[^"]+)"/g;
@@ -1040,9 +1236,11 @@ function buildPage(values, templateHtml, photos) {
   if (extraError) throw new Error(extraError);
   var html = templateHtml;
   html = buildTexts(html, values);
+  html = buildFragrance(html, values);
   html = buildSaba(html, values);
   html = buildVacancy(html, values.vacancy || {});
   html = buildExtra(html, values);
+  html = buildInfoBg(html, values);
 
   PRICE_DEFS.forEach(function (def) {
     if (def.id === "take_special_max") return; /* special の中で使う */
@@ -1091,9 +1289,10 @@ function buildPage(values, templateHtml, photos) {
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
-    PRICE_DEFS: PRICE_DEFS, PHOTO_ORDER: PHOTO_ORDER, TEXT_IDS: TEXT_IDS, TEXT_DEFS: TEXT_DEFS,
+    PRICE_DEFS: PRICE_DEFS, PHOTO_ORDER: PHOTO_ORDER, TEXT_IDS: TEXT_IDS, TEXT_DEFS: TEXT_DEFS, INFO_BG_DEFS: INFO_BG_DEFS,
     parsePage: parsePage, buildPage: buildPage,
-    validatePrices: validatePrices, validateExtra: validateExtra, isBaseFresh: isBaseFresh,
+    cloneVacancy: cloneVacancy, vacancyMark: vacancyMark, setVacancyMark: setVacancyMark,
+    validatePrices: validatePrices, validateExtra: validateExtra, isBaseFresh: isBaseFresh, FRAGRANCE_EXAMPLE: FRAGRANCE_EXAMPLE,
     encodeBase64Utf8: encodeBase64Utf8, publishErrorMessage: publishErrorMessage
   };
 }
@@ -1130,7 +1329,7 @@ if (typeof document !== "undefined") {
     function cloneValues(v) {
       var c = {};
       Object.keys(v).forEach(function (k) {
-        c[k] = (k === "vacancy") ? Object.assign({}, v[k]) : v[k];
+        c[k] = (k === "vacancy") ? cloneVacancy(v[k]) : v[k];
       });
       return c;
     }
@@ -1190,7 +1389,10 @@ if (typeof document !== "undefined") {
       if (keepScroll) {
         try { pendingScroll = frame.contentWindow.scrollY; } catch (e) { pendingScroll = null; }
       }
-      frame.srcdoc = page;
+      /* 編集枠の中だけ、写真拡大を止める目印を付ける（公開ページには入らない）。
+         写真タップは差し替え操作なので、拡大表示に横取りさせないため */
+      frame.srcdoc = page.replace("</head>",
+        "<script>window.__SUSHIYASU_EDITING__=true;<\/script></head>");
     }
 
     frame.addEventListener("load", function () {
@@ -1212,22 +1414,57 @@ if (typeof document !== "undefined") {
         ".ve-editable{outline:3px dashed rgba(212,175,55,.95);outline-offset:3px;cursor:pointer;" +
         "background-color:rgba(212,175,55,.10);}" +
         "img.ve-editable{outline-offset:-5px;}" +
-        ".cal-day.ve-editable{outline-offset:-3px;}" +
+        ".cal-day .slot.ve-editable{outline-offset:-2px;}" +
         ".ve-editable:active{outline-color:#ff5252;}" +
         ".ve-placeholder{border:4px dashed #d4af37;border-radius:14px;margin:26px auto;" +
         "padding:30px 18px;text-align:center;color:#d4af37;font-size:19px;font-weight:bold;" +
         "background:rgba(212,175,55,.08);cursor:pointer;max-width:760px;line-height:1.7;}" +
         ".ve-placeholder:active{background:rgba(212,175,55,.25);}" +
-        ".cal-day{cursor:pointer;}" +
-        ".cal-day.past{cursor:default;}" +
+        ".cal-day .slot{cursor:pointer;min-height:30px;}" +
+        ".cal-day.past .slot{cursor:default;}" +
         /* 編集画面の中では演出を止める（公開ページ・プレビューでは動く）。
            写真が切り替わったり文字が透明だと、押す場所が分かりにくいため */ 
         ".reveal{opacity:1 !important;transform:none !important;transition:none !important;}" +
         ".hero img.bg{opacity:1 !important;animation:none !important;transform:none !important;}" +
         "img[data-motion-clone]{display:none !important;}" +
         ".hero-dots{display:none !important;}" +
+        /* 写真拡大のマーク・拡大表示は編集枠では出さない（タップは差し替え） */
+        ".photo-zoom-mark,.photo-zoom{display:none !important;}" +
+        ".info-bg{display:none !important;}" +
+        ".socks-line{width:72px !important;transition:none !important;}" +
+        ".socks-note::after{display:none !important;}" +
+        "body.info-bg-ready #info{padding-top:0 !important;}" +
+        "img[data-zoom-ready]{cursor:pointer !important;}" +
         ".hero-name,.hero-rule,.hero-sub,.hero-note{animation:none !important;}" +
-        ".motion-band .band-bg{transform:none !important;}";
+        ".motion-band .band-bg{transform:none !important;}" +
+        /* 写真の上の文字をタップできるようにする（公開ページでは文字は
+           pointer-events:none で、タップが下の写真に抜けてしまうため）。
+           文字だけ受け付け、写真の他の場所は写真差し替えのまま */ 
+        ".feature figcaption h3,.feature figcaption [data-t]{pointer-events:auto !important;}" +
+        ".hero::after{pointer-events:none !important;}" +
+        ".hero img.bg.ve-editable{z-index:1;}" +
+        ".hero-inner{pointer-events:none;}" +
+        ".hero-inner [data-t]{pointer-events:auto;}" +
+        /* トップで入れ替わる写真3枚の差し替え用サムネイル（編集画面だけ） */
+        ".ve-hero-photos{max-width:760px;margin:26px auto;padding:18px;" +
+        "border:4px dashed #d4af37;border-radius:14px;background:rgba(212,175,55,.08);" +
+        "color:#9a7b4f;text-align:center;font-weight:bold;line-height:1.7;}" +
+        ".ve-hero-photos .ve-hero-row{display:flex;gap:12px;margin-top:14px;}" +
+        ".ve-hero-photos figure{flex:1;margin:0;cursor:pointer;}" +
+        ".ve-hero-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;" +
+        "outline:3px dashed rgba(212,175,55,.95);outline-offset:-5px;}" +
+        ".ve-hero-photos figcaption{margin-top:8px;font-size:15px;}" +
+        ".ve-info-photos{max-width:760px;margin:26px auto;padding:18px;" +
+        "border:4px dashed #d4af37;border-radius:14px;background:rgba(212,175,55,.08);" +
+        "color:#9a7b4f;text-align:center;font-weight:bold;line-height:1.7;}" +
+        ".ve-info-photos .ve-info-row{display:flex;gap:12px;margin-top:14px;}" +
+        ".ve-info-photos figure{flex:1;margin:0;cursor:pointer;}" +
+        ".ve-info-photos img,.ve-info-empty{width:100%;aspect-ratio:4/3;display:block;" +
+        "outline:3px dashed rgba(212,175,55,.95);outline-offset:-5px;}" +
+        ".ve-info-photos img{object-fit:cover;}" +
+        ".ve-info-empty{display:flex;align-items:center;justify-content:center;" +
+        "padding:12px;box-sizing:border-box;background:rgba(212,175,55,.10);}" +
+        ".ve-info-photos figcaption{margin-top:8px;font-size:15px;}";
       doc.head.appendChild(style);
 
       /* リンクで飛ばないようにする（編集画面の中だけ） */
@@ -1308,6 +1545,8 @@ if (typeof document !== "undefined") {
           if (id === "cal_title") {
             tagText(target, ["cal_title", "cal_dow", "cal_year_suffix", "cal_month_suffix"],
               "空席カレンダー・見出しと曜日の文字");
+          } else if (id === "fragrance_note") {
+            tag(target, function () { openFragranceSheet(); });
           } else if (id === "saba_price_text") {
             tag(target, function () { openSabaSheet(); });
           } else {
@@ -1340,7 +1579,7 @@ if (typeof document !== "undefined") {
         tag(el, function () { openPriceSheet(hid); });
       });
 
-      /* --- 写真（18枚。タップで写真を選ぶ） --- */
+      /* --- 写真（17枚。タップで写真を選ぶ） --- */
       var imgs = qa("img").filter(function (img) {
         /* 追加枠の写真と、トップ切り替え用の複製写真は数えない
            （数えると写真タップの対応がずれる） */
@@ -1355,6 +1594,43 @@ if (typeof document !== "undefined") {
           photoInput.click();
         });
       });
+
+      /* --- トップで入れ替わる写真3枚（編集画面では演出停止中なので、
+             3枚ともサムネイルで出して、それぞれタップで差し替えできるようにする。
+             2枚目・3枚目は下のお造り・店内の写真と同じもの） --- */
+      (function () {
+        var hero = q(".hero");
+        if (!hero || !hero.parentNode || imgs.length < 3) return;
+        var names = ["1枚目・トップの鮪", "2枚目・お造り", "3枚目・店内"];
+        var box = doc.createElement("div");
+        box.className = "ve-hero-photos";
+        var title = doc.createElement("div");
+        title.textContent = "トップで入れ替わる写真（3枚）。差し替えたい写真をタップしてください";
+        box.appendChild(title);
+        var row = doc.createElement("div");
+        row.className = "ve-hero-row";
+        [0, 1, 2].forEach(function (i) {
+          var filename = PHOTO_ORDER[i];
+          var fig = doc.createElement("figure");
+          var thumb = doc.createElement("img");
+          thumb.src = imgs[i].src;
+          thumb.alt = names[i];
+          var cap = doc.createElement("figcaption");
+          cap.textContent = names[i];
+          fig.appendChild(thumb);
+          fig.appendChild(cap);
+          fig.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            photoTarget = { kind: "main", filename: filename };
+            photoInput.value = "";
+            photoInput.click();
+          });
+          row.appendChild(fig);
+        });
+        box.appendChild(row);
+        hero.parentNode.insertBefore(box, hero.nextSibling);
+      })();
 
       /* --- お知らせ（空の時は点線枠だけ出す） --- */
       var noticeSec = q('section[aria-label="お知らせ"]');
@@ -1372,6 +1648,18 @@ if (typeof document !== "undefined") {
             { id: "notice", label: "お知らせ文（空っぽにすると消えます）", type: "textarea" }
           ]);
         });
+      }
+
+      /* --- 香りの案内（空の時は点線枠だけ出す） --- */
+      if (!q('[data-t="fragrance_note"]')) {
+        var fragrancePh = doc.createElement("div");
+        fragrancePh.className = "ve-placeholder";
+        fragrancePh.textContent = "香りの案内は今ありません。ここを押すと、例文を1回で入れられます";
+        var reserveLead = q(".reserve-lead");
+        if (reserveLead && reserveLead.parentNode) {
+          reserveLead.parentNode.insertBefore(fragrancePh, reserveLead.nextSibling);
+        }
+        fragrancePh.addEventListener("click", function () { openFragranceSheet(); });
       }
 
       /* --- 追加メニュー枠（入っている枠はタップで編集、空の枠は点線枠） --- */
@@ -1399,10 +1687,49 @@ if (typeof document !== "undefined") {
         });
       });
 
-      /* --- 空席カレンダー（日付タップで ○→×→休→○） --- */
+      /* --- 店舗情報の全画面背景（任意枠2つ。編集画面だけ表示） --- */
+      (function () {
+        var info = q("#info");
+        var wrap = info ? info.querySelector(".wrap") : null;
+        if (!info || !wrap) return;
+        var box = doc.createElement("div");
+        box.className = "ve-info-photos";
+        var title = doc.createElement("div");
+        title.textContent = "店舗情報の背景写真（任意）。玄関・外観を入れると全画面で出ます。駐車場も入れると途中で切り替わります。空欄なら今まで通りです";
+        box.appendChild(title);
+        var row = doc.createElement("div");
+        row.className = "ve-info-row";
+        INFO_BG_DEFS.forEach(function (def) {
+          var fig = doc.createElement("figure");
+          var current = values[def.id] || "";
+          if (current) {
+            var thumb = doc.createElement("img");
+            thumb.src = current;
+            thumb.alt = def.label;
+            fig.appendChild(thumb);
+          } else {
+            var empty = doc.createElement("div");
+            empty.className = "ve-info-empty";
+            empty.textContent = "写真は今ありません。ここを押して入れる";
+            fig.appendChild(empty);
+          }
+          var cap = doc.createElement("figcaption");
+          cap.textContent = def.label;
+          fig.appendChild(cap);
+          fig.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            openInfoSheet(def);
+          });
+          row.appendChild(fig);
+        });
+        box.appendChild(row);
+        wrap.insertBefore(box, wrap.firstChild);
+      })();
+
+      /* --- 空席カレンダー（昼／夜を別々にタップで ○→×→休→○） --- */
       qa(".cal-month").forEach(function (monthEl) {
         var nameEl = monthEl.querySelector(".cal-month-name");
-        var mm = nameEl ? /(\d+)\D+(\d+)/.exec(nameEl.textContent) : null;
         if (nameEl) {
           tagText(nameEl, ["cal_title", "cal_dow", "cal_year_suffix", "cal_month_suffix"],
             "空席カレンダー・見出しと曜日の文字");
@@ -1411,31 +1738,29 @@ if (typeof document !== "undefined") {
           tagText(dowEl, ["cal_title", "cal_dow", "cal_year_suffix", "cal_month_suffix"],
             "空席カレンダー・見出しと曜日の文字");
         });
-        if (!mm) return;
-        var y = Number(mm[1]), mo = Number(mm[2]);
-        monthEl.querySelectorAll(".cal-day").forEach(function (cell) {
-          if (cell.classList.contains("past")) return;
-          cell.classList.add("ve-editable");
-          var dEl = cell.querySelector(".d");
-          var mEl = cell.querySelector(".m");
-          if (!dEl || !mEl) return;
-          var d = Number(dEl.textContent);
-          var key = y + "-" + ("0" + mo).slice(-2) + "-" + ("0" + d).slice(-2);
-          cell.addEventListener("click", function (ev) {
-            ev.preventDefault();
-            ev.stopPropagation();
-            var cur = values.vacancy[key] || "○";
-            var next = cur === "○" ? "×" : cur === "×" ? "休" : "○";
-            if (next === "○") delete values.vacancy[key];
-            else values.vacancy[key] = next;
-            mEl.textContent = next;
-            var wasToday = cell.classList.contains("today");
-            cell.className = "cal-day ve-editable" +
-              (next === "○" ? " open" : next === "×" ? " full" : " closed") +
-              (wasToday ? " today" : "");
-            statusEl.textContent = mo + "月" + d + "日を「" + next +
-              "」にしました。終わったら下の「公開する」を押してください。";
-          });
+      });
+      qa(".cal-day .slot[data-vacancy-date]").forEach(function (slot) {
+        var cell = slot.closest ? slot.closest(".cal-day") : null;
+        if (cell && cell.classList.contains("past")) return;
+        var key = slot.getAttribute("data-vacancy-date");
+        var part = slot.getAttribute("data-vacancy-part");
+        if (!key || (part !== "lunch" && part !== "dinner")) return;
+        var mEl = slot.querySelector(".m");
+        if (!mEl) return;
+        slot.classList.add("ve-editable");
+        slot.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var cur = vacancyMark(values.vacancy, key, part);
+          var next = cur === "○" ? "×" : cur === "×" ? "休" : "○";
+          setVacancyMark(values.vacancy, key, part, next);
+          mEl.textContent = next;
+          slot.className = "slot " + part + " ve-editable" +
+            (next === "○" ? " open" : next === "×" ? " full" : " closed");
+          var md = key.split("-");
+          statusEl.textContent = Number(md[1]) + "月" + Number(md[2]) + "日の" +
+            (part === "lunch" ? "昼" : "夜") + "を「" + next +
+            "」にしました。終わったら下の「公開する」を押してください。";
         });
       });
     }
@@ -1484,6 +1809,17 @@ if (typeof document !== "undefined") {
         input.value = values[f.id] == null ? "" : values[f.id];
         input.setAttribute("data-field-id", f.id);
         sheetBody.appendChild(input);
+        if (f.example) {
+          var exampleBtn = document.createElement("button");
+          exampleBtn.type = "button";
+          exampleBtn.className = "sheet-btn";
+          exampleBtn.textContent = "例文を入れる";
+          exampleBtn.addEventListener("click", function () {
+            input.value = f.example;
+            input.focus();
+          });
+          sheetBody.appendChild(exampleBtn);
+        }
         if (f.note) {
           var note = document.createElement("p");
           note.className = "sheet-note";
@@ -1523,6 +1859,16 @@ if (typeof document !== "undefined") {
       statusEl.textContent = "直しました。終わったら下の「公開する」を押してください。";
     });
 
+    function openFragranceSheet() {
+      openSheet("香りの案内", [{
+        id: "fragrance_note",
+        label: "香りの案内文（空っぽにすると消えます）",
+        type: "textarea",
+        example: FRAGRANCE_EXAMPLE,
+        note: "「例文を入れる」を押すと、用意してある文がそのまま入ります。そのまま保存しても、直してから保存しても大丈夫です。"
+      }], null);
+    }
+
     function openPriceSheet(id) {
       var def = null;
       PRICE_DEFS.forEach(function (d) { if (d.id === id) def = d; });
@@ -1531,10 +1877,21 @@ if (typeof document !== "undefined") {
       if (id === "take_special") {
         fields.push({ id: "take_special_max", label: "「スペシャル」の上の値段（税抜）", type: "number" });
       }
-      ["fmt_yen", "fmt_tax", "fmt_per_person", "fmt_market", "fmt_range", "fmt_each", "fmt_half"]
-        .forEach(function (fid) {
-          fields.push({ id: fid, label: TEXT_LABELS[fid], type: "text" });
-        });
+      /* 値段表示の文字は、その値段で使うものだけ出す
+         （コースに「半分」等、関係ない項目を出さない） */
+      var fmtIds = ["fmt_yen", "fmt_tax"];
+      if (def && (def.format === "course" || def.format === "course_range")) {
+        fmtIds.push("fmt_per_person");
+      }
+      if (def && (def.format === "course_range" || def.format === "special" ||
+          def.format === "special_max")) {
+        fmtIds.push("fmt_market", "fmt_range");
+      }
+      if (id === "roll_kanpyo") fmtIds.push("fmt_each");
+      if (id === "take_anago" || id === "roll_anago_chu") fmtIds.push("fmt_half");
+      fmtIds.forEach(function (fid) {
+        fields.push({ id: fid, label: TEXT_LABELS[fid], type: "text" });
+      });
       openSheet("値段を直す", fields, null);
       /* 税込をその場で見せる */
       var incl = document.createElement("p");
@@ -1554,10 +1911,9 @@ if (typeof document !== "undefined") {
         { id: "saba_price", label: "鯖棒寿司・値段（税抜。空っぽなら文字表示）", type: "number" },
         { id: "saba_price_text", label: "鯖棒寿司・値段の場所の文字（値段が空っぽの時に出ます）", type: "text" }
       ];
-      ["fmt_yen", "fmt_tax", "fmt_per_person", "fmt_market", "fmt_range", "fmt_each", "fmt_half"]
-        .forEach(function (fid) {
-          fields.push({ id: fid, label: TEXT_LABELS[fid], type: "text" });
-        });
+      ["fmt_yen", "fmt_tax"].forEach(function (fid) {
+        fields.push({ id: fid, label: TEXT_LABELS[fid], type: "text" });
+      });
       openSheet("鯖棒寿司を直す", fields, null);
       var incl = document.createElement("p");
       incl.className = "sheet-note";
@@ -1637,6 +1993,48 @@ if (typeof document !== "undefined") {
       sheetBody.appendChild(clear);
     }
 
+    function openInfoSheet(def) {
+      var stagedPhoto = values[def.id] || "";
+      openSheet(def.label, [], function (next) {
+        next[def.id] = stagedPhoto;
+        return null;
+      });
+      var note = document.createElement("p");
+      note.className = "sheet-note";
+      note.textContent = def.key === "entrance"
+        ? "入れると、店舗情報で全画面の背景写真として出ます。空欄なら今まで通りの表示です。"
+        : "玄関・外観の写真が入っている時、駐車場の欄が見えた頃にこの写真へ切り替わります。";
+      sheetBody.appendChild(note);
+      var img = document.createElement("img");
+      img.className = "sheet-photo";
+      img.alt = def.label;
+      if (stagedPhoto) img.src = stagedPhoto;
+      else img.style.display = "none";
+      sheetBody.appendChild(img);
+      var pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "sheet-btn";
+      pick.textContent = stagedPhoto ? "写真を選び直す" : "写真を選ぶ";
+      pick.addEventListener("click", function () {
+        photoTarget = { kind: "info", key: def.id, img: img, pick: pick,
+          onPhoto: function (d) { stagedPhoto = d; } };
+        photoInput.value = "";
+        photoInput.click();
+      });
+      sheetBody.appendChild(pick);
+      var delPhoto = document.createElement("button");
+      delPhoto.type = "button";
+      delPhoto.className = "sheet-btn";
+      delPhoto.textContent = "写真を消す（空欄に戻す）";
+      delPhoto.addEventListener("click", function () {
+        stagedPhoto = "";
+        img.removeAttribute("src");
+        img.style.display = "none";
+        pick.textContent = "写真を選ぶ";
+      });
+      sheetBody.appendChild(delPhoto);
+    }
+
     /* ===== 写真（JPEG変換・長辺1600px。変換できない写真は使わない） ===== */
     photoInput.addEventListener("change", function () {
       var file = photoInput.files && photoInput.files[0] ? photoInput.files[0] : null;
@@ -1685,7 +2083,9 @@ if (typeof document !== "undefined") {
               target.img.style.display = "block";
             }
             if (target.pick) target.pick.textContent = "写真を選び直す";
-            statusEl.textContent = "追加枠の写真を入れました。「保存する」を押してください。";
+            statusEl.textContent = target.kind === "info"
+              ? "店舗情報の写真を入れました。「保存する」を押してください。"
+              : "追加枠の写真を入れました。「保存する」を押してください。";
           }
           if (target.kind === "main") renderPage(true);
           finish();
