@@ -347,15 +347,17 @@ var TEXT_DEFS = [
   { id: "course_tokubetsu_name", label: "特別コース・品名" },
   { id: "course_tokubetsu_season", label: "特別コース・時期の小さい文字" },
   { id: "text_course_tokubetsu_desc", label: "特別コース・説明" },
+  { id: "course_seasonal_heading", label: "季節のコース・見出し" },
+  { id: "course_seasonal_note", label: "季節のコース・時価の注意書き", multi: 1 },
   { id: "course_maguro_name", label: "鮪スペシャル・品名" },
   { id: "course_maguro_season", label: "鮪スペシャル・時期の小さい文字" },
   { id: "text_course_maguro_desc", label: "鮪スペシャル・説明" },
   { id: "omakase_note1", label: "おまかせ・注釈1", multi: 1 },
   { id: "omakase_note2", label: "おまかせ・注釈2", multi: 1 },
-  { id: "omakase_note3", label: "おまかせ・注釈3", multi: 1 },
-  { id: "omakase_note4", label: "おまかせ・注釈4（お酒・持込料）", multi: 1 },
-  { id: "omakase_note5", label: "おまかせ・注釈5（サービス料）", multi: 1 },
-  { id: "omakase_note6", label: "おまかせ・注釈6", multi: 1 },
+  { id: "omakase_note3", label: "おまかせ・注釈（畳・靴下）", multi: 1 },
+  { id: "omakase_note4", label: "おまかせ・注釈（お酒・持込料）", multi: 1 },
+  { id: "omakase_note5", label: "おまかせ・注釈（サービス料）", multi: 1 },
+  { id: "omakase_note6", label: "おまかせ・注釈（内容・品数の変動）", multi: 1 },
   { id: "socks_heading", label: "お履物案内・見出し（店内写真の横）" },
   { id: "socks_body", label: "お履物案内・本文（店内写真の横）", multi: 1 },
   { id: "takeout_en", label: "お持ち帰り・英語の小見出し" },
@@ -564,7 +566,12 @@ var OPTIONAL_TEXT_DEFAULTS = {
   band_text: "静かな時間の中で", band_sub: "昼・夜 各一組だけ",
   /* 素足案内パネルがない旧ページでも読み取れるようにする */
   socks_heading: "お履物について",
-  socks_body: "お履物を脱いでお上がりいただきますので、素足はご遠慮ください。"
+  socks_body: "お履物を脱いでお上がりいただきますので、素足はご遠慮ください。",
+  /* 2026-12-18: 畳・靴下の注釈は削除し、特別コース下に価格変動の注意書きを追加。
+     旧ページ・新ページどちらでも編集画面が開けるよう、両方とも任意扱いにする */
+  omakase_note3: "",
+  course_seasonal_heading: "季節のコース",
+  course_seasonal_note: "※価格は時価です。価格は仕入れにより変動いたします。お問い合わせ・ご予約の際に、その時の価格をお知らせいたします。"
 };
 function parseTexts(html, values) {
   TEXT_DEFS.forEach(function (def) {
