@@ -1127,7 +1127,7 @@ function noticeBlock(notice, heading) {
 
 /* 香りの案内（任意枠）。空欄なら公開ページに出ず、編集画面にだけ
    点線枠と例文を入れるボタンが出る。 */
-var FRAGRANCE_EXAMPLE = "開始時間は、12:00〜19:30の間でご希望の時間をお選びいただけます。";
+var FRAGRANCE_EXAMPLE = "開始時間は、12:00〜19:30の間でご希望の時間をお選びいただけます。下の空席カレンダーで、ご希望の日をご確認ください。";
 var FRAGRANCE_MARKER = "          <!-- fragrance-note -->";
 var FRAGRANCE_BLOCK_RE = /          <p class="fragrance-note" data-t="fragrance_note">[\s\S]*?<\/p>\n/;
 function fragranceBlock(text) {
