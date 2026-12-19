@@ -1572,7 +1572,7 @@
               function key(y, m, d) {
                 return y + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + d).slice(-2);
               }
-              for (var k = 0; k < 2; k++) {
+              for (var k = 0; k < (window.__SUSHIYASU_EDITING__ ? 6 : 2); k++) {
                 var first = new Date(today.getFullYear(), today.getMonth() + k, 1);
                 var y = first.getFullYear(), m = first.getMonth();
                 var days = new Date(y, m + 1, 0).getDate();
