@@ -1025,7 +1025,7 @@
          JSが動かなくても内容は表示される（透明化はJSが付けた時だけ）。 */
       .hero img.bg { opacity: 0; transform: scale(1.02); transition: opacity 2.2s ease; }
       .hero img.bg.is-leaving { opacity: 0; transform: scale(1.1); animation: none; }
-      .hero img.bg.is-active { opacity: 1; animation: kenburns 7s ease-out forwards; }
+      .hero img.bg.is-active { opacity: 1; animation: kenburns 5s ease-out forwards; }
       @keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.1); } }
       .hero-dots { position: absolute; left: 0; right: 0; bottom: 26px; z-index: 3;
         display: flex; gap: 10px; justify-content: center; }
@@ -1836,7 +1836,7 @@
             void slides[cur].offsetWidth;
             slides[cur].classList.add('is-active');
             if (dots) dots.children[cur].classList.add('on');
-          }, 7000);
+          }, 5000);
         }
       }
 
