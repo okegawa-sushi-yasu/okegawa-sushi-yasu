@@ -347,7 +347,6 @@ var TEXT_DEFS = [
   { id: "course_tokubetsu_name", label: "特別コース・品名" },
   { id: "course_tokubetsu_season", label: "特別コース・時期の小さい文字" },
   { id: "text_course_tokubetsu_desc", label: "特別コース・説明" },
-  { id: "course_seasonal_heading", label: "季節のコース・見出し" },
   { id: "course_seasonal_note", label: "季節のコース・時価の注意書き", multi: 1 },
   { id: "course_maguro_name", label: "鮪スペシャル・品名" },
   { id: "course_maguro_season", label: "鮪スペシャル・時期の小さい文字" },
@@ -422,7 +421,7 @@ var TEXT_DEFS = [
   { id: "reserve_lead4", label: "ご予約・最初の文（4）", multi: 1 },
   { id: "reserve_lead_strong4", label: "ご予約・最初の文（太字4）" },
   { id: "reserve_lead5", label: "ご予約・最初の文（5）", multi: 1 },
-  { id: "fragrance_note", label: "香りの案内（空っぽなら出ません）", multi: 1 },
+  { id: "fragrance_note", label: "開始時間の案内（空っぽなら出ません）", multi: 1 },
   { id: "socks_lang_zh_hans", label: "履物案内・简体中文", multi: 1 },
   { id: "socks_lang_zh_hant", label: "履物案内・繁體中文", multi: 1 },
   { id: "socks_lang_en", label: "履物案内・English", multi: 1 },
@@ -572,7 +571,6 @@ var OPTIONAL_TEXT_DEFAULTS = {
   /* 2026-12-18: 畳・靴下の注釈は削除し、特別コース下に価格変動の注意書きを追加。
      旧ページ・新ページどちらでも編集画面が開けるよう、両方とも任意扱いにする */
   omakase_note3: "",
-  course_seasonal_heading: "季節のコース",
   course_seasonal_note: "※価格は時価です。価格は仕入れにより変動いたします。お問い合わせ・ご予約の際に、その時の価格をお知らせいたします。"
 };
 function parseTexts(html, values) {
@@ -680,7 +678,8 @@ function normalizeVacancyEntry(entry, key) {
   if (VACANCY_MARKS.indexOf(lunch) < 0 || VACANCY_MARKS.indexOf(dinner) < 0) {
     throw new Error("空席データが正しくありません: " + key);
   }
-  return { lunch: lunch, dinner: dinner };
+  var mark = (lunch === "休" && dinner === "休") ? "休" : (lunch === "×" || dinner === "×" || lunch === "休" || dinner === "休") ? "×" : "○";
+  return { lunch: mark, dinner: mark };
 }
 function parseVacancy(html) {
   var m = VACANCY_RE.exec(html);
@@ -1125,7 +1124,7 @@ function noticeBlock(notice, heading) {
 
 /* 香りの案内（任意枠）。空欄なら公開ページに出ず、編集画面にだけ
    点線枠と例文を入れるボタンが出る。 */
-var FRAGRANCE_EXAMPLE = "鮨の香りをお楽しみいただくため、香水・整髪料・柔軟剤など、強い香りのご使用はお控えいただきますようお願いいたします。";
+var FRAGRANCE_EXAMPLE = "開始時間は、12:00〜19:30の間でご希望の時間をお選びいただけます。";
 var FRAGRANCE_MARKER = "          <!-- fragrance-note -->";
 var FRAGRANCE_BLOCK_RE = /          <p class="fragrance-note" data-t="fragrance_note">[\s\S]*?<\/p>\n/;
 function fragranceBlock(text) {
@@ -1784,7 +1783,7 @@ if (typeof document !== "undefined") {
       if (!q('[data-t="fragrance_note"]')) {
         var fragrancePh = doc.createElement("div");
         fragrancePh.className = "ve-placeholder";
-        fragrancePh.textContent = "香りの案内は今ありません。ここを押すと、例文を1回で入れられます";
+        fragrancePh.textContent = "開始時間の案内は今ありません。ここを押すと入れられます";
         var reserveLead = q(".reserve-lead");
         if (reserveLead && reserveLead.parentNode) {
           reserveLead.parentNode.insertBefore(fragrancePh, reserveLead.nextSibling);
@@ -1888,22 +1887,22 @@ if (typeof document !== "undefined") {
         if (cell && cell.classList.contains("past")) return;
         var key = slot.getAttribute("data-vacancy-date");
         var part = slot.getAttribute("data-vacancy-part");
-        if (!key || (part !== "lunch" && part !== "dinner")) return;
+        if (!key || part !== "day") return;
         var mEl = slot.querySelector(".m");
         if (!mEl) return;
         slot.classList.add("ve-editable");
         slot.addEventListener("click", function (ev) {
           ev.preventDefault();
           ev.stopPropagation();
-          var cur = vacancyMark(values.vacancy, key, part);
+          var cur = vacancyMark(values.vacancy, key, "lunch");
           var next = cur === "○" ? "×" : cur === "×" ? "休" : "○";
-          setVacancyMark(values.vacancy, key, part, next);
+          setVacancyMark(values.vacancy, key, "lunch", next); setVacancyMark(values.vacancy, key, "dinner", next);
           mEl.textContent = next;
           slot.className = "slot " + part + " ve-editable" +
             (next === "○" ? " open" : next === "×" ? " full" : " closed");
           var md = key.split("-");
           statusEl.textContent = Number(md[1]) + "月" + Number(md[2]) + "日の" +
-            (part === "lunch" ? "昼" : "夜") + "を「" + next +
+            "を「" + next +
             "」にしました。終わったら下の「公開する」を押してください。";
         });
       });
@@ -2004,9 +2003,9 @@ if (typeof document !== "undefined") {
     });
 
     function openFragranceSheet() {
-      openSheet("香りの案内", [{
+      openSheet("開始時間の案内", [{
         id: "fragrance_note",
-        label: "香りの案内文（空っぽにすると消えます）",
+        label: "開始時間の案内文（空っぽにすると消えます）",
         type: "textarea",
         example: FRAGRANCE_EXAMPLE,
         note: "「例文を入れる」を押すと、用意してある文がそのまま入ります。そのまま保存しても、直してから保存しても大丈夫です。"
@@ -2030,7 +2029,7 @@ if (typeof document !== "undefined") {
       ["zh_hans", "zh_hant", "en"].forEach(function (prefix) {
         fields.push({ id: "lang_btn_" + prefix, label: TEXT_LABELS["lang_btn_" + prefix], type: "text" });
         fields.push({ id: "lang_" + prefix + "_heading", label: TEXT_LABELS["lang_" + prefix + "_heading"], type: "text" });
-        [1, 2, 3, 4, 5, 6, 7, 8].forEach(function (n) {
+        [1, 2, 3, 4, 6, 7, 8].forEach(function (n) {
           var id = "lang_" + prefix + "_item" + n;
           fields.push({ id: id, label: TEXT_LABELS[id], type: "textarea" });
         });
