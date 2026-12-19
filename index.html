@@ -1077,6 +1077,13 @@
         .motion-band .band-bg { inset: 0; }
       }
     #wechat-card{scroll-margin-top:80px}
+@media (max-width:640px){.sp-br{display:block}}
+.why-close{margin-top:48px;padding:28px 20px;text-align:center}
+.why-item h4{text-align:center}
+.why-item p{text-align:center}
+@media (max-width:640px){.why-item p{text-align:left}.why-item p br{display:none}}
+@media (max-width:640px){.reserve-why h3{font-size:17px;letter-spacing:.18em}}
+@media (max-width:640px){.reserve-lead br{display:none}}
 </style>
     <style data-photo-zoom-style>
       /* ===== 写真タップ拡大 =====
@@ -1442,7 +1449,7 @@
             <h2 data-t="reserve_heading">ご予約</h2>
             <div class="rule" aria-hidden="true"></div>
           </div>
-          <p class="reserve-lead"><span data-t="reserve_lead1">完全予約制で、昼・夜 各一組だけをお迎えします。ご予約は </span><strong data-t="reserve_lead_strong1">2日前まで</strong><span data-t="reserve_lead2"> に、</span><strong data-t="reserve_lead_strong2">LINE</strong><span data-t="reserve_lead3"> または </span><strong data-t="reserve_lead_strong3">InstagramのDM・WeChat</strong><span data-t="reserve_lead4"> からお願いいたします（1日前でも受けられる時がございますので、お問合せください）。</span><strong data-t="reserve_lead_strong4">お電話はございません</strong><span data-t="reserve_lead5">ので、あらかじめご了承ください。</span></p>
+          <p class="reserve-lead"><span data-t="reserve_lead1">完全予約制で、昼・夜 各一組だけをお迎えします。<br>ご予約は </span><strong data-t="reserve_lead_strong1">2日前まで</strong><span data-t="reserve_lead2"> に、</span><strong data-t="reserve_lead_strong2">LINE</strong><span data-t="reserve_lead3"> または </span><strong data-t="reserve_lead_strong3">InstagramのDM・WeChat</strong><span data-t="reserve_lead4"> からお願いいたします（1日前でも受けられる時がございますので、お問合せください）。</span><br><strong data-t="reserve_lead_strong4">お電話はございません</strong><span data-t="reserve_lead5">ので、あらかじめご了承ください。</span></p>
           <p class="fragrance-note" data-t="fragrance_note">開始時間は、12:00〜19:30の間でご希望の時間をお選びいただけます。<br>下の空席カレンダーで、ご希望の日をご確認ください。</p>
           <!-- fragrance-note -->
           <!-- 外国語案内（任意枠。hiddenの間は公開ページに出ない。
@@ -1520,11 +1527,11 @@
               <div class="why-item why-item-single">
                 <div>
                   <h4 data-t="text_why_item_heading">仕入れは、ご注文が決まってから</h4>
-                  <p data-t="text_why_item_body">どのコースで、どれだけのご注文をいただくかによって、仕入れる魚も量も変わります。ご予約に合わせて豊洲市場へ足を運び、その日の魚を自分の目で選んでいます。仕込みにも時間をいただくため、2日前までのご予約をお願いしております。</p>
+                  <p data-t="text_why_item_body">どのコースで、どれだけのご注文をいただくかによって、仕入れる魚も量も変わります。<br>豊洲市場へ足を運んでその日の魚を自分の目で選び、<br>仕込みにも時間をいただくため、2日前までのご予約をお願いしております。</p>
                 </div>
               </div>
             </div>
-            <p class="why-close"><strong data-t="text_why_close_strong">ご予約いただいた一組のために仕入れた魚で握る</strong><span data-t="text_why_close2"> ― それが鮨やすの形です。</span></p>
+            <p class="why-close"><strong data-t="text_why_close_strong">ご予約いただいた一組のために<span class="sp-br"></span>仕入れた魚で握る</strong><br><span data-t="text_why_close2">―　それが鮨やすの形です　―</span></p>
           </div>
 
           <div class="reserve-cards" id="reserve-cards">
