@@ -478,19 +478,19 @@
       }
       .socks-note { position: relative; overflow: hidden; }
       .socks-line {
-        display: block; flex: none; width: 72px; height: 1px;
+        display: block; flex: none; width: 120px; height: 2px;
         margin: -4px auto 16px; background: var(--gold-bright);
       }
-      html.js .socks-line { width: 0; transition: width 1s ease .8s; }
-      html.js .pair.socks-play .socks-line { width: 72px; }
+      html.js .socks-line { width: 0; transition: width 1.4s ease .3s; }
+      html.js .pair.socks-play .socks-line { width: 120px; }
       .socks-note::after {
         content: ""; position: absolute; inset: 0; pointer-events: none;
         background: linear-gradient(105deg, transparent 35%,
-          rgba(227,201,143,.20) 50%, transparent 65%);
+          rgba(227,201,143,.35) 50%, transparent 65%);
         transform: translateX(-120%);
       }
       .pair.socks-play .socks-note::after {
-        animation: socks-shine 1.15s ease 1.9s 2 both;
+        animation: socks-shine .9s ease 1s 3 both;
       }
       @keyframes socks-shine { to { transform: translateX(120%); } }
       .socks-note p {
@@ -771,9 +771,9 @@
       .why-item-single { grid-template-columns: minmax(0, 1fr); }
       .reserve-cards {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr 1fr 1fr;
         gap: clamp(14px, 3vw, 26px);
-        max-width: 760px;
+        max-width: 980px;
         margin: 0 auto;
         /* お持ち帰りの「LINE・Instagramで注文する」から直接ここへ飛ぶ。
            固定ヘッダー（64px）の下にカードの頭が収まるよう、着地点を
@@ -1055,8 +1055,8 @@
         .pair .socks-note.reveal { transform: translateY(64px) scale(.98); transition-duration: .85s; transition-delay: .1s; }
         .pair figure.reveal.is-in,
         .pair .socks-note.reveal.is-in { transform: none; }
-        html.js .socks-line { transition-duration: .8s; transition-delay: 1.0s; }
-        .pair.socks-play .socks-note::after { animation-delay: 1.95s; }
+        html.js .socks-line { transition-duration: 1.4s; transition-delay: .3s; }
+        .pair.socks-play .socks-note::after { animation-delay: 1s; }
       }
       .hero-name { animation: heroTextIn 2.6s ease .3s both; }
       .hero-rule { animation: heroTextIn 2.2s ease 1.2s both; }
@@ -1072,7 +1072,7 @@
         .hero img.bg:not(.is-active) { opacity: 0; }
         .hero-dots { display: none; }
         .reveal { opacity: 1; transform: none; }
-        html.js .socks-line { width: 72px; transition: none; }
+        html.js .socks-line { width: 120px; transition: none; }
         .hero-name, .hero-rule, .hero-sub, .hero-note { animation: none; }
         .motion-band .band-bg { inset: 0; }
       }
@@ -1459,9 +1459,9 @@
                 <li data-t="lang_zh_hans_item2">请至少提前两天，通过LINE、Instagram私信或微信预约。本店不接受电话预约。您可以选择12:00至19:30之间的开始时间。</li>
                 <li data-t="lang_zh_hans_item3">同行客人请统一选择相同的套餐。另收取5%的服务费。</li>
                 <li data-t="lang_zh_hans_item4">请在入口处脱鞋后再入内。用餐区铺有榻榻米，敬请穿着袜子或丝袜，勿赤脚踏上榻榻米。</li>
-                <li data-t="lang_zh_hans_item6">午餐和晚餐均接受2至5位客人的预约。如有过敏或不喜欢的食材，请在预约时告知我们。</li>
+                <li data-t="lang_zh_hans_item6">接受2至5位客人的预约。如有过敏或不喜欢的食材，请在预约时告知我们。</li>
                 <li data-t="lang_zh_hans_item7">店内备有各种酒类，也欢迎您自带喜欢的酒。开瓶费：日本酒720ml瓶2,000日元（含税2,200日元）；葡萄酒或香槟3,000日元（含税3,300日元）。</li>
-                <li data-t="lang_zh_hans_item8">我们接受各种信用卡。季节性套餐的价格可能因进货情况而变化，预约时会向您说明。</li>
+                <li data-t="lang_zh_hans_item8">我们接受各种信用卡。部分套餐的价格可能因进货情况而变化，预约时会向您说明。</li>
               </ul>
             </section>
             <section class="lang-guide-panel" data-lang-panel="zh-hant" lang="zh-TW">
@@ -1471,9 +1471,9 @@
                 <li data-t="lang_zh_hant_item2">請至少提前兩天，透過LINE、Instagram私訊或微信預約。本店不接受電話預約。您可以選擇12:00至19:30之間的開始時間。</li>
                 <li data-t="lang_zh_hant_item3">同行客人請統一選擇相同套餐。另收5%服務費。</li>
                 <li data-t="lang_zh_hant_item4">請在入口處脫鞋後再入內。用餐區鋪有榻榻米，敬請穿著襪子或絲襪，請勿赤腳踏上榻榻米。</li>
-                <li data-t="lang_zh_hant_item6">午餐與晚餐均接受2至5位客人的預約。如有過敏或不喜歡的食材，請在預約時告知我們。</li>
+                <li data-t="lang_zh_hant_item6">接受2至5位客人的預約。如有過敏或不喜歡的食材，請在預約時告知我們。</li>
                 <li data-t="lang_zh_hant_item7">店內備有各種酒類，也歡迎您自帶喜歡的酒。開瓶費：日本酒720ml瓶2,000日圓（含稅2,200日圓）；葡萄酒或香檳3,000日圓（含稅3,300日圓）。</li>
-                <li data-t="lang_zh_hant_item8">我們接受各種信用卡。季節性套餐的價格可能因進貨情況而變化，預約時會向您說明。</li>
+                <li data-t="lang_zh_hant_item8">我們接受各種信用卡。部分套餐的價格可能因進貨情況而變化，預約時會向您說明。</li>
               </ul>
             </section>
             <section class="lang-guide-panel" data-lang-panel="en" lang="en">
@@ -1483,9 +1483,9 @@
                 <li data-t="lang_en_item2">Please reserve at least two days in advance by LINE, Instagram DM, or WeChat. We do not accept reservations by telephone. You may choose a start time between 12:00 and 19:30.</li>
                 <li data-t="lang_en_item3">All guests in your party are kindly asked to choose the same course. A 5% service charge applies.</li>
                 <li data-t="lang_en_item4">Please remove your shoes at the entrance before stepping inside. Our dining room has tatami flooring. Please wear socks or stockings rather than stepping onto the tatami barefoot.</li>
-                <li data-t="lang_en_item6">We accept parties of two to five guests at both lunch and dinner. Please let us know about any allergies or ingredients you dislike when you reserve.</li>
+                <li data-t="lang_en_item6">We accept parties of two to five guests. Please let us know about any allergies or ingredients you dislike when you reserve.</li>
                 <li data-t="lang_en_item7">We offer a selection of drinks, and you are welcome to bring a favourite bottle. Corkage is ¥2,000 (¥2,200 including tax) for a 720 ml bottle of sake, and ¥3,000 (¥3,300 including tax) for wine or champagne.</li>
-                <li data-t="lang_en_item8">Major credit cards are accepted. Prices for the seasonal courses may vary with availability; we will let you know when you reserve.</li>
+                <li data-t="lang_en_item8">Major credit cards are accepted. Prices for some courses may vary with availability; we will let you know when you reserve.</li>
               </ul>
             </section>
           </div>
@@ -1540,7 +1540,7 @@
               <a class="btn" href="https://www.instagram.com/okegawa_sushiyasu/" target="_blank" rel="noopener"><span data-t="insta_btn_text">Instagramを開く</span><span class="arrow" data-t="insta_btn_arrow">→</span></a>
             </div>
             <div class="reserve-card">
-              <div class="label"><span>WECHAT</span></div>
+              <div class="label"><svg class="sns-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="9" cy="10" rx="7" ry="5.5" fill="none" stroke="currentColor"/><ellipse cx="16" cy="15" rx="6" ry="4.5" fill="none" stroke="currentColor"/><circle cx="6.5" cy="9" r="1" fill="currentColor"/><circle cx="11.5" cy="9" r="1" fill="currentColor"/></svg><span>WECHAT</span></div>
               <div class="name">WeChatで予約する</div>
               <p>WeChatからもご予約を承ります。ご希望の日時・人数・コースをお送りください。</p>
             </div>
