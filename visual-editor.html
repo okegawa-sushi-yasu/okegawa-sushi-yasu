@@ -456,7 +456,8 @@ var TEXT_DEFS = [
   { id: "text_why_lead", label: "「なぜ2日前」・最初の文", multi: 1 },
   { id: "text_why_item_heading", label: "「なぜ2日前」・小見出し" },
   { id: "text_why_item_body", label: "「なぜ2日前」・本文", multi: 1 },
-  { id: "text_why_close_strong", label: "「なぜ2日前」・締めの太字" },
+  { id: "text_why_close_strong", label: "「なぜ2日前」・締めの太字（前半）" },
+  { id: "text_why_close_strong2", label: "「なぜ2日前」・締めの太字（後半）" },
   { id: "text_why_close2", label: "「なぜ2日前」・締めの文（太字の後）", multi: 1 },
   { id: "line_icon_text", label: "LINEカード・アイコンの中の文字" },
   { id: "line_label", label: "LINEカード・上の小さい文字" },
@@ -572,6 +573,7 @@ var OPTIONAL_TEXT_DEFAULTS = {
      旧ページ・新ページどちらでも編集画面が開けるよう、両方とも任意扱いにする */
   omakase_note3: "",
   foot_wechat_text: "WeChat",
+  text_why_close_strong2: "仕入れた魚で握る",
   course_seasonal_note: "※価格は時価です。価格は仕入れにより変動いたします。お問い合わせ・ご予約の際に、その時の価格をお知らせいたします。"
 };
 function parseTexts(html, values) {
@@ -587,6 +589,9 @@ function parseTexts(html, values) {
       return;
     }
     var inner = m.inner;
+    /* 2026-12-19: 締めの太字にスマホ改行用の印が入っていた版のページでも、
+       印の文字がそのまま画面に出ないよう読み込み時に取り除く */
+    if (def.id === "text_why_close_strong") inner = inner.replace(/<span class="sp-br"><\/span>/g, "");
     if (def.multi) inner = inner.replace(/<br\s*\/?>/g, "\n");
     values[def.id] = unesc(inner);
   });
