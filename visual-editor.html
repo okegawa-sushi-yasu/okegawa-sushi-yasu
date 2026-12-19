@@ -456,7 +456,6 @@ var TEXT_DEFS = [
   { id: "text_why_lead", label: "「なぜ2日前」・最初の文", multi: 1 },
   { id: "text_why_item_heading", label: "「なぜ2日前」・小見出し" },
   { id: "text_why_item_body", label: "「なぜ2日前」・本文", multi: 1 },
-  { id: "text_why_close1", label: "「なぜ2日前」・締めの文（1行目）", multi: 1 },
   { id: "text_why_close_strong", label: "「なぜ2日前」・締めの太字" },
   { id: "text_why_close2", label: "「なぜ2日前」・締めの文（太字の後）", multi: 1 },
   { id: "line_icon_text", label: "LINEカード・アイコンの中の文字" },
@@ -572,19 +571,23 @@ var OPTIONAL_TEXT_DEFAULTS = {
   /* 2026-12-18: 畳・靴下の注釈は削除し、特別コース下に価格変動の注意書きを追加。
      旧ページ・新ページどちらでも編集画面が開けるよう、両方とも任意扱いにする */
   omakase_note3: "",
+  foot_wechat_text: "WeChat",
   course_seasonal_note: "※価格は時価です。価格は仕入れにより変動いたします。お問い合わせ・ご予約の際に、その時の価格をお知らせいたします。"
 };
 function parseTexts(html, values) {
   TEXT_DEFS.forEach(function (def) {
     if (SPECIAL_TEXT_IDS[def.id]) return;
     var m = findTextElement(html, def.id);
-    if (!m && def.id in OPTIONAL_TEXT_DEFAULTS) {
-      values[def.id] = OPTIONAL_TEXT_DEFAULTS[def.id];
+    if (!m) {
+      /* 2026-12-19: 新しい編集画面だけ先に反映されると、古いホームページに
+         無い文字を探して読み込み全体が止まっていた。無い文字は空扱いにして
+         開けるようにする（その文字は画面に出ていないので編集もされない） */
+      values[def.id] = (def.id in OPTIONAL_TEXT_DEFAULTS)
+        ? OPTIONAL_TEXT_DEFAULTS[def.id] : "";
       return;
     }
-    if (!m) throw new Error("文字の場所が見つかりません: " + def.label);
     var inner = m.inner;
-    if (def.multi) inner = inner.replace(/<br \/>/g, "\n");
+    if (def.multi) inner = inner.replace(/<br\s*\/?>/g, "\n");
     values[def.id] = unesc(inner);
   });
   var md = META_DESC_RE.exec(html);
@@ -608,8 +611,7 @@ function buildTexts(html, values) {
   TEXT_DEFS.forEach(function (def) {
     if (SPECIAL_TEXT_IDS[def.id]) return;
     var m = findTextElement(html, def.id);
-    if (!m && def.id in OPTIONAL_TEXT_DEFAULTS) return; /* 旧ページには帯がない */
-    if (!m) throw new Error("文字の場所が見つかりません: " + def.label);
+    if (!m) return; /* ホームページに無い文字は飛ばす（上の読み込みと同じ理由） */
     var inner = esc(String(values[def.id] == null ? "" : values[def.id]));
     if (def.multi) inner = inner.replace(/\n/g, "<br />");
     var block = "<" + m.tag + m.attrs + ">" + inner + "</" + m.tag + ">";
@@ -1136,7 +1138,7 @@ function parseFragrance(html, values) {
   var m = FRAGRANCE_BLOCK_RE.exec(html);
   if (!m) { values.fragrance_note = ""; return; }
   var inner = />([\s\S]*?)<\/p>/.exec(m[0]);
-  values.fragrance_note = inner ? unesc(inner[1].replace(/<br \/>/g, "\n")) : "";
+  values.fragrance_note = inner ? unesc(inner[1].replace(/<br\s*\/?>/g, "\n")) : "";
 }
 function buildFragrance(html, values) {
   var text = String(values.fragrance_note || "").trim();
@@ -1303,7 +1305,7 @@ function parsePage(html) {
   if (noticeMatch) {
     var p = /<p style="margin:0;[^"]*">([\s\S]*?)<\/p>/.exec(noticeMatch[0]);
     if (!p) throw new Error("お知らせが読み取れません");
-    values.notice = unesc(p[1].replace(/<br \/>/g, "\n"));
+    values.notice = unesc(p[1].replace(/<br\s*\/?>/g, "\n"));
     var nh = /letter-spacing:\.34em;color:#c2a164;margin-bottom:10px;">([\s\S]*?)<\/div>/.exec(noticeMatch[0]);
     values.notice_heading = nh ? unesc(nh[1]) : "お知らせ";
   } else {
