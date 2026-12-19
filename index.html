@@ -775,7 +775,7 @@
         gap: clamp(14px, 3vw, 26px);
         max-width: 980px;
         margin: 0 auto;
-        /* お持ち帰りの「LINE・Instagramで注文する」から直接ここへ飛ぶ。
+        /* お持ち帰りの「LINE・Instagram・WeChatで注文する」から直接ここへ飛ぶ。
            固定ヘッダー（64px）の下にカードの頭が収まるよう、着地点を
            その分だけ手前にずらす（PCでもスマホでもカードが見える） */
         scroll-margin-top: 88px;
@@ -1077,7 +1077,7 @@
         .motion-band .band-bg { inset: 0; }
       }
     #wechat-card{scroll-margin-top:80px}
-@media (max-width:640px){.sp-br{display:block}}
+@media (max-width:640px){.sp-br{display:block}.pc-only{display:none}}
 .why-close{margin-top:48px;padding:28px 20px;text-align:center}
 .why-item h4{text-align:center}
 .why-item p{text-align:center}
@@ -1289,7 +1289,7 @@
               </div>
             </div>
           </div>
-          <div class="takeout-cta"><a class="btn" href="#reserve"><span data-t="course_cta_text">LINE・Instagramで予約する</span><span class="arrow" data-t="course_cta_arrow">→</span></a></div>
+          <div class="takeout-cta"><a class="btn" href="#reserve"><span data-t="course_cta_text">LINE・Instagram・WeChatで予約する</span><span class="arrow" data-t="course_cta_arrow">→</span></a></div>
           </div>
         </div>
       </section>
@@ -1431,7 +1431,7 @@
             </div>
           </div>
           <div class="takeout-cta">
-            <a class="btn" href="#reserve-cards"><span data-t="takeout_cta_text">LINE・Instagramで注文する</span><span class="arrow" data-t="takeout_cta_arrow">→</span></a>
+            <a class="btn" href="#reserve-cards"><span data-t="takeout_cta_text">LINE・Instagram・WeChatで注文する</span><span class="arrow" data-t="takeout_cta_arrow">→</span></a>
             <p class="takeout-note" data-t="takeout_note">写真はサンプルです。時期・仕入れにより内容は変わります。<br />完全予約制のため、当日のご注文はお受けできません。ご注文はLINEまたはInstagramのDMからお願いいたします。お昼のご注文は前日迄にご予約ください。</p>
           </div>
         </div>
@@ -1451,7 +1451,7 @@
             <h2 data-t="reserve_heading">ご予約</h2>
             <div class="rule" aria-hidden="true"></div>
           </div>
-          <p class="reserve-lead"><span data-t="reserve_lead1">完全予約制<span class="sp-br"></span>昼・夜 各一組だけをお迎えします。<br>ご予約は </span><strong data-t="reserve_lead_strong1">2日前まで</strong><span data-t="reserve_lead2"> に、</span><strong data-t="reserve_lead_strong2">LINE</strong><span data-t="reserve_lead3"> または </span><strong data-t="reserve_lead_strong3">InstagramのDM・WeChat</strong><span data-t="reserve_lead4"> からお願いいたします（1日前でも受けられる時がございますので、お問合せください）。</span><br><strong data-t="reserve_lead_strong4">お電話はございません</strong><span data-t="reserve_lead5">ので、あらかじめご了承ください。</span></p>
+          <p class="reserve-lead"><span data-t="reserve_lead1">完全予約制</span><span class="pc-only">で、</span><span class="sp-br"></span><span data-t="reserve_lead1b">昼・夜 各一組だけをお迎えします。<br>ご予約は </span><strong data-t="reserve_lead_strong1">2日前まで</strong><span data-t="reserve_lead2"> に、</span><strong data-t="reserve_lead_strong2">LINE</strong><span data-t="reserve_lead3"> または </span><strong data-t="reserve_lead_strong3">InstagramのDM・WeChat</strong><span data-t="reserve_lead4"> からお願いいたします（1日前でも受けられる時がございますので、お問合せください）。</span><br><strong data-t="reserve_lead_strong4">お電話はございません</strong><span data-t="reserve_lead5">ので、あらかじめご了承ください。</span></p>
           <p class="fragrance-note" data-t="fragrance_note">開始時間は、12:00〜19:30の間でご希望の時間をお選びいただけます。<br>下の空席カレンダーで、ご希望の日をご確認ください。</p>
           <!-- fragrance-note -->
           <!-- 外国語案内（任意枠。hiddenの間は公開ページに出ない。

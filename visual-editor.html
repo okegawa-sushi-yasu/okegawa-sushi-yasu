@@ -413,6 +413,7 @@ var TEXT_DEFS = [
   { id: "reserve_en", label: "ご予約・英語の小見出し" },
   { id: "reserve_heading", label: "ご予約・見出し" },
   { id: "reserve_lead1", label: "ご予約・最初の文（1）", multi: 1 },
+  { id: "reserve_lead1b", label: "ご予約・最初の文（1の続き）", multi: 1 },
   { id: "reserve_lead_strong1", label: "ご予約・最初の文（太字1）" },
   { id: "reserve_lead2", label: "ご予約・最初の文（2）", multi: 1 },
   { id: "reserve_lead_strong2", label: "ご予約・最初の文（太字2）" },
@@ -574,6 +575,7 @@ var OPTIONAL_TEXT_DEFAULTS = {
   omakase_note3: "",
   foot_wechat_text: "WeChat",
   text_why_close_strong2: "仕入れた魚で握る",
+  reserve_lead1b: "昼・夜 各一組だけをお迎えします。\nご予約は ",
   course_seasonal_note: "※価格は時価です。価格は仕入れにより変動いたします。お問い合わせ・ご予約の際に、その時の価格をお知らせいたします。"
 };
 function parseTexts(html, values) {
@@ -591,7 +593,7 @@ function parseTexts(html, values) {
     var inner = m.inner;
     /* 2026-12-19: 締めの太字にスマホ改行用の印が入っていた版のページでも、
        印の文字がそのまま画面に出ないよう読み込み時に取り除く */
-    if (def.id === "text_why_close_strong") inner = inner.replace(/<span class="sp-br"><\/span>/g, "");
+    inner = inner.replace(/<span class="sp-br">(<\/span>)?/g, "");
     if (def.multi) inner = inner.replace(/<br\s*\/?>/g, "\n");
     values[def.id] = unesc(inner);
   });
