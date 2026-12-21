@@ -2263,7 +2263,7 @@ if (typeof document !== "undefined") {
           }
           if (target.kind === "main") {
             chosenPhotos[target.filename] = dataUrl;
-            statusEl.textContent = "「" + (PHOTO_LABELS[target.filename] || "") +
+            statusEl.textContent = "「" + target.filename +
               "」の写真を変えました。終わったら下の「公開する」を押してください。";
           } else {
             if (target.onPhoto) target.onPhoto(dataUrl);
