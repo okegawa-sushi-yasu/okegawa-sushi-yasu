@@ -2241,9 +2241,11 @@ if (typeof document !== "undefined") {
         photoPending--;
         updateButtons();
       }
-      function rejectPhoto() {
-        alert("この写真は使えません。別の写真を選んでください");
-        statusEl.textContent = "この写真は使えません。別の写真を選んでください。";
+      function rejectPhoto(reason) {
+        var detail = file.name + " / " + (file.type || "形式不明") + " / " +
+          Math.round(file.size / 1024) + "KB" + (reason ? " / " + reason : "");
+        alert("この写真は使えません。別の写真を選んでください\n" + detail);
+        statusEl.textContent = "この写真は使えません（" + detail + "）。別の写真を選んでください。";
         finish();
       }
       img.onload = function () {
@@ -2278,10 +2280,18 @@ if (typeof document !== "undefined") {
           if (target.kind === "main") renderPage(true);
           finish();
         } catch (e) {
-          rejectPhoto();
+          rejectPhoto(e && e.message ? e.message : "変換できませんでした");
         }
       };
-      img.onerror = function () { rejectPhoto(); };
+      var triedDataUrl = false;
+      img.onerror = function () {
+        if (triedDataUrl) { rejectPhoto("画像として読み込めませんでした"); return; }
+        triedDataUrl = true;
+        var reader = new FileReader();
+        reader.onload = function () { img.src = String(reader.result || ""); };
+        reader.onerror = function () { rejectPhoto("写真ファイルを読めませんでした"); };
+        reader.readAsDataURL(file);
+      };
       img.src = url;
     });
 
