@@ -1009,8 +1009,8 @@ function buildExtra(html, values) {
 
 FIELD_IDS = FIELD_IDS.concat(TEXT_IDS).concat(EXTRA_IDS).concat(["saba_price"]);
 
-/* ページ内の写真17枚の並び順（スロットのファイル名と対応） */
-var PHOTO_ORDER = ["hero-toro.jpg", "sashimi-box.jpg", "interior.jpg", "takeout-box.jpg", "jo.jpg", "tokujo.jpg", "daitokujo.jpg", "special.jpg", "toroakami.jpg", "toroakami-small.jpg", "bara.jpg", "tokujo-bara.jpg", "tokujo-maguro-bara.jpg", "maguro-bara.jpg", "anago-maki.jpg", "negitoro-maki.jpg", "saba.jpg"];
+/* ページ内の写真20枚の並び順（スロットのファイル名と対応） */
+var PHOTO_ORDER = ["hero-toro.jpg", "hero-sashimi.jpg", "hero-interior.jpg", "sashimi-box.jpg", "interior.jpg", "takeout-box.jpg", "jo.jpg", "tokujo.jpg", "daitokujo.jpg", "special.jpg", "toroakami.jpg", "toroakami-small.jpg", "bara.jpg", "tokujo-bara.jpg", "tokujo-maguro-bara.jpg", "maguro-bara.jpg", "anago-maki.jpg", "negitoro-maki.jpg", "saba.jpg", "band.jpg"];
 
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -1288,7 +1288,7 @@ function buildInfoBg(html, values) {
     "var INFO_BG_DATA = " + json + ";");
 }
 
-/* 今のページから、入力欄に出す値と現在の写真17枚を読み取る。
+/* 今のページから、入力欄に出す値と現在の写真20枚を読み取る。
    1つでも読み取れなければ例外を投げ、生成させない。 */
 function parsePage(html) {
   var values = {};
@@ -1706,7 +1706,7 @@ if (typeof document !== "undefined") {
         tag(el, function () { openPriceSheet(hid); });
       });
 
-      /* --- 写真（17枚。タップで写真を選ぶ） --- */
+      /* --- 写真（20枚。タップで写真を選ぶ） --- */
       var imgs = qa("img").filter(function (img) {
         /* 追加枠の写真と、トップ切り替え用の複製写真は数えない
            （数えると写真タップの対応がずれる） */
@@ -1724,11 +1724,11 @@ if (typeof document !== "undefined") {
 
       /* --- トップで入れ替わる写真3枚（編集画面では演出停止中なので、
              3枚ともサムネイルで出して、それぞれタップで差し替えできるようにする。
-             2枚目・3枚目は下のお造り・店内の写真と同じもの） --- */
+             2枚目・3枚目はトップ専用で、下のお造り・店内の写真とは別） --- */
       (function () {
         var hero = q(".hero");
         if (!hero || !hero.parentNode || imgs.length < 3) return;
-        var names = ["1枚目・トップの鮪", "2枚目・お造り", "3枚目・店内"];
+        var names = ["1枚目・トップ専用", "2枚目・トップ専用", "3枚目・トップ専用"];
         var box = doc.createElement("div");
         box.className = "ve-hero-photos";
         var title = doc.createElement("div");
@@ -1912,7 +1912,7 @@ if (typeof document !== "undefined") {
           slot.className = "slot " + part + " ve-editable" +
             (next === "○" ? " open" : next === "×" ? " full" : " closed");
           var md = key.split("-");
-          statusEl.textContent = Number(md[1]) + "月" + Number(md[2]) + "日の" +
+          statusEl.textContent = Number(md[1]) + "月" + Number(md[2]) + "日" +
             "を「" + next +
             "」にしました。終わったら下の「公開する」を押してください。";
         });
