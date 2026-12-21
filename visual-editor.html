@@ -1906,7 +1906,8 @@ if (typeof document !== "undefined") {
           ev.stopPropagation();
           var cur = vacancyMark(values.vacancy, key, "lunch");
           var next = cur === "○" ? "×" : cur === "×" ? "休" : "○";
-          setVacancyMark(values.vacancy, key, "lunch", next); setVacancyMark(values.vacancy, key, "dinner", next);
+          if (next === "○") delete values.vacancy[key];
+          else values.vacancy[key] = { lunch: next, dinner: next };
           mEl.textContent = next;
           slot.className = "slot " + part + " ve-editable" +
             (next === "○" ? " open" : next === "×" ? " full" : " closed");
