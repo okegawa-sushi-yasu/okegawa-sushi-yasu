@@ -1134,6 +1134,10 @@ function noticeBlock(notice, heading) {
       '<div style="font-size:15.5px;line-height:1.8;color:#ece7db;">' + esc(x.body || "").replace(/\n/g, "<br />") + '</div></div>\n';
   }).join("");
   return '      <section aria-label="お知らせ" style="padding:36px 20px 0;">\n' +
+    '        <style>@media (max-width:560px){' +
+    'section[aria-label="お知らせ"]>div{padding:22px 18px !important;}' +
+    'section[aria-label="お知らせ"]>div>div[style*="grid-template-columns:112px"]' +
+    '{grid-template-columns:1fr !important;gap:3px !important;}}</style>\n' +
     '        <div style="max-width:760px;margin:0 auto;border:1px solid #c2a164;' +
     'background:rgba(194,161,100,.08);padding:24px 26px;">\n' +
     '          <div style="font-size:13px;letter-spacing:.34em;color:#c2a164;margin-bottom:10px;text-align:center;">' +
