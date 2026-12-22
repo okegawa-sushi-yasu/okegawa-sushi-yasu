@@ -318,7 +318,7 @@ var TEXT_DEFS = [
   { id: "hero_sub", label: "トップ写真・店名の下" },
   { id: "hero_note", label: "トップ写真・案内文", multi: 1 },
   { id: "notice_heading", label: "お知らせ・見出し" },
-  { id: "notice", label: "お知らせ文（書いたときだけ出ます）", multi: 1 },
+  { id: "notice", label: "お知らせ（日付と本文）", multi: 1 },
   { id: "about_en", label: "心構え・英語の小見出し" },
   { id: "text_kokoro_heading", label: "心構え・見出し" },
   { id: "text_kokoro_lead", label: "心構え・大きな文", multi: 1 },
@@ -1121,17 +1121,25 @@ function priceDiv(def, values) {
 /* お知らせブロック。入れる場所はトップ写真の下（Aboutの直前）。 */
 var NOTICE_MARKER = "      <!-- About -->";
 var NOTICE_BLOCK_RE = /      <section aria-label="お知らせ"[\s\S]*?<\/section>\n\n/;
+function noticeEntries(notice) {
+  try { var a = JSON.parse(notice || "[]"); if (Array.isArray(a)) return a.filter(function(x){return x && (x.date || x.body)}); } catch(e) {}
+  return String(notice || "").split(/\n+/).filter(Boolean).map(function(line){ return {date:"", body:line}; });
+}
 function noticeBlock(notice, heading) {
+  var entries = noticeEntries(notice);
+  var items = entries.map(function(x, i) {
+    return '          <div style="display:grid;grid-template-columns:112px 1fr;gap:16px;padding:12px 0;text-align:left;' +
+      (i ? 'border-top:1px solid rgba(194,161,100,.25);' : '') + '">' +
+      '<div style="color:#c2a164;font-size:14px;letter-spacing:.08em;white-space:nowrap;">' + esc(x.date || "") + '</div>' +
+      '<div style="font-size:15.5px;line-height:1.8;color:#ece7db;">' + esc(x.body || "").replace(/\n/g, "<br />") + '</div></div>\n';
+  }).join("");
   return '      <section aria-label="お知らせ" style="padding:36px 20px 0;">\n' +
     '        <div style="max-width:760px;margin:0 auto;border:1px solid #c2a164;' +
-    'background:rgba(194,161,100,.08);padding:24px 26px;text-align:center;">\n' +
-    '          <div style="font-size:13px;letter-spacing:.34em;color:#c2a164;margin-bottom:10px;">' +
-    esc(heading == null ? "お知らせ" : heading) + "</div>\n" +
-    '          <p style="margin:0;font-size:15.5px;line-height:1.95;color:#ece7db;">' +
-    esc(notice).replace(/\n/g, "<br />") + "</p>\n" +
+    'background:rgba(194,161,100,.08);padding:24px 26px;">\n' +
+    '          <div style="font-size:13px;letter-spacing:.34em;color:#c2a164;margin-bottom:10px;text-align:center;">' +
+    esc(heading == null ? "お知らせ" : heading) + "</div>\n" + items +
     "        </div>\n      </section>\n\n";
 }
-
 /* 香りの案内（任意枠）。空欄なら公開ページに出ず、編集画面にだけ
    点線枠と例文を入れるボタンが出る。 */
 var FRAGRANCE_EXAMPLE = "開始時間は、12:00〜19:30の間でご希望の時間をお選びいただけます。下の空席カレンダーで、ご希望の日をご確認ください。";
@@ -1310,9 +1318,19 @@ function parsePage(html) {
 
   var noticeMatch = NOTICE_BLOCK_RE.exec(html);
   if (noticeMatch) {
-    var p = /<p style="margin:0;[^"]*">([\s\S]*?)<\/p>/.exec(noticeMatch[0]);
-    if (!p) throw new Error("お知らせが読み取れません");
-    values.notice = unesc(p[1].replace(/<br\s*\/?>/g, "\n"));
+    var entries = [];
+    var itemRe = /white-space:nowrap;">([\s\S]*?)<\/div><div style="font-size:15\.5px[^"]*">([\s\S]*?)<\/div>/g;
+    var im;
+    while ((im = itemRe.exec(noticeMatch[0]))) {
+      entries.push({date: unesc(im[1]), body: unesc(im[2].replace(/<br\s*\/?>/g, "\n"))});
+    }
+    if (entries.length) {
+      values.notice = JSON.stringify(entries);
+    } else {
+      var p = /<p style="margin:0;[^"]*">([\s\S]*?)<\/p>/.exec(noticeMatch[0]);
+      if (!p) throw new Error("お知らせが読み取れません");
+      values.notice = unesc(p[1].replace(/<br\s*\/?>/g, "\n"));
+    }
     var nh = /letter-spacing:\.34em;color:#c2a164;margin-bottom:10px;">([\s\S]*?)<\/div>/.exec(noticeMatch[0]);
     values.notice_heading = nh ? unesc(nh[1]) : "お知らせ";
   } else {
@@ -1389,7 +1407,7 @@ function buildPage(values, templateHtml, photos) {
   });
 
   /* お知らせ: 書いてあれば入れる（既にあれば差し替え）、空っぽなら消す */
-  var notice = String(values.notice || "").trim();
+  var notice = noticeEntries(values.notice).length ? String(values.notice || "").trim() : "";
   var existing = NOTICE_BLOCK_RE.exec(html);
   if (notice) {
     if (existing) {
@@ -1611,7 +1629,7 @@ if (typeof document !== "undefined") {
       }
       function tagText(el, ids, title) {
         tag(el, function () { openSheet(title || TEXT_LABELS[ids[0]], ids.map(function (id) {
-          return { id: id, label: TEXT_LABELS[id], type: MULTILINE[id] ? "textarea" : "text" };
+          return { id: id, label: TEXT_LABELS[id], type: id === "notice" ? "noticeEditor" : (MULTILINE[id] ? "textarea" : "text") };
         })); });
       }
       function q(sel) { return doc.querySelector(sel); }
@@ -1784,7 +1802,7 @@ if (typeof document !== "undefined") {
         ph.addEventListener("click", function () {
           openSheet("お知らせ", [
             { id: "notice_heading", label: "お知らせ・見出し", type: "text" },
-            { id: "notice", label: "お知らせ文（空っぽにすると消えます）", type: "textarea" }
+            { id: "notice", label: "お知らせ（日付と本文）", type: "noticeEditor" }
           ]);
         });
       }
@@ -1953,6 +1971,40 @@ if (typeof document !== "undefined") {
             opt.textContent = o.label;
             input.appendChild(opt);
           });
+        } else if (f.type === "noticeEditor") {
+          input = document.createElement("input");
+          input.type = "hidden";
+          var wrap = document.createElement("div");
+          var entries = noticeEntries(values[f.id]);
+          if (!entries.length) entries = [{date:"", body:""}];
+          function syncNotice() { input.value = JSON.stringify(entries); }
+          function drawNotice() {
+            wrap.innerHTML = "";
+            entries.forEach(function(entry, idx) {
+              var box = document.createElement("div");
+              box.style.cssText = "border:1px solid #c2a164;border-radius:10px;padding:10px;margin:0 0 10px;";
+              var date = document.createElement("input");
+              date.type = "text"; date.placeholder = "日付（例：2026年12月22日）"; date.value = entry.date || "";
+              date.addEventListener("input", function(){ entry.date = date.value; syncNotice(); });
+              var body = document.createElement("textarea");
+              body.placeholder = "お知らせ本文"; body.value = entry.body || "";
+              body.addEventListener("input", function(){ entry.body = body.value; syncNotice(); });
+              var del = document.createElement("button");
+              del.type = "button"; del.className = "sheet-btn"; del.textContent = "このお知らせを削除";
+              del.addEventListener("click", function(){ entries.splice(idx,1); if(!entries.length) entries.push({date:"",body:""}); syncNotice(); drawNotice(); });
+              box.appendChild(date); box.appendChild(body); box.appendChild(del); wrap.appendChild(box);
+            });
+            var add = document.createElement("button");
+            add.type = "button"; add.className = "sheet-btn"; add.textContent = "お知らせを追加";
+            add.addEventListener("click", function(){ entries.unshift({date:"",body:""}); syncNotice(); drawNotice(); });
+            wrap.appendChild(add);
+            var note2 = document.createElement("p");
+            note2.className = "sheet-note";
+            note2.textContent = "新しいお知らせは一番上に増えます。区切りの線は自動で入ります。全部消すとお知らせ自体が出なくなります。";
+            wrap.appendChild(note2);
+          }
+          syncNotice(); drawNotice();
+          sheetBody.appendChild(wrap);
         } else if (f.type === "textarea") {
           input = document.createElement("textarea");
         } else {
