@@ -836,33 +836,82 @@ function buildVacancy(html, data) {
 }
 
 
-/* 追加メニュー枠: コース・お持ち帰り・巻物に2つずつ。
+/* 追加メニュー枠: コース・季節のコース・お持ち帰り・巻物に2つずつ。
+   一品料理は個数固定ではなく、枠を追加して何個でも増やせる。
    品名を入れた時だけ表示され、空っぽなら何も出ない。
    データはページ内のEXTRA_MENU_DATA（JSON）に持ち、表示は静的HTMLとして
    マーカーの前に生成する。初期値（全枠空）ではブロック自体が出ない。 */
 var EXTRA_DEFS = [
-  { key: "course", label: "コース", tax: "dinein",
+  { key: "course", label: "コース", tax: "dinein", count: 2,
     marker: "            <!-- EXTRA-COURSE -->",
     blockRe: /            <!-- extra-course:start -->[\s\S]*?            <!-- extra-course:end -->\n/ },
-  { key: "seasonal", label: "季節のコース", tax: "dinein",
+  { key: "seasonal", label: "季節のコース", tax: "dinein", count: 2,
     marker: "            <!-- EXTRA-SEASONAL -->",
     blockRe: /            <!-- extra-seasonal:start -->[\s\S]*?            <!-- extra-seasonal:end -->\n/ },
-  { key: "takeout", label: "お持ち帰り", tax: "takeout",
+  { key: "takeout", label: "お持ち帰り", tax: "takeout", count: 2,
     marker: "            <!-- EXTRA-TAKEOUT -->",
     blockRe: /            <!-- extra-takeout:start -->[\s\S]*?            <!-- extra-takeout:end -->\n/ },
-  { key: "rolls", label: "巻物", tax: "takeout",
+  { key: "ippin", label: "一品料理", tax: "takeout", dynamic: true,
+    marker: "            <!-- EXTRA-IPPIN -->",
+    blockRe: /            <!-- extra-ippin:start -->[\s\S]*?            <!-- extra-ippin:end -->\n/ },
+  { key: "rolls", label: "巻物", tax: "takeout", count: 2,
     marker: "            <!-- EXTRA-ROLLS -->",
     blockRe: /            <!-- extra-rolls:start -->[\s\S]*?            <!-- extra-rolls:end -->\n/ }
 ];
+function extraCount(def, values) {
+  if (!def.dynamic) return def.count || 2;
+  /* 一品料理: 入っている一番大きい番号＋追加枠1つ（最低1つ）。
+     埋めるたびに次の追加枠が増えるので、何個でも入れられる */
+  var max = 0;
+  if (values) {
+    Object.keys(values).forEach(function (k) {
+      var m = new RegExp("^extra_" + def.key + "_(\\d+)_name$").exec(k);
+      if (m && String(values[k] || "").trim()) {
+        max = Math.max(max, Number(m[1]));
+      }
+    });
+  }
+  return Math.max(1, max + 1);
+}
+function extraNums(def, values) {
+  var a = [];
+  for (var i = 1; i <= extraCount(def, values); i++) a.push(i);
+  return a;
+}
+var EXTRA_FIELD_NAMES = ["badge", "heading", "name", "price_label", "price",
+  "price_max", "price2_label", "price2", "price2_max", "price_style", "desc",
+  "photo", "show_mode", "period_start", "period_end"];
 var EXTRA_IDS = [];
 EXTRA_DEFS.forEach(function (def) {
-  [1, 2].forEach(function (n) {
-    ["badge", "heading", "name", "price_label", "price", "price_max", "price2_label", "price2", "price2_max", "price_style", "desc"].forEach(function (f) {
+  extraNums(def).forEach(function (n) {
+    ["badge", "heading", "name", "price_label", "price", "price_max", "price2_label", "price2", "price2_max", "price_style", "desc", "show_mode", "period_start", "period_end"].forEach(function (f) {
       EXTRA_IDS.push("extra_" + def.key + "_" + n + "_" + f);
     });
   });
 });
-var EXTRA_DATA_RE = /var EXTRA_MENU_DATA = (\{[^\n]*\});/;
+var EXTRA_DATA_RE = /var EXTRA_MENU_DATA = (\{[^\n]*\});/
+/* 季節ものの期間は月日だけ（年度無視）。"11-01" 形式で持ち、
+   年をまたぐ期間（例 11月1日〜2月28日）もそのまま扱う */
+function periodOk(s) {
+  var m = /^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/.exec(s || "");
+  if (!m) return false;
+  var days = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return Number(m[2]) <= days[Number(m[1]) - 1];
+}
+function parsePeriodInput(raw) {
+  var s = String(raw == null ? "" : raw).trim()
+    .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+  if (!s) return "";
+  var m = /^(\d{1,2})月(\d{1,2})日?$/.exec(s) ||
+          /^(\d{1,2})[\/\-.](\d{1,2})$/.exec(s) ||
+          /^(\d{2})(\d{2})$/.exec(s);
+  if (!m) return null;
+  var v = ("0" + m[1]).slice(-2) + "-" + ("0" + m[2]).slice(-2);
+  return periodOk(v) ? v : null;
+}
+function formatPeriod(s) {
+  return periodOk(s) ? Number(s.slice(0, 2)) + "月" + Number(s.slice(3, 5)) + "日" : "";
+};
 
 function parseExtraData(html) {
   var m = EXTRA_DATA_RE.exec(html);
@@ -879,7 +928,7 @@ function parseExtraData(html) {
   });
   EXTRA_DEFS.forEach(function (def) {
     var items = data[def.key] || [];
-    if (!Array.isArray(items) || items.length > 2) {
+    if (!Array.isArray(items) || (!def.dynamic && items.length > (def.count || 2))) {
       throw new Error("追加メニューのデータが正しくありません: " + def.key);
     }
     items.forEach(function (it) {
@@ -896,6 +945,11 @@ function parseExtraData(html) {
           (it.heading != null && typeof it.heading !== "string") ||
           (it.desc != null && typeof it.desc !== "string") ||
           (it.priceStyle != null && ["range", "market"].indexOf(it.priceStyle) < 0) ||
+          (it.showMode != null && ["auto", "hidden"].indexOf(it.showMode) < 0) ||
+          (it.periodStart != null && !periodOk(it.periodStart)) ||
+          (it.periodEnd != null && !periodOk(it.periodEnd)) ||
+          ((it.periodStart == null) !== (it.periodEnd == null)) ||
+          (it.showMode === "auto" && !it.periodStart) ||
           (it.photo != null && (typeof it.photo !== "string" ||
             !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(it.photo)))) {
         throw new Error("追加メニューのデータが正しくありません: " + def.key);
@@ -908,7 +962,10 @@ function parseExtra(html, values) {
   var data = parseExtraData(html);
   EXTRA_DEFS.forEach(function (def) {
     var items = data[def.key] || [];
-    [1, 2].forEach(function (n) {
+    var nums = def.dynamic
+      ? Array.from({ length: items.length + 1 }, function (_, i) { return i + 1; })
+      : extraNums(def);
+    nums.forEach(function (n) {
       var it = items[n - 1] || {};
       var base = "extra_" + def.key + "_" + n + "_";
       values[base + "badge"] = it.badge || "";
@@ -923,6 +980,9 @@ function parseExtra(html, values) {
       values[base + "price_style"] = it.priceStyle || "";
       values[base + "desc"] = it.desc || "";
       values[base + "photo"] = it.photo || "";
+      values[base + "show_mode"] = it.showMode || "";
+      values[base + "period_start"] = formatPeriod(it.periodStart);
+      values[base + "period_end"] = formatPeriod(it.periodEnd);
     });
   });
 }
@@ -930,7 +990,7 @@ function parseExtra(html, values) {
 function validateExtra(values) {
   for (var i = 0; i < EXTRA_DEFS.length; i++) {
     var def = EXTRA_DEFS[i];
-    for (var n = 1; n <= 2; n++) {
+    for (var n = 1; n <= extraCount(def, values); n++) {
       var base = "extra_" + def.key + "_" + n + "_";
       var name = String(values[base + "name"] || "").trim();
       var badge = String(values[base + "badge"] || "").trim();
@@ -938,6 +998,9 @@ function validateExtra(values) {
       var desc = String(values[base + "desc"] || "").trim();
       var photo = String(values[base + "photo"] || "");
       var priceStyle = String(values[base + "price_style"] || "");
+      var showMode = String(values[base + "show_mode"] || "");
+      var periodStartRaw = String(values[base + "period_start"] || "").trim();
+      var periodEndRaw = String(values[base + "period_end"] || "").trim();
       var priceFields = ["price_label", "price", "price_max",
         "price2_label", "price2", "price2_max"];
       var pv = {};
@@ -947,7 +1010,8 @@ function validateExtra(values) {
       });
       var label = def.label + "の追加枠" + n;
       if (!name) {
-        if (badge || heading || desc || photo || priceStyle ||
+        if (badge || heading || desc || photo || priceStyle || showMode ||
+            periodStartRaw || periodEndRaw ||
             priceFields.some(function (f) { return pv[f]; })) {
           return "「" + label + "」に品名が入っていません。品名を入れるか、「この枠を全部消す」を押してください。";
         }
@@ -993,6 +1057,20 @@ function validateExtra(values) {
       if (priceStyle && !pv.price) {
         return "「" + label + "」は値段が空っぽなので、値段の表示は「通常」に戻してください。";
       }
+      if (["", "auto", "hidden"].indexOf(showMode) < 0) {
+        return "「" + label + "」の表示の仕方の選び方が正しくありません。";
+      }
+      var periodStart = parsePeriodInput(periodStartRaw);
+      var periodEnd = parsePeriodInput(periodEndRaw);
+      if (periodStart === null || periodEnd === null) {
+        return "「" + label + "」の期間は「10月1日」のように月と日で入れてください（年度は要りません）。";
+      }
+      if (!!periodStart !== !!periodEnd) {
+        return "「" + label + "」の期間は、はじめとおわりを両方入れてください。";
+      }
+      if (showMode === "auto" && !periodStart) {
+        return "「" + label + "」は期間で自動表示するので、期間のはじめとおわりを入れてください。";
+      }
     }
   }
   return null;
@@ -1000,8 +1078,8 @@ function validateExtra(values) {
 function collectExtra(values) {
   var data = {};
   EXTRA_DEFS.forEach(function (def) {
-    var items = [null, null];
-    [1, 2].forEach(function (n) {
+    var items = extraNums(def, values).map(function () { return null; });
+    extraNums(def, values).forEach(function (n) {
       var base = "extra_" + def.key + "_" + n + "_";
       var name = String(values[base + "name"] || "").trim();
       if (!name) return;
@@ -1033,6 +1111,14 @@ function collectExtra(values) {
       if (priceStyle) it.priceStyle = priceStyle;
       if (desc) it.desc = desc;
       if (photo) it.photo = photo;
+      var showMode = String(values[base + "show_mode"] || "");
+      if (showMode === "auto" || showMode === "hidden") it.showMode = showMode;
+      var periodStart = parsePeriodInput(values[base + "period_start"]);
+      var periodEnd = parsePeriodInput(values[base + "period_end"]);
+      if (periodStart && periodEnd) {
+        it.periodStart = periodStart;
+        it.periodEnd = periodEnd;
+      }
       items[n - 1] = it;
     });
     while (items.length && items[items.length - 1] === null) items.pop();
@@ -1073,6 +1159,17 @@ function extraPriceLinesHtml(def, it, values) {
   if (it.price2 > 0) html += line(it.price2Label, it.price2, it.price2Max);
   return html;
 }
+function extraItemAttrs(def, it, n) {
+  var a = ' data-extra-item="' + def.key + "-" + n + '"';
+  if (it.showMode === "auto" || it.showMode === "hidden") {
+    a += ' data-show-mode="' + it.showMode + '"';
+    if (it.periodStart && it.periodEnd) {
+      a += ' data-period-start="' + it.periodStart +
+        '" data-period-end="' + it.periodEnd + '"';
+    }
+  }
+  return a;
+}
 function extraItemHtml(def, it, n, values) {
   var desc = it.desc ? esc(it.desc).replace(/\n/g, "<br />") : "";
   var badge = extraBadgeHtml(it);
@@ -1081,7 +1178,8 @@ function extraItemHtml(def, it, n, values) {
     ? '              <div class="price" data-extra-price="' + def.key + "-" + n + '">' + priceLines + "</div>\n"
     : "";
   if (def.key === "course") {
-    return '            <div class="course-item' + (it.photo ? " extra-with-photo" : "") + '">\n' +
+    return '            <div class="course-item' + (it.photo ? " extra-with-photo" : "") + '"' +
+      extraItemAttrs(def, it, n) + ">\n" +
       extraPhotoHtml(def, it, n, "extra-thumb", "              ") +
       '              <div class="dish">\n' +
       (badge ? "                " + badge + "\n" : "") +
@@ -1092,8 +1190,9 @@ function extraItemHtml(def, it, n, values) {
       priceDiv +
       "            </div>\n";
   }
-  if (def.key === "takeout") {
-    return '            <div class="menu-item' + (it.photo ? "" : " no-thumb") + '">\n' +
+  if (def.key === "takeout" || def.key === "ippin") {
+    return '            <div class="menu-item' + (it.photo ? "" : " no-thumb") + '"' +
+      extraItemAttrs(def, it, n) + ">\n" +
       extraPhotoHtml(def, it, n, "thumb", "              ") +
       '              <div class="dish">\n' +
       (badge ? "                " + badge + "\n" : "") +
@@ -1106,7 +1205,7 @@ function extraItemHtml(def, it, n, values) {
   }
   if (it.photo) {
     /* 巻物でも写真がある時は、他の写真付きメニューと同じ書式にする */
-    return '            <div class="menu-item">\n' +
+    return '            <div class="menu-item"' + extraItemAttrs(def, it, n) + ">\n" +
       extraPhotoHtml(def, it, n, "thumb", "              ") +
       '              <div class="dish">\n' +
       (badge ? "                " + badge + "\n" : "") +
@@ -1117,7 +1216,7 @@ function extraItemHtml(def, it, n, values) {
       priceDiv +
       "            </div>\n";
   }
-  return '              <div class="row"><span>' +
+  return '              <div class="row"' + extraItemAttrs(def, it, n) + '><span>' +
     (badge ? badge + "<br />" : "") + esc(it.name) +
     (it.heading ? ' <span class="sub">' + esc(it.heading) + "</span>" : "") +
     (desc ? '<span class="desc">' + desc + "</span>" : "") +
@@ -1151,7 +1250,34 @@ function extraBlockHtml(def, items, values) {
   } else {
     body = entries.map(function (e) { return extraItemHtml(def, e.it, e.n, values); }).join("");
   }
-  return "            <!-- extra-" + def.key + ":start -->\n" + body +
+  var head = def.key === "ippin"
+    ? '            <div class="group-head" data-extra-head="ippin">\n' +
+      '              <h3>一品料理</h3>\n' +
+      '              <span class="line" aria-hidden="true"></span>\n' +
+      "            </div>\n"
+    : "";
+  /* 期間で自動／表示しない品目がある時だけ、表示切替の小さい処理を付ける。
+     内容は消さずに残し、日本時間の月日（年度無視）で出し入れする。
+     一品料理は全部出ていない時、見出しも消える */
+  var season = entries.some(function (e) { return e.it.showMode; })
+    ? "            <script>(function(){if(window.__SUSHIYASU_EDITING__)return;" +
+      "function apply(){var t=new Date(Date.now()+9*3600000).toISOString().slice(5,10);" +
+      "document.querySelectorAll('[data-extra-item^=\"" + def.key + "-\"]').forEach(function(el){" +
+      "var mode=el.getAttribute('data-show-mode');if(!mode)return;" +
+      "var s=el.getAttribute('data-period-start')||'',e=el.getAttribute('data-period-end')||'';" +
+      "var on=mode==='auto'&&!!s&&!!e&&(s<=e?(t>=s&&t<=e):(t>=s||t<=e));" +
+      "el.classList.toggle('extra-season-off',!on);});" +
+      "var head=document.querySelector('[data-extra-head=\"ippin\"]');" +
+      "if(head){var any=false;" +
+      "document.querySelectorAll('[data-extra-item^=\"ippin-\"]').forEach(function(el){" +
+      "if(!el.classList.contains('extra-season-off'))any=true;});" +
+      "head.classList.toggle('extra-season-off',!any);}}" +
+      "apply();var now=new Date(Date.now()+9*3600000);" +
+      "var next=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1);" +
+      "setTimeout(function(){apply();setInterval(apply,86400000);},next-now.getTime()+1000);" +
+      "})();<\/script>\n"
+    : "";
+  return "            <!-- extra-" + def.key + ":start -->\n" + head + body + season +
     "            <!-- extra-" + def.key + ":end -->\n";
 }
 function buildExtra(html, values) {
@@ -1458,6 +1584,61 @@ function buildLangGuide(html, values) {
   return html;
 }
 
+/* 障子オープニング（任意）。hiddenの間は公開ページに出ず、
+   編集画面の点線枠からオン／オフを切り替える。
+   障子の枠が無い旧ページでは、オフ扱いにして生成を止めない。 */
+var SHOJI_TAG_RE = /<div class="shoji-opening" id="shojiOpening"( hidden)?(?=[ >])/;
+var SHOJI_DATA_RE = /var SHOJI_DATA = (\{[^\n]*\});/;
+function shojiPos(raw) {
+  var n = Number(raw);
+  if (raw == null || String(raw).trim() === "" || !isFinite(n)) return 50;
+  return Math.max(0, Math.min(100, Math.round(n)));
+}
+function parseShoji(html, values) {
+  var m = SHOJI_TAG_RE.exec(html);
+  values.shoji_enabled = (m && !m[1]) ? "on" : "off";
+  values.shoji_photo = "";
+  values.shoji_x = 50;
+  values.shoji_y = 50;
+  var dm = SHOJI_DATA_RE.exec(html);
+  if (dm) {
+    var data;
+    try { data = JSON.parse(dm[1]); } catch (err) { throw new Error("障子の写真データが読み取れません"); }
+    if (data && typeof data === "object") {
+      if (typeof data.photo === "string" && data.photo.indexOf("data:image") === 0) {
+        values.shoji_photo = data.photo;
+      }
+      values.shoji_x = shojiPos(data.x);
+      values.shoji_y = shojiPos(data.y);
+    }
+  }
+}
+function buildShoji(html, values) {
+  /* 障子CSSの<style>開始・終了タグが欠けた旧indexを公開し直しても
+     コードが画面に表示されないよう、生成時に補修する。 */
+  if (html.indexOf("data-shoji-style") < 0 &&
+      html.indexOf("/* 障子オープニング（編集画面でオン／オフ") >= 0) {
+    html = html.replace("/* 障子オープニング（編集画面でオン／オフ",
+      "<style data-shoji-style>\n    /* 障子オープニング（編集画面でオン／オフ");
+    html = html.replace(
+      /(@media \(prefers-reduced-motion:reduce\)\{\.shoji-opening[^}]*\}\})\s*<\/head>/,
+      "$1\n    </style>\n  </head>");
+  }
+  var on = values.shoji_enabled === "on";
+  html = html.replace(SHOJI_TAG_RE, function (tag, hidden) {
+    if (on && hidden) return tag.replace(" hidden", "");
+    if (!on && !hidden) return tag + " hidden";
+    return tag;
+  });
+  var photo = (typeof values.shoji_photo === "string" &&
+    values.shoji_photo.indexOf("data:image") === 0) ? values.shoji_photo : "";
+  var json = jsonVarText({ photo: photo, x: shojiPos(values.shoji_x), y: shojiPos(values.shoji_y) });
+  if (SHOJI_DATA_RE.test(html)) {
+    html = html.replace(SHOJI_DATA_RE, "var SHOJI_DATA = " + json + ";");
+  }
+  return html;
+}
+
 /* 鯖棒寿司の値段（任意）。値段が入っていれば値段表示（持ち帰り税率で自動）、
    空っぽなら saba_price_text の文字表示（例: —）。データはSABA_DATAに持つ。 */
 var SABA_DATA_RE = /var SABA_DATA = (\{[^\n]*\});/;
@@ -1601,6 +1782,7 @@ function parsePage(html) {
   parseTexts(html, values);
   parseFragrance(html, values);
   parseLangGuide(html, values);
+  parseShoji(html, values);
   parseSaba(html, values);
   if (!String(values.hours).trim() || !String(values.holiday).trim()) {
     throw new Error("営業時間・定休日が空です");
@@ -1642,6 +1824,7 @@ function buildPage(values, templateHtml, photos) {
   html = buildTexts(html, values);
   html = buildFragrance(html, values);
   html = buildLangGuide(html, values);
+  html = buildShoji(html, values);
   html = buildTaxRates(html, values);
   html = buildSaba(html, values);
   html = buildVacancy(html, values.vacancy || {});
@@ -1846,6 +2029,9 @@ if (typeof document !== "undefined") {
         "padding:30px 18px;text-align:center;color:#d4af37;font-size:19px;font-weight:bold;" +
         "background:rgba(212,175,55,.08);cursor:pointer;max-width:760px;line-height:1.7;}" +
         ".ve-placeholder:active{background:rgba(212,175,55,.25);}" +
+        ".ve-season-note{border:3px dashed rgba(212,175,55,.8);border-radius:10px;" +
+        "margin:18px auto 6px;padding:10px 14px;text-align:center;color:#9a7b4f;" +
+        "font-weight:bold;max-width:760px;line-height:1.6;}" +
         ".cal-day .slot{cursor:pointer;min-height:30px;}" +
         ".cal-day.past .slot{cursor:default;}" +
         /* 編集画面の中では演出を止める（公開ページ・プレビューでは動く）。
@@ -1939,12 +2125,13 @@ if (typeof document !== "undefined") {
         var walker = doc.createTreeWalker(doc.body, 128 /* SHOW_COMMENT */);
         var node;
         while ((node = walker.nextNode())) {
-          var m = /extra-(course|seasonal|takeout|rolls):start/.exec(node.nodeValue || "");
+          var m = /extra-(course|seasonal|takeout|ippin|rolls):start/.exec(node.nodeValue || "");
           if (!m) continue;
           var key = m[1];
           /* 表示されている要素は、品名が入っている枠の順に対応する
              （枠1が空で枠2だけ入っている時もずれない） */
-          var filled = [1, 2].filter(function (nn) {
+          var defForKey = EXTRA_DEFS.filter(function (d) { return d.key === key; })[0];
+          var filled = extraNums(defForKey || {}, values).filter(function (nn) {
             return String(values["extra_" + key + "_" + nn + "_name"] || "").trim();
           });
           var fi = 0;
@@ -1957,6 +2144,8 @@ if (typeof document !== "undefined") {
                 Array.prototype.forEach.call(sib.children, function (row) {
                   if (filled[fi]) extraEls[key][filled[fi++]] = row;
                 });
+              } else if (sib.classList && sib.classList.contains("group-head")) {
+                /* 一品料理の見出しは品目ではないので数えない */
               } else if (filled[fi]) {
                 extraEls[key][filled[fi++]] = sib;
               }
@@ -1968,7 +2157,7 @@ if (typeof document !== "undefined") {
       function isExtraEl(el) {
         var found = false;
         EXTRA_DEFS.forEach(function (def) {
-          [1, 2].forEach(function (n) {
+          extraNums(def, values).forEach(function (n) {
             if (extraEls[def.key][n] && extraEls[def.key][n].contains(el)) found = true;
           });
         });
@@ -2128,25 +2317,64 @@ if (typeof document !== "undefined") {
         ph.addEventListener("click", function () { openLangGuideSheet(); });
       })();
 
+      /* --- 障子オープニング（編集画面だけ点線枠。障子自体は編集画面では出ない） --- */
+      (function () {
+        var ph = doc.createElement("div");
+        ph.className = "ve-placeholder";
+        ph.textContent = !q(".shoji-opening")
+          ? "障子オープニングは、ホームページ本体（index.html）を新しいものに上げてから使えます"
+          : values.shoji_enabled === "on"
+          ? "障子オープニング（豊洲直送・鮨やす・桶川）はオンです。開くと自動で開きます。ここを押して切り替える"
+          : "障子オープニングはオフです。ここを押してオンにできる";
+        var hero = q("#top") || q(".hero") || doc.body.firstElementChild;
+        if (hero && hero.parentNode) hero.parentNode.insertBefore(ph, hero);
+        else if (doc.body) doc.body.insertBefore(ph, doc.body.firstChild);
+        ph.addEventListener("click", function () { openShojiSheet(); });
+      })();
+
       /* --- 追加メニュー枠（入っている枠はタップで編集、空の枠は点線枠） --- */
       EXTRA_DEFS.forEach(function (def) {
-        [1, 2].forEach(function (n) {
+        extraNums(def, values).forEach(function (n) {
           var base = "extra_" + def.key + "_" + n;
           var el = extraEls[def.key][n];
           if (el && String(values[base + "_name"] || "").trim()) {
+            var mode = String(values[base + "_show_mode"] || "");
+            if (mode) {
+              el.style.opacity = "0.55";
+              var note = doc.createElement("div");
+              note.className = "ve-season-note";
+              note.textContent = mode === "auto"
+                ? "期間で自動表示：" + values[base + "_period_start"] + "〜" +
+                  values[base + "_period_end"] + "だけ公開ページに出ます（内容は記憶しています）"
+                : "今は表示しない設定です（内容は記憶しています。押して切り替えられます）";
+              el.parentNode.insertBefore(note, el);
+            }
             tag(el, function () { openExtraSheet(def, n); });
           } else {
             var ph2 = doc.createElement("div");
             ph2.className = "ve-placeholder";
-            ph2.textContent = def.label + "の追加枠" + n +
-              "（期間限定など）は今ありません。ここを押して入れる";
-            /* 空枠の点線枠は枠の順番通りに置く。枠1が入っていて枠2が空の時は
-               表示ブロックの後（元のマーカーの前）に置き、枠1より上に来ないようにする */
-            var marker = (n === 2 &&
-              String(values[base.replace(/_2$/, "_1") + "_name"] || "").trim())
-              ? findMarker(doc, def, true) : findMarker(doc, def);
-            if (marker && marker.parentNode) {
-              marker.parentNode.insertBefore(ph2, marker);
+            ph2.textContent = def.dynamic
+              ? "＋ " + def.label + "を追加（何個でも増やせます。ここを押して入れる）"
+              : def.label + "の追加枠" + n +
+                "（期間限定など）は今ありません。ここを押して入れる";
+            /* 空枠の点線枠は枠の順番通りに置く。次に入っている枠があれば
+               その前に、無ければ表示ブロックの後（元のマーカーの前）に置く。
+               全部空の時は表示ブロック自体が無いのでマーカーの前に並ぶ */
+            var nextEl = null;
+            for (var nn = n + 1; nn <= extraCount(def, values); nn++) {
+              if (extraEls[def.key][nn]) { nextEl = extraEls[def.key][nn]; break; }
+            }
+            if (nextEl && nextEl.parentNode &&
+                nextEl.parentNode.classList &&
+                nextEl.parentNode.classList.contains("maki-list")) {
+              nextEl.parentNode.parentNode.insertBefore(ph2, nextEl.parentNode);
+            } else if (nextEl && nextEl.parentNode) {
+              nextEl.parentNode.insertBefore(ph2, nextEl);
+            } else {
+              var marker = findMarker(doc, def, true) || findMarker(doc, def);
+              if (marker && marker.parentNode) {
+                marker.parentNode.insertBefore(ph2, marker);
+              }
             }
             ph2.addEventListener("click", function () { openExtraSheet(def, n); });
           }
@@ -2423,6 +2651,88 @@ if (typeof document !== "undefined") {
       openSheet("外国語案内", fields, null);
     }
 
+    function openShojiSheet() {
+      var stagedPhoto = values.shoji_photo || "";
+      openSheet("障子オープニング", [
+        {
+          id: "shoji_enabled",
+          label: "障子オープニング",
+          type: "select",
+          options: [
+            { value: "on", label: "オン（開くと障子が自動で開く）" },
+            { value: "off", label: "オフ（今まで通り、すぐホームページ）" }
+          ],
+          note: "オンにすると、ホームページを開いた時に「豊洲直送・鮨やす・桶川」の障子が出て、約1.35秒後に自動で左右に開きます。タップすればすぐ開きます。編集画面の中では障子は出ません。出来上がりを見るで確認してください。"
+        },
+        { id: "shoji_x", label: "写真の位置・左右（0〜100。50が真ん中）", type: "number",
+          note: "写真を入れた時だけ効きます。小さいほど写真の左側、大きいほど右側が見えます。下の見本の真ん中の線が、障子が割れる場所です。" },
+        { id: "shoji_y", label: "写真の位置・上下（0〜100。50が真ん中）", type: "number",
+          note: "小さいほど写真の上側、大きいほど下側が見えます。" }
+      ], function (next) {
+        next.shoji_photo = stagedPhoto;
+        next.shoji_x = shojiPos(next.shoji_x);
+        next.shoji_y = shojiPos(next.shoji_y);
+        return null;
+      });
+      /* 写真枠（任意。空なら今の障子の絵） */
+      var label = document.createElement("label");
+      label.textContent = "障子の写真（任意。空なら今の障子）";
+      sheetBody.appendChild(label);
+      var preview = document.createElement("div");
+      preview.style.cssText = "position:relative;width:100%;aspect-ratio:9/16;max-height:420px;overflow:hidden;border-radius:10px;background:#e9dcbe;border:1px solid #c2a164;";
+      var img = document.createElement("img");
+      img.alt = "障子の写真の見本";
+      img.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+      if (stagedPhoto) img.src = stagedPhoto;
+      else img.style.display = "none";
+      preview.appendChild(img);
+      var seam = document.createElement("div");
+      seam.style.cssText = "position:absolute;top:0;bottom:0;left:50%;width:2px;background:rgba(58,42,24,.75);";
+      preview.appendChild(seam);
+      var emptyNote = document.createElement("p");
+      emptyNote.className = "sheet-note";
+      emptyNote.textContent = stagedPhoto ? "" : "写真はまだ入っていません。今の障子の絵が出ます。";
+      sheetBody.appendChild(preview);
+      sheetBody.appendChild(emptyNote);
+      function syncPreview() {
+        var x = shojiPos(sheetFields[1].el.value);
+        var y = shojiPos(sheetFields[2].el.value);
+        img.style.objectPosition = x + "% " + y + "%";
+      }
+      sheetFields[1].el.addEventListener("input", syncPreview);
+      sheetFields[2].el.addEventListener("input", syncPreview);
+      syncPreview();
+      var pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "sheet-btn";
+      pick.textContent = stagedPhoto ? "写真を選び直す" : "写真を選ぶ";
+      pick.addEventListener("click", function () {
+        photoTarget = { kind: "shoji", key: "shoji", img: img, pick: pick,
+          onPhoto: function (d) {
+            stagedPhoto = d;
+            img.style.display = "block";
+            emptyNote.textContent = "";
+            syncPreview();
+          } };
+        photoInput.value = "";
+        photoInput.click();
+      });
+      sheetBody.appendChild(pick);
+      var delPhoto = document.createElement("button");
+      delPhoto.type = "button";
+      delPhoto.className = "sheet-btn";
+      delPhoto.textContent = "写真を消す（障子の絵に戻す）";
+      delPhoto.addEventListener("click", function () {
+        stagedPhoto = "";
+        img.removeAttribute("src");
+        img.style.display = "none";
+        pick.textContent = "写真を選ぶ";
+        emptyNote.textContent = "写真はまだ入っていません。今の障子の絵が出ます。";
+      });
+      sheetBody.appendChild(delPhoto);
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    }
+
     function openTaxSheet() {
       openSheet("税率設定", [
         { id: "tax_dinein", label: "店内の消費税率（％）", type: "text",
@@ -2506,8 +2816,8 @@ if (typeof document !== "undefined") {
     function openExtraSheet(def, n) {
       var base = "extra_" + def.key + "_" + n;
       var fields = [
-        { id: base + "_badge", label: "バッジ（例：NEW。空っぽなら出ません）", type: "text" },
-        { id: base + "_heading", label: "見出し（例：期間限定）", type: "text" },
+        { id: base + "_badge", label: "バッジ（例：NEW。四角で囲われて出ます。空っぽなら出ません）", type: "text" },
+        { id: base + "_heading", label: "見出し（例：期間限定、11月〜12月31日。囲われず品名の横に出ます）", type: "text" },
         { id: base + "_name", label: "品名（入れると表示されます）", type: "text" },
         { id: base + "_price_label", label: "値段の文字（任意。例：L。空っぽなら出ません）", type: "text" },
         { id: base + "_price", label: "値段（税抜。空っぽなら値段欄は出ません）", type: "number" },
@@ -2520,7 +2830,14 @@ if (typeof document !== "undefined") {
           { value: "range", label: "〜付き（例：30,000円〜／税込33,000円〜）" },
           { value: "market", label: "時価（例：30,000円〜／時価・税込33,000円〜）" }
         ] },
-        { id: base + "_desc", label: "説明文（任意）", type: "textarea" }
+        { id: base + "_desc", label: "説明文（任意）", type: "textarea" },
+        { id: base + "_show_mode", label: "表示の仕方（季節もの用）", type: "select", options: [
+          { value: "", label: "いつも表示" },
+          { value: "auto", label: "期間で自動表示・非表示（内容は記憶）" },
+          { value: "hidden", label: "表示しない（内容は記憶）" }
+        ] },
+        { id: base + "_period_start", label: "期間のはじめ（例：10月1日。年度は関係ありません）", type: "text" },
+        { id: base + "_period_end", label: "期間のおわり（例：12月31日。年をまたいでも大丈夫です）", type: "text" }
       ];
       var stagedPhoto = values[base + "_photo"] || "";
       openSheet(def.label + "の追加枠" + n, fields, function (next) {
@@ -2531,7 +2848,10 @@ if (typeof document !== "undefined") {
       priceNote.className = "sheet-note";
       priceNote.textContent = "値段は空っぽでも大丈夫です。その場合、値段の欄自体が出ません。" +
         "L／Mのように値段が2つある時は、文字にL・M、値段にそれぞれの税抜価格を入れてください。" +
-        "「4,470〜5,659円」のように幅がある時は、上限に上側の税抜価格を入れます。税込は自動で付きます。";
+        "「4,470〜5,659円」のように幅がある時は、上限に上側の税抜価格を入れます。税込は自動で付きます。" +
+        "季節ものは「期間で自動表示・非表示」にして期間を入れると、その月日の間だけ出て、" +
+        "期間外は消えますが内容は記憶しているので翌年また出ます。" +
+        (def.key === "ippin" ? "一品料理は、全部空か表示しない設定にすると見出しごと消えます。枠は何個でも増やせます。" : "");
       sheetBody.appendChild(priceNote);
       /* 写真 */
       var label = document.createElement("label");
@@ -2565,15 +2885,53 @@ if (typeof document !== "undefined") {
         pick.textContent = "写真を選ぶ";
       });
       sheetBody.appendChild(delPhoto);
+      if (def.dynamic && String(values[base + "_name"] || "").trim()) {
+        [[-1, "↑ 上へ移す"], [1, "↓ 下へ移す"]].forEach(function (pair) {
+          var other = n + pair[0];
+          if (other < 1 ||
+              !String(values["extra_" + def.key + "_" + other + "_name"] || "").trim()) return;
+          var mv = document.createElement("button");
+          mv.type = "button";
+          mv.className = "sheet-btn";
+          mv.textContent = pair[1];
+          mv.addEventListener("click", function () {
+            EXTRA_FIELD_NAMES.forEach(function (f) {
+              var a = "extra_" + def.key + "_" + n + "_" + f;
+              var b = "extra_" + def.key + "_" + other + "_" + f;
+              var tmp = values[a] || "";
+              values[a] = values[b] || "";
+              values[b] = tmp;
+            });
+            closeSheet();
+            renderPage(true);
+            statusEl.textContent = "順番を変えました。終わったら下の「公開する」を押してください。";
+          });
+          sheetBody.appendChild(mv);
+        });
+      }
       var clear = document.createElement("button");
       clear.type = "button";
       clear.className = "sheet-btn danger";
       clear.textContent = "この枠を全部消す（表示されなくなります）";
       clear.addEventListener("click", function () {
         if (!confirm("この追加枠を全部消しますか？")) return;
-        ["badge", "heading", "name", "price_label", "price", "price_max", "price2_label", "price2", "price2_max", "price_style", "desc", "photo"].forEach(function (f) {
-          values[base + "_" + f] = "";
-        });
+        if (def.dynamic) {
+          /* 一品料理は消したら後ろを詰める（空き番号を残さない） */
+          var maxN = extraCount(def, values);
+          for (var nn = n; nn < maxN; nn++) {
+            EXTRA_FIELD_NAMES.forEach(function (f) {
+              values["extra_" + def.key + "_" + nn + "_" + f] =
+                values["extra_" + def.key + "_" + (nn + 1) + "_" + f] || "";
+            });
+          }
+          EXTRA_FIELD_NAMES.forEach(function (f) {
+            values["extra_" + def.key + "_" + maxN + "_" + f] = "";
+          });
+        } else {
+          EXTRA_FIELD_NAMES.forEach(function (f) {
+            values[base + "_" + f] = "";
+          });
+        }
         closeSheet();
         renderPage(true);
         statusEl.textContent = "追加枠を消しました。終わったら下の「公開する」を押してください。";
@@ -2675,7 +3033,9 @@ if (typeof document !== "undefined") {
             if (target.pick) target.pick.textContent = "写真を選び直す";
             statusEl.textContent = target.kind === "info"
               ? "店舗情報の写真を入れました。「保存する」を押してください。"
-              : "追加枠の写真を入れました。「保存する」を押してください。";
+              : target.kind === "shoji"
+                ? "障子の写真を入れました。位置を合わせて「保存する」を押してください。"
+                : "追加枠の写真を入れました。「保存する」を押してください。";
           }
           if (target.kind === "main") renderPage(true);
           finish();
