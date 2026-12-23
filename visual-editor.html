@@ -857,7 +857,7 @@ var EXTRA_DEFS = [
 var EXTRA_IDS = [];
 EXTRA_DEFS.forEach(function (def) {
   [1, 2].forEach(function (n) {
-    ["badge", "heading", "name", "price", "price_style", "desc"].forEach(function (f) {
+    ["badge", "heading", "name", "price_label", "price", "price_max", "price2_label", "price2", "price2_max", "price_style", "desc"].forEach(function (f) {
       EXTRA_IDS.push("extra_" + def.key + "_" + n + "_" + f);
     });
   });
@@ -884,8 +884,14 @@ function parseExtraData(html) {
     }
     items.forEach(function (it) {
       if (it === null) return; /* 空の枠（位置を保つため） */
+      var priceOk = function (v) {
+        return v == null || (typeof v === "number" && Math.floor(v) === v && v > 0);
+      };
       if (!it || typeof it.name !== "string" || !it.name.trim() ||
-          typeof it.price !== "number" || Math.floor(it.price) !== it.price || it.price <= 0 ||
+          !priceOk(it.price) || !priceOk(it.priceMax) ||
+          !priceOk(it.price2) || !priceOk(it.price2Max) ||
+          (it.priceLabel != null && typeof it.priceLabel !== "string") ||
+          (it.price2Label != null && typeof it.price2Label !== "string") ||
           (it.badge != null && typeof it.badge !== "string") ||
           (it.heading != null && typeof it.heading !== "string") ||
           (it.desc != null && typeof it.desc !== "string") ||
@@ -908,7 +914,12 @@ function parseExtra(html, values) {
       values[base + "badge"] = it.badge || "";
       values[base + "heading"] = it.heading || "";
       values[base + "name"] = it.name || "";
+      values[base + "price_label"] = it.priceLabel || "";
       values[base + "price"] = it.price == null ? "" : it.price;
+      values[base + "price_max"] = it.priceMax == null ? "" : it.priceMax;
+      values[base + "price2_label"] = it.price2Label || "";
+      values[base + "price2"] = it.price2 == null ? "" : it.price2;
+      values[base + "price2_max"] = it.price2Max == null ? "" : it.price2Max;
       values[base + "price_style"] = it.priceStyle || "";
       values[base + "desc"] = it.desc || "";
       values[base + "photo"] = it.photo || "";
@@ -927,11 +938,17 @@ function validateExtra(values) {
       var desc = String(values[base + "desc"] || "").trim();
       var photo = String(values[base + "photo"] || "");
       var priceStyle = String(values[base + "price_style"] || "");
-      var priceRaw = values[base + "price"];
-      var priceStr = String(priceRaw == null ? "" : priceRaw).trim();
+      var priceFields = ["price_label", "price", "price_max",
+        "price2_label", "price2", "price2_max"];
+      var pv = {};
+      priceFields.forEach(function (f) {
+        var raw = values[base + f];
+        pv[f] = String(raw == null ? "" : raw).trim();
+      });
       var label = def.label + "の追加枠" + n;
       if (!name) {
-        if (badge || heading || desc || priceStr || photo || priceStyle) {
+        if (badge || heading || desc || photo || priceStyle ||
+            priceFields.some(function (f) { return pv[f]; })) {
           return "「" + label + "」に品名が入っていません。品名を入れるか、「この枠を全部消す」を押してください。";
         }
         continue;
@@ -942,11 +959,39 @@ function validateExtra(values) {
       if (["", "range", "market"].indexOf(priceStyle) < 0) {
         return "「" + label + "」の値段の表示の選び方が正しくありません。";
       }
-      var ok = typeof priceRaw === "number"
-        ? isFinite(priceRaw) && Math.floor(priceRaw) === priceRaw && priceRaw > 0
-        : /^[0-9]+$/.test(priceStr) && Number(priceStr) > 0;
-      if (!ok) {
-        return "「" + label + "」の値段が正しくありません。1円単位の数字（小数なし）で入れてください。";
+      /* 値段は空っぽでもよい（値段欄自体が出ない）。入れる時は1円単位の数字 */
+      var numOk = function (s) { return s === "" || (/^[0-9]+$/.test(s) && Number(s) > 0); };
+      var numFields = [["price", "値段"], ["price_max", "値段の上限"],
+        ["price2", "2つ目の値段"], ["price2_max", "2つ目の値段の上限"]];
+      for (var pi = 0; pi < numFields.length; pi++) {
+        if (!numOk(pv[numFields[pi][0]])) {
+          return "「" + label + "」の" + numFields[pi][1] +
+            "が正しくありません。空っぽか、1円単位の数字（小数なし）で入れてください。";
+        }
+      }
+      if (pv.price_label && !pv.price) {
+        return "「" + label + "」の値段の文字だけが入っています。値段も入れるか、文字を消してください。";
+      }
+      if (pv.price_max && !pv.price) {
+        return "「" + label + "」の値段の上限だけが入っています。値段も入れるか、上限を消してください。";
+      }
+      if (pv.price_max && Number(pv.price_max) < Number(pv.price)) {
+        return "「" + label + "」の値段の上限が値段より小さくなっています。";
+      }
+      if ((pv.price2_label || pv.price2 || pv.price2_max) && !pv.price) {
+        return "「" + label + "」は2つ目の値段だけが入っています。1つ目の値段も入れてください。";
+      }
+      if (pv.price2_label && !pv.price2) {
+        return "「" + label + "」の2つ目の値段の文字だけが入っています。2つ目の値段も入れるか、文字を消してください。";
+      }
+      if (pv.price2_max && !pv.price2) {
+        return "「" + label + "」の2つ目の値段の上限だけが入っています。2つ目の値段も入れるか、上限を消してください。";
+      }
+      if (pv.price2_max && Number(pv.price2_max) < Number(pv.price2)) {
+        return "「" + label + "」の2つ目の値段の上限が2つ目の値段より小さくなっています。";
+      }
+      if (priceStyle && !pv.price) {
+        return "「" + label + "」は値段が空っぽなので、値段の表示は「通常」に戻してください。";
       }
     }
   }
@@ -968,7 +1013,22 @@ function collectExtra(values) {
       if (badge) it.badge = badge;
       if (heading) it.heading = heading;
       it.name = name;
-      it.price = Number(values[base + "price"]);
+      var priceLabel = String(values[base + "price_label"] || "").trim();
+      var priceStr = String(values[base + "price"] == null ? "" : values[base + "price"]).trim();
+      var priceMaxStr = String(values[base + "price_max"] == null ? "" : values[base + "price_max"]).trim();
+      var price2Label = String(values[base + "price2_label"] || "").trim();
+      var price2Str = String(values[base + "price2"] == null ? "" : values[base + "price2"]).trim();
+      var price2MaxStr = String(values[base + "price2_max"] == null ? "" : values[base + "price2_max"]).trim();
+      if (priceStr) {
+        if (priceLabel) it.priceLabel = priceLabel;
+        it.price = Number(priceStr);
+        if (priceMaxStr) it.priceMax = Number(priceMaxStr);
+      }
+      if (price2Str) {
+        if (price2Label) it.price2Label = price2Label;
+        it.price2 = Number(price2Str);
+        if (price2MaxStr) it.price2Max = Number(price2MaxStr);
+      }
       var priceStyle = String(values[base + "price_style"] || "");
       if (priceStyle) it.priceStyle = priceStyle;
       if (desc) it.desc = desc;
@@ -992,13 +1052,34 @@ function extraPhotoHtml(def, it, n, cls, indent) {
   return indent + '<figure class="' + cls + '"><img data-extra-photo="' + def.key + "-" + n +
     '" alt="' + esc(it.name) + 'の写真" loading="lazy" /></figure>\n';
 }
-function extraItemHtml(def, it, n, values) {
+function extraPriceLinesHtml(def, it, values) {
+  /* 値段が空っぽなら値段欄自体を出さない。
+     L／Mのような複数価格は、文字＋値段（＋上限）を2段まで並べる */
+  if (!(it.price > 0)) return "";
   var pt = priceTextOf(values);
-  var incl = inclOf(it.price, taxRate(values, def.tax));
-  var desc = it.desc ? esc(it.desc).replace(/\n/g, "<br />") : "";
-  var badge = extraBadgeHtml(it);
+  var rate = taxRate(values, def.tax);
   var rangeSuffix = it.priceStyle ? esc(pt.range) : "";
   var marketPrefix = it.priceStyle === "market" ? esc(pt.market) + "・" : "";
+  var perPerson = def.key === "course" ? esc(pt.perPerson) : "";
+  function line(label, v, vmax) {
+    var main = (label ? esc(label) + " " : "") + fmt(v) + esc(pt.yen) +
+      (vmax > 0 ? esc(pt.range) + fmt(vmax) + esc(pt.yen) : rangeSuffix);
+    var small = marketPrefix + esc(pt.tax) + fmt(inclOf(v, rate)) + esc(pt.yen) +
+      (vmax > 0 ? esc(pt.range) + fmt(inclOf(vmax, rate)) + esc(pt.yen) : rangeSuffix) +
+      perPerson;
+    return '<span class="extra-price-line">' + main + "<small>" + small + "</small></span>";
+  }
+  var html = line(it.priceLabel, it.price, it.priceMax);
+  if (it.price2 > 0) html += line(it.price2Label, it.price2, it.price2Max);
+  return html;
+}
+function extraItemHtml(def, it, n, values) {
+  var desc = it.desc ? esc(it.desc).replace(/\n/g, "<br />") : "";
+  var badge = extraBadgeHtml(it);
+  var priceLines = extraPriceLinesHtml(def, it, values);
+  var priceDiv = priceLines
+    ? '              <div class="price" data-extra-price="' + def.key + "-" + n + '">' + priceLines + "</div>\n"
+    : "";
   if (def.key === "course") {
     return '            <div class="course-item' + (it.photo ? " extra-with-photo" : "") + '">\n' +
       extraPhotoHtml(def, it, n, "extra-thumb", "              ") +
@@ -1008,7 +1089,7 @@ function extraItemHtml(def, it, n, values) {
         (it.heading ? '<span class="season">' + esc(it.heading) + "</span>" : "") + "</h3>\n" +
       (desc ? "                <p>" + desc + "</p>\n" : "") +
       "              </div>\n" +
-      '              <div class="price" data-extra-price="' + def.key + "-" + n + '">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + esc(pt.perPerson) + "</small></div>\n" +
+      priceDiv +
       "            </div>\n";
   }
   if (def.key === "takeout") {
@@ -1020,7 +1101,7 @@ function extraItemHtml(def, it, n, values) {
         (it.heading ? '<span class="count">' + esc(it.heading) + "</span>" : "") + "</h4>\n" +
       (desc ? "                <p>" + desc + "</p>\n" : "") +
       "              </div>\n" +
-      '              <div class="price" data-extra-price="' + def.key + "-" + n + '">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + "</small></div>\n" +
+      priceDiv +
       "            </div>\n";
   }
   if (it.photo) {
@@ -1033,14 +1114,16 @@ function extraItemHtml(def, it, n, values) {
         (it.heading ? '<span class="count">' + esc(it.heading) + "</span>" : "") + "</h4>\n" +
       (desc ? "                <p>" + desc + "</p>\n" : "") +
       "              </div>\n" +
-      '              <div class="price" data-extra-price="' + def.key + "-" + n + '">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + "</small></div>\n" +
+      priceDiv +
       "            </div>\n";
   }
   return '              <div class="row"><span>' +
     (badge ? badge + "<br />" : "") + esc(it.name) +
     (it.heading ? ' <span class="sub">' + esc(it.heading) + "</span>" : "") +
     (desc ? '<span class="desc">' + desc + "</span>" : "") +
-    '</span><span class="yen" data-extra-price="' + def.key + "-" + n + '">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + "</small></span></div>\n";
+    "</span>" + (priceLines
+      ? '<span class="yen" data-extra-price="' + def.key + "-" + n + '">' + priceLines + "</span>"
+      : "") + "</div>\n";
 }
 function extraBlockHtml(def, items, values) {
   var entries = items.map(function (it, i) { return { it: it, n: i + 1 }; })
@@ -2426,7 +2509,12 @@ if (typeof document !== "undefined") {
         { id: base + "_badge", label: "バッジ（例：NEW。空っぽなら出ません）", type: "text" },
         { id: base + "_heading", label: "見出し（例：期間限定）", type: "text" },
         { id: base + "_name", label: "品名（入れると表示されます）", type: "text" },
-        { id: base + "_price", label: "値段（税抜）", type: "number" },
+        { id: base + "_price_label", label: "値段の文字（任意。例：L。空っぽなら出ません）", type: "text" },
+        { id: base + "_price", label: "値段（税抜。空っぽなら値段欄は出ません）", type: "number" },
+        { id: base + "_price_max", label: "値段の上限（任意。例：4,470〜5,659円の上側。空っぽなら上限なし）", type: "number" },
+        { id: base + "_price2_label", label: "2つ目の値段の文字（任意。例：M）", type: "text" },
+        { id: base + "_price2", label: "2つ目の値段（税抜。L／Mのように2つある時だけ。空っぽなら出ません）", type: "number" },
+        { id: base + "_price2_max", label: "2つ目の値段の上限（任意。空っぽなら上限なし）", type: "number" },
         { id: base + "_price_style", label: "値段の表示", type: "select", options: [
           { value: "", label: "通常（例：30,000円／税込33,000円）" },
           { value: "range", label: "〜付き（例：30,000円〜／税込33,000円〜）" },
@@ -2439,6 +2527,12 @@ if (typeof document !== "undefined") {
         next[base + "_photo"] = stagedPhoto;
         return null;
       });
+      var priceNote = document.createElement("p");
+      priceNote.className = "sheet-note";
+      priceNote.textContent = "値段は空っぽでも大丈夫です。その場合、値段の欄自体が出ません。" +
+        "L／Mのように値段が2つある時は、文字にL・M、値段にそれぞれの税抜価格を入れてください。" +
+        "「4,470〜5,659円」のように幅がある時は、上限に上側の税抜価格を入れます。税込は自動で付きます。";
+      sheetBody.appendChild(priceNote);
       /* 写真 */
       var label = document.createElement("label");
       label.textContent = "写真（任意）";
@@ -2477,7 +2571,7 @@ if (typeof document !== "undefined") {
       clear.textContent = "この枠を全部消す（表示されなくなります）";
       clear.addEventListener("click", function () {
         if (!confirm("この追加枠を全部消しますか？")) return;
-        ["badge", "heading", "name", "price", "price_style", "desc", "photo"].forEach(function (f) {
+        ["badge", "heading", "name", "price_label", "price", "price_max", "price2_label", "price2", "price2_max", "price_style", "desc", "photo"].forEach(function (f) {
           values[base + "_" + f] = "";
         });
         closeSheet();
