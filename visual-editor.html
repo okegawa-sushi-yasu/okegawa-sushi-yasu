@@ -1955,7 +1955,6 @@ if (typeof document !== "undefined") {
     var photoPending = 0;
     var making = false;
     var pendingScroll = null;
-    var previewShojiOnce = false; /* 障子をオンで保存した直後だけ、編集画面の中で一度再生する */
 
     var statusEl = document.getElementById("loadStatus");
     var errorEl = document.getElementById("loadError");
@@ -2027,8 +2026,6 @@ if (typeof document !== "undefined") {
 
     /* ===== 見ながら編集: 公開ページそのものを表示する ===== */
     function renderPage(keepScroll) {
-      var playShoji = previewShojiOnce && values.shoji_enabled === "on";
-      previewShojiOnce = false;
       var page;
       try {
         page = buildPage(values, baseHtml, chosenPhotos);
@@ -2041,11 +2038,10 @@ if (typeof document !== "undefined") {
       }
       /* 編集枠の中だけ、写真拡大を止める目印を付ける（公開ページには入らない）。
          写真タップは差し替え操作なので、拡大表示に横取りさせないため。
-         障子をオンで保存した直後だけ、確認用に編集枠の中で一度再生する目印も付ける */
+         障子は編集画面の中では再生しない（保存した後、
+         「出来上がりを見る」プレビューで確認する形） */
       frame.srcdoc = page.replace("</head>",
-        "<script>window.__SUSHIYASU_EDITING__=true;" +
-        (playShoji ? "window.__SUSHIYASU_SHOJI_PREVIEW__=true;" : "") +
-        "<\/script></head>");
+        "<script>window.__SUSHIYASU_EDITING__=true;<\/script></head>");
     }
 
     frame.addEventListener("load", function () {
@@ -2161,26 +2157,6 @@ if (typeof document !== "undefined") {
       }
       function q(sel) { return doc.querySelector(sel); }
       function qa(sel) { return Array.prototype.slice.call(doc.querySelectorAll(sel)); }
-
-      /* 障子の確認再生: 読み込みが終わった時点で最初から再生し直す。
-         大きなページで読み込みに時間がかかっても、終わる前に障子が
-         開き切って見逃すことがないようにするため（編集画面の中だけ） */
-      (function () {
-        var win = doc.defaultView;
-        if (!win || !win.__SUSHIYASU_SHOJI_PREVIEW__) return;
-        var shojiEl = q(".shoji-opening");
-        if (!shojiEl || shojiEl.hidden) return;
-        /* 本体側が既に再生済みなら二重に再生しない。まだならここで再生する */
-        if (shojiEl.classList.contains("play") || shojiEl.classList.contains("gone")) return;
-        shojiEl.classList.remove("gone", "fast", "play");
-        void shojiEl.offsetWidth; /* アニメーションを最初に戻す */
-        shojiEl.classList.add("play");
-        var replayDelayMs = Math.round(shojiDelay(values.shoji_delay) * 1000);
-        setTimeout(function () {
-          if (doc.documentElement) doc.documentElement.classList.remove("shoji-hero-wait");
-        }, replayDelayMs);
-        setTimeout(function () { shojiEl.classList.add("gone"); }, replayDelayMs + 1550);
-      })();
 
       /* --- 追加枠の要素を先に特定する（値段の順番をずらさないため） --- */
       var extraEls = {}; /* key -> {1: el, 2: el} */
@@ -2386,7 +2362,7 @@ if (typeof document !== "undefined") {
         var ph = doc.createElement("div");
         ph.className = "ve-placeholder";
         ph.textContent = values.shoji_enabled === "on"
-          ? "障子オープニング（豊洲直送・鮨やす・桶川）はオンです。オンで保存するとこの画面で一度再生します。ここを押して切り替える"
+          ? "障子オープニング（豊洲直送・鮨やす・桶川）はオンです。保存して「出来上がりを見る」で確認できます。ここを押して切り替える"
           : "障子オープニングはオフです。ここを押してオンにできる";
         var hero = q("#top") || q(".hero") || doc.body.firstElementChild;
         if (hero && hero.parentNode) hero.parentNode.insertBefore(ph, hero);
@@ -2675,10 +2651,6 @@ if (typeof document !== "undefined") {
         alert("営業時間と定休日が空っぽです。確認してください。");
         return;
       }
-      if (sheetTitle.textContent === "障子オープニング" &&
-          next.shoji_enabled === "on") {
-        previewShojiOnce = true;
-      }
       values = next;
       closeSheet();
       renderPage(true);
@@ -2731,7 +2703,7 @@ if (typeof document !== "undefined") {
             { value: "on", label: "オン（開くと障子が自動で開く）" },
             { value: "off", label: "オフ（今まで通り、すぐホームページ）" }
           ],
-          note: "オンにすると、ホームページを開いた時に「豊洲直送・鮨やす・桶川」の障子が出て、下で決めた秒数の後に自動で左右に開きます。タップすればすぐ開きます。オンで「保存する」を押すと、この編集画面の中で一度だけ再生して確認できます。「出来上がりを見る」でも動きます。"
+          note: "オンにすると、ホームページを開いた時に「豊洲直送・鮨やす・桶川」の障子が出て、下で決めた秒数の後に自動で左右に開きます。タップすればすぐ開きます。オンで「保存する」を押した後、「出来上がりを見る」で確認できます。見逃したら下の「障子をもう一度見る」で再生できます。"
         },
         { id: "shoji_delay", label: "障子が開き始めるまでの時間（秒）", type: "number",
           min: 0, max: 5, step: 0.05, inputMode: "decimal",
@@ -3134,11 +3106,52 @@ if (typeof document !== "undefined") {
     document.getElementById("previewBtn").addEventListener("click", function () {
       var page = buildCurrentPage();
       if (page === null) return;
-      /* プレビューだけの目印（公開ページには入らない）。障子がオンの時は、
-         動きを止める設定の端末でも確認できるよう通常の速さで再生し、
-         画面が見えるようになってから時計を始める */
+      /* プレビューだけの目印と救済（公開ページには入らない）。
+         プレビューは別タブで開くため、タブ切り替えや大きなページの
+         読み込みの間に障子が開き切って見逃したり、描画待ちで
+         閉じたまま止まって見えたりする。障子は編集画面の中では
+         再生せず、保存後のプレビューで確認する形のため、ここで救済する。
+         そこでプレビューだけ、読み込み完了時点で「まだ始まっていない／
+         もう終わっている」なら最初から再生し、見逃しても押せる
+         「障子をもう一度見る」ボタンを出す。障子がオフなら何もしない */
       page = page.replace("</head>",
-        "<script>window.__SUSHIYASU_PREVIEW__=true;<\/script></head>");
+        "<script>window.__SUSHIYASU_PREVIEW__=true;" +
+        "(function(){" +
+        "var pending=false,timer=null,guard=null;" +
+        "function delayMs(){var d=(window.SHOJI_DATA&&window.SHOJI_DATA.delay!=null)?Number(window.SHOJI_DATA.delay):1.35;" +
+        "if(!isFinite(d))d=1.35;return Math.round(Math.max(0,Math.min(5,d))*1000);}" +
+        "function shoji(){return document.getElementById('shojiOpening');}" +
+        "function replay(){var s=shoji();if(!s||s.hidden)return;" +
+        "s.classList.remove('gone','fast','play');void s.offsetWidth;s.classList.add('play');" +
+        "setTimeout(function(){document.documentElement.classList.remove('shoji-hero-wait');},delayMs());" +
+        "if(timer)clearTimeout(timer);" +
+        "timer=setTimeout(function(){s.classList.add('gone');},delayMs()+1550);" +
+        /* 再生中にボタンを押した場合、本体側の終了タイマーで途中で
+           消えないよう、終わる時刻まではgoneを外し続ける。
+           タップで閉じた時（fast付き）はそのまま閉じる */
+        "var endAt=Date.now()+delayMs()+1550;if(guard)clearInterval(guard);" +
+        "guard=setInterval(function(){if(Date.now()>=endAt){clearInterval(guard);guard=null;return;}" +
+        "if(s.classList.contains('gone')&&!s.classList.contains('fast'))s.classList.remove('gone');},100);}" +
+        "function addButton(){var s=shoji();if(!s||s.hidden)return;" +
+        "if(document.getElementById('shojiPreviewReplay'))return;" +
+        "var b=document.createElement('button');b.type='button';b.id='shojiPreviewReplay';" +
+        "b.textContent='障子をもう一度見る';" +
+        "b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:1000;" +
+        "padding:14px 22px;border-radius:999px;border:3px solid #d4af37;background:rgba(20,16,10,.92);" +
+        "color:#f3e5c3;font-size:17px;font-weight:bold;cursor:pointer;';" +
+        "b.addEventListener('click',replay);document.body.appendChild(b);}" +
+        "function rescue(){addButton();var s=shoji();if(!s||s.hidden)return;" +
+        "if(document.visibilityState&&document.visibilityState!=='visible'){pending=true;return;}" +
+        "if(!s.classList.contains('play')||s.classList.contains('gone'))replay();}" +
+        "document.addEventListener('DOMContentLoaded',function(){addButton();" +
+        "setTimeout(function(){var s=shoji();" +
+        "if(s&&!s.hidden&&!s.classList.contains('play')&&!s.classList.contains('gone')&&" +
+        "(!document.visibilityState||document.visibilityState==='visible'))replay();},3500);});" +
+        "if(document.readyState==='complete')rescue();" +
+        "else window.addEventListener('load',rescue);" +
+        "document.addEventListener('visibilitychange',function(){" +
+        "if(pending&&document.visibilityState==='visible'){pending=false;replay();}});" +
+        "})();<\/script></head>");
       previewUrl = URL.createObjectURL(new Blob([page], { type: "text/html;charset=utf-8" }));
       var fallback = document.getElementById("previewFallback");
       fallback.href = previewUrl;
