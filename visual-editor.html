@@ -1597,11 +1597,26 @@ function shojiPos(raw) {
   return Math.max(0, Math.min(100, Math.round(n)));
 }
 /* 障子が開き始めるまでの秒数。0〜5秒、0.01秒単位。
-   空・読めない値・旧データ（delayなし）は今までの1.35秒にする */
+   空・読めない値・旧データ（delayなし）は初期値の3.0秒にする */
 function shojiDelay(raw) {
   var n = Number(raw);
-  if (raw == null || String(raw).trim() === "" || !isFinite(n)) return 1.35;
+  if (raw == null || String(raw).trim() === "" || !isFinite(n)) return 3;
   return Math.max(0, Math.min(5, Math.round(n * 100) / 100));
+}
+/* 障子が開き切るまでの秒数＝開く速さ。0.5〜5秒、0.01秒単位。
+   空・読めない値・旧データ（durationなし）は初期値の2.2秒にする */
+function shojiDuration(raw) {
+  var n = Number(raw);
+  if (raw == null || String(raw).trim() === "" || !isFinite(n)) return 2.2;
+  return Math.max(0.5, Math.min(5, Math.round(n * 100) / 100));
+}
+/* 障子の文字（編集画面で3行まで。空っぽの行は出ない。
+   文字データが無い旧ページは、今の2行を初期値にする） */
+var SHOJI_DEFAULT_LINES = ["特別な空間で", "旬の魚を楽しむ", ""];
+function shojiLines(values) {
+  return [values.shoji_line1, values.shoji_line2, values.shoji_line3].map(function (v) {
+    return String(v == null ? "" : v).trim();
+  });
 }
 function parseShoji(html, values) {
   var m = SHOJI_TAG_RE.exec(html);
@@ -1609,7 +1624,11 @@ function parseShoji(html, values) {
   values.shoji_photo = "";
   values.shoji_x = 50;
   values.shoji_y = 50;
-  values.shoji_delay = 1.35;
+  values.shoji_delay = 3;
+  values.shoji_duration = 2.2;
+  values.shoji_line1 = SHOJI_DEFAULT_LINES[0];
+  values.shoji_line2 = SHOJI_DEFAULT_LINES[1];
+  values.shoji_line3 = SHOJI_DEFAULT_LINES[2];
   var dm = SHOJI_DATA_RE.exec(html);
   if (dm) {
     var data;
@@ -1621,14 +1640,20 @@ function parseShoji(html, values) {
       values.shoji_x = shojiPos(data.x);
       values.shoji_y = shojiPos(data.y);
       values.shoji_delay = shojiDelay(data.delay);
+      values.shoji_duration = shojiDuration(data.duration);
+      if (Array.isArray(data.lines)) {
+        values.shoji_line1 = typeof data.lines[0] === "string" ? data.lines[0] : "";
+        values.shoji_line2 = typeof data.lines[1] === "string" ? data.lines[1] : "";
+        values.shoji_line3 = typeof data.lines[2] === "string" ? data.lines[2] : "";
+      }
     }
   }
 }
 /* 障子一式の原本（index.htmlと同じもの）。公開ページにまだ障子の枠が無い時、
    生成時にここから入れる。上げる前のプレビューでも障子を確認できるようにするため。
    index.html側の障子を直したら、ここも同じ内容に合わせること */
-var SHOJI_STYLE_HTML = "    <style data-shoji-style>\n    /* 障子オープニング（編集画面でオン／オフ。オフの時はhiddenで出ない） */\n    .shoji-opening{--shoji-delay:1.35s;position:fixed;top:0;left:0;width:100vw;width:100dvw;height:100vh;height:100dvh;overflow:hidden;z-index:999;cursor:pointer;font-family:\"Hiragino Mincho ProN\",\"Yu Mincho\",\"Noto Serif JP\",serif}\n    .shoji-opening[hidden]{display:none}\n    .shoji-opening .shoji-panel{position:absolute;top:0;height:100vh;height:100dvh;width:calc(50vw + 2px);width:calc(50dvw + 2px);background-image:linear-gradient(90deg,rgba(92,68,38,.85) 0 6px,rgba(92,68,38,0) 6px),linear-gradient(0deg,rgba(92,68,38,.85) 0 6px,rgba(92,68,38,0) 6px),linear-gradient(170deg,rgba(248,240,222,.96),rgba(231,216,184,.96));background-size:25% 100%,100% min(17.5dvw,16.667dvh),100% 100%;box-shadow:inset 0 0 0 clamp(6px,1.2vw,14px) #3a2a18;will-change:transform}\n    .shoji-opening.play .shoji-panel{animation:shojiOpenL 1.5s cubic-bezier(.22,.8,.24,1) var(--shoji-delay) forwards}\n    .shoji-opening .shoji-panel.right{right:0;border-left:4px solid #3a2a18}\n    .shoji-opening.play .shoji-panel.right{animation-name:shojiOpenR}\n    .shoji-opening .shoji-panel.left{left:0;border-right:4px solid #3a2a18}\n    @keyframes shojiOpenL{to{transform:translateX(-105%)}}\n    @keyframes shojiOpenR{to{transform:translateX(105%)}}\n    .shoji-opening .shoji-face{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:#2b2113}\n    .shoji-opening.play .shoji-face{animation:shojiFade .6s ease max(0s,calc(var(--shoji-delay) - .05s)) forwards}\n    .shoji-opening .shoji-small{display:flex;align-items:center;gap:clamp(12px,3vw,20px);font-size:clamp(18px,4.6vw,26px);color:#43300f;font-weight:700;text-shadow:0 0 16px #f8f0de,0 0 4px rgba(248,240,222,.95);opacity:0}\n    .shoji-opening.play .shoji-small{animation:shojiIn .45s ease both}\n    .shoji-opening .shoji-toyosu{letter-spacing:.5em;text-indent:.5em;white-space:nowrap}\n    .shoji-opening .shoji-line{width:clamp(28px,10vw,64px);height:1px;background:linear-gradient(90deg,transparent,#a9823c);opacity:.8}\n    .shoji-opening .shoji-line:last-child{background:linear-gradient(90deg,#a9823c,transparent)}\n    @keyframes shojiIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}\n    .shoji-opening .shoji-name{margin-top:18px;font-size:clamp(52px,15vw,92px);letter-spacing:.2em;text-indent:.2em;font-weight:600;text-shadow:0 0 18px #f8f0de;opacity:0;filter:blur(12px)}\n    .shoji-opening.play .shoji-name{animation:shojiNameIn 1.1s ease both}\n    @keyframes shojiNameIn{from{opacity:0;filter:blur(12px)}to{opacity:1;filter:blur(0)}}\n    .shoji-opening .shoji-place{margin-top:22px;font-size:clamp(16px,4vw,22px);letter-spacing:1em;text-indent:1em;color:#43300f;font-weight:600;text-shadow:0 0 16px #f8f0de,0 0 4px rgba(248,240,222,.95);opacity:0}\n    .shoji-opening.play .shoji-place{animation:shojiIn .45s ease .15s both}\n    @keyframes shojiFade{to{opacity:0}}\n    .shoji-opening.fast{pointer-events:none}\n    .shoji-opening.fast .shoji-panel{animation-delay:0s;animation-duration:.9s}\n    .shoji-opening.fast .shoji-face{animation-delay:0s}\n    .shoji-opening.gone{display:none}\n    .shoji-opening .shoji-panel{overflow:hidden}\n    .shoji-opening .shoji-photo-img{position:absolute;top:0;left:0;width:100vw;width:100dvw;height:100vh;height:100dvh;object-fit:cover;display:none}\n    .shoji-opening .shoji-panel.right .shoji-photo-img{left:-50vw;left:-50dvw}\n    .shoji-opening.has-photo .shoji-panel{background-image:none}\n    .shoji-opening.has-photo .shoji-photo-img{display:block}\n    .shoji-opening.has-photo .shoji-face{text-shadow:0 0 18px rgba(248,240,222,.95),0 0 6px rgba(248,240,222,.9)}\n    /* 障子が開き始めるまで、後ろの店名・埼玉県桶川の出現時計を止める。\n       開き始めに進めると元の順番（店名がぼやっと出てから埼玉県桶川が遅れて）で出る */\n    html.shoji-hero-wait .hero-name,html.shoji-hero-wait .hero-rule,html.shoji-hero-wait .hero-sub,html.shoji-hero-wait .hero-note{animation-play-state:paused}\n    @media (prefers-reduced-motion:reduce){.shoji-opening.play .shoji-panel,.shoji-opening.play .shoji-face,.shoji-opening.play .shoji-small,.shoji-opening.play .shoji-name,.shoji-opening.play .shoji-place{animation-duration:.01s;animation-delay:0s}}\n    /* 編集画面・プレビューでの確認再生だけ、動きを止める設定でも通常の速さで見せる（公開ページでは付かない） */\n    @media (prefers-reduced-motion:reduce){html.shoji-preview .shoji-opening.play .shoji-panel{animation-duration:1.5s;animation-delay:var(--shoji-delay)}html.shoji-preview .shoji-opening.play .shoji-face{animation-duration:.6s;animation-delay:max(0s,calc(var(--shoji-delay) - .05s))}html.shoji-preview .shoji-opening.play .shoji-small{animation-duration:.45s;animation-delay:0s}html.shoji-preview .shoji-opening.play .shoji-name{animation-duration:1.1s;animation-delay:0s}html.shoji-preview .shoji-opening.play .shoji-place{animation-duration:.45s;animation-delay:.15s}html.shoji-preview .shoji-opening.fast .shoji-panel{animation-duration:.9s;animation-delay:0s}html.shoji-preview .shoji-opening.fast .shoji-face{animation-delay:0s}}\n    </style>";
-var SHOJI_BODY_HTML = "    <\!-- 障子オープニング: 編集画面のトグルでhiddenを付け外しする -->\n    <div class=\"shoji-opening\" id=\"shojiOpening\" hidden role=\"button\" aria-label=\"障子（自動で開きます。タップですぐ開きます）\">\n      <div class=\"shoji-panel left\"><img class=\"shoji-photo-img\" alt=\"\" aria-hidden=\"true\"></div><div class=\"shoji-panel right\"><img class=\"shoji-photo-img\" alt=\"\" aria-hidden=\"true\"></div>\n      <div class=\"shoji-face\"><p class=\"shoji-small\"><span class=\"shoji-line\" aria-hidden=\"true\"></span><span class=\"shoji-toyosu\">豊洲直送</span><span class=\"shoji-line\" aria-hidden=\"true\"></span></p><p class=\"shoji-name\">鮨やす</p><p class=\"shoji-place\">桶川</p></div>\n    </div>\n    <noscript><style>.shoji-opening{display:none}</style></noscript>\n    <script>\n    var SHOJI_DATA = {\"photo\":\"\",\"x\":50,\"y\":50,\"delay\":1.35};\n    (function(){\"use strict\";\n      var shoji=document.getElementById(\"shojiOpening\");\n      if(!shoji) return;\n      /* 開き始めるまでの秒数（編集画面で0〜5秒に調整。無い旧データは1.35秒） */\n      var delaySec=(SHOJI_DATA && SHOJI_DATA.delay!=null && isFinite(Number(SHOJI_DATA.delay))) ? Number(SHOJI_DATA.delay) : 1.35;\n      delaySec=Math.max(0,Math.min(5,Math.round(delaySec*100)/100));\n      shoji.style.setProperty(\"--shoji-delay\",delaySec+\"s\");\n      /* 編集画面・プレビューでの確認再生かどうか（公開ページでは付かない目印） */\n      var preview=!!(window.__SUSHIYASU_SHOJI_PREVIEW__||window.__SUSHIYASU_PREVIEW__);\n      if(preview) document.documentElement.classList.add(\"shoji-preview\");\n      /* 編集画面の中では出さない（編集の邪魔をしないため）。\n         ただしオンで保存した直後の確認再生だけは出す */\n      if((window.__SUSHIYASU_EDITING__ && !preview) || shoji.hidden){ shoji.classList.add(\"gone\"); return; }\n      var reduced=!preview && window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n      if(!reduced) document.documentElement.classList.add(\"shoji-hero-wait\");\n      if(SHOJI_DATA && SHOJI_DATA.photo){\n        shoji.classList.add(\"has-photo\");\n        var pos=(SHOJI_DATA.x==null?50:SHOJI_DATA.x)+\"% \"+(SHOJI_DATA.y==null?50:SHOJI_DATA.y)+\"%\";\n        var imgs=shoji.querySelectorAll(\".shoji-photo-img\");\n        for(var i=0;i<imgs.length;i++){ imgs[i].src=SHOJI_DATA.photo; imgs[i].style.objectPosition=pos; }\n      }\n      var timer=null, heroTimer=null;\n      function releaseHero(){\n        if(heroTimer){ clearTimeout(heroTimer); heroTimer=null; }\n        document.documentElement.classList.remove(\"shoji-hero-wait\");\n      }\n      function start(){\n        if(shoji.classList.contains(\"play\")) return;\n        shoji.classList.add(\"play\");\n        heroTimer=setTimeout(releaseHero,Math.round(delaySec*1000));\n        timer=setTimeout(function(){shoji.classList.add(\"gone\");},reduced?120:Math.round(delaySec*1000)+1550);\n      }\n      /* 大きなページでも、最初の描画が終わってから時計を始める（試作と同じ速さ・出方にするため）。\n         プレビュー（編集枠の中・出来上がりを見る）でも読み込み完了は待たない。\n         待つと、文字の出ていない閉じた障子だけが長く残って「動かない」ように見えるため。\n         画面が見えていない時（別タブで開いてまだ切り替えていない等）だけ、\n         見えるようになってから始める。公開ページの出方は今まで通り */\n      function startWhenPainted(){ requestAnimationFrame(function(){requestAnimationFrame(start);}); }\n      if(preview && document.visibilityState && document.visibilityState!==\"visible\"){\n        document.addEventListener(\"visibilitychange\",function onVis(){\n          if(document.visibilityState===\"visible\"){\n            document.removeEventListener(\"visibilitychange\",onVis);\n            startWhenPainted();\n          }\n        });\n      }else{\n        startWhenPainted();\n      }\n      shoji.addEventListener(\"click\",function(){\n        start();\n        shoji.classList.add(\"fast\");\n        releaseHero();\n        clearTimeout(timer);\n        timer=setTimeout(function(){shoji.classList.add(\"gone\");},950);\n      });\n    })();\n    <\/script>";
+var SHOJI_STYLE_HTML = "    <style data-shoji-style>\n    /* 障子オープニング（編集画面でオン／オフ。オフの時はhiddenで出ない） */\n    .shoji-opening{--shoji-delay:3.0s;--shoji-duration:2.2s;position:fixed;top:0;left:0;width:100vw;width:100dvw;height:100vh;height:100dvh;overflow:hidden;z-index:999;cursor:pointer;font-family:\"Hiragino Mincho ProN\",\"Yu Mincho\",\"Noto Serif JP\",serif}\n    .shoji-opening[hidden]{display:none}\n    .shoji-opening .shoji-panel{position:absolute;top:0;height:100vh;height:100dvh;width:calc(50vw + 2px);width:calc(50dvw + 2px);background-image:linear-gradient(90deg,rgba(92,68,38,.85) 0 6px,rgba(92,68,38,0) 6px),linear-gradient(0deg,rgba(92,68,38,.85) 0 6px,rgba(92,68,38,0) 6px),linear-gradient(170deg,rgba(248,240,222,.96),rgba(231,216,184,.96));background-size:25% 100%,100% min(17.5dvw,16.667dvh),100% 100%;box-shadow:inset 0 0 0 clamp(6px,1.2vw,14px) #3a2a18;will-change:transform}\n    .shoji-opening.play .shoji-panel{animation:shojiOpenL var(--shoji-duration) cubic-bezier(.22,.8,.24,1) var(--shoji-delay) forwards}\n    .shoji-opening .shoji-panel.right{right:0;border-left:4px solid #3a2a18}\n    .shoji-opening.play .shoji-panel.right{animation-name:shojiOpenR}\n    .shoji-opening .shoji-panel.left{left:0;border-right:4px solid #3a2a18}\n    @keyframes shojiOpenL{to{transform:translateX(-105%)}}\n    @keyframes shojiOpenR{to{transform:translateX(105%)}}\n    .shoji-opening .shoji-face{position:absolute;inset:0;z-index:2;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:#f7efdc;line-height:1}\n    .shoji-opening.play .shoji-face{animation:shojiFade .6s ease max(0s,calc(var(--shoji-delay) - .05s)) forwards}\n    .shoji-opening .shoji-face::before{content:\"\";position:absolute;left:50%;top:50%;width:min(80vw,500px);height:min(clamp(205px,52vw,278px),78dvh);transform:translate(-50%,-50%);z-index:-1;background:linear-gradient(160deg,rgba(46,32,18,.93),rgba(23,15,8,.9));border:1px solid rgba(201,162,75,.85);box-shadow:inset 0 0 0 5px rgba(23,15,8,.55),inset 0 0 0 6px rgba(201,162,75,.38),0 18px 50px rgba(20,12,4,.45);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);opacity:0}\n    .shoji-opening.play .shoji-face::before{animation:shojiPlaqueIn 1.2s cubic-bezier(.42,0,.58,1) both}\n    @keyframes shojiPlaqueIn{from{opacity:0}to{opacity:1}}\n    .shoji-opening .shoji-face>p{margin-bottom:0}\n    .shoji-opening .shoji-message{margin:0;display:flex;flex-direction:column;align-items:center;gap:clamp(11px,3vw,17px);font-size:clamp(23px,6vw,36px);line-height:1.25;letter-spacing:.12em;text-indent:.12em;font-weight:600;color:#fff8e7;text-shadow:0 2px 18px rgba(0,0,0,.5);white-space:nowrap}\n    .shoji-opening.play .shoji-message::before,.shoji-opening.play .shoji-message::after{animation:shojiRuleIn 1.6s cubic-bezier(.42,0,.58,1) .2s both}\n    .shoji-opening.play .shoji-message span{animation:shojiLineIn 1.6s cubic-bezier(.42,0,.58,1) both}\n    .shoji-opening.play .shoji-message span:nth-of-type(2){animation-delay:.55s}\n    .shoji-opening.play .shoji-message span:nth-of-type(3){animation-delay:1.1s}\n    .shoji-opening .shoji-message::before,.shoji-opening .shoji-message::after{content:\"\";width:clamp(54px,14vw,88px);height:1px;background:linear-gradient(90deg,transparent,#c9a24b,transparent);opacity:0}\n    .shoji-opening .shoji-message span{display:block;opacity:0}\n    .shoji-opening .shoji-message-last{color:#e8c97e;letter-spacing:.08em;text-indent:.08em}\n    @keyframes shojiLineIn{0%{opacity:0;filter:blur(18px);transform:translateY(8px)}40%{opacity:.45;filter:blur(12px);transform:translateY(5px)}70%{opacity:.82;filter:blur(5px);transform:translateY(2px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}}\n    @keyframes shojiRuleIn{from{opacity:0}to{opacity:.95}}\n    @keyframes shojiFade{to{opacity:0}}\n    .shoji-opening.fast{pointer-events:none}\n    .shoji-opening.fast .shoji-panel{animation-delay:0s;animation-duration:.9s}\n    .shoji-opening.fast .shoji-face{animation-delay:0s}\n    .shoji-opening.gone{display:none}\n    .shoji-opening .shoji-panel{overflow:hidden}\n    .shoji-opening .shoji-photo-img{position:absolute;top:0;left:0;width:100vw;width:100dvw;height:100vh;height:100dvh;object-fit:cover;display:none}\n    .shoji-opening .shoji-panel.right .shoji-photo-img{left:-50vw;left:-50dvw}\n    .shoji-opening.has-photo .shoji-panel{background-image:none}\n    .shoji-opening.has-photo .shoji-photo-img{display:block}\n    .shoji-opening.has-photo .shoji-face{text-shadow:0 1px 12px rgba(0,0,0,.55)}\n    /* 障子が開き始めるまで、後ろの店名・埼玉県桶川の出現時計を止める。\n       開き始めに進めると元の順番（店名がぼやっと出てから埼玉県桶川が遅れて）で出る */\n    html.shoji-hero-wait .hero-name,html.shoji-hero-wait .hero-rule,html.shoji-hero-wait .hero-sub,html.shoji-hero-wait .hero-note{animation-play-state:paused}\n    @media (prefers-reduced-motion:reduce){.shoji-opening.play .shoji-panel,.shoji-opening.play .shoji-face,.shoji-opening.play .shoji-message span,.shoji-opening.play .shoji-message span:nth-of-type(2),.shoji-opening.play .shoji-message span:nth-of-type(3),.shoji-opening.play .shoji-message::before,.shoji-opening.play .shoji-message::after,.shoji-opening.play .shoji-face::before{animation-duration:.01s;animation-delay:0s}}\n    /* 編集画面・プレビューでの確認再生だけ、動きを止める設定でも通常の速さで見せる（公開ページでは付かない） */\n    @media (prefers-reduced-motion:reduce){html.shoji-preview .shoji-opening.play .shoji-panel{animation-duration:var(--shoji-duration);animation-delay:var(--shoji-delay)}html.shoji-preview .shoji-opening.play .shoji-face{animation-duration:.6s;animation-delay:max(0s,calc(var(--shoji-delay) - .05s))}html.shoji-preview .shoji-opening.play .shoji-message span{animation-duration:1.6s}html.shoji-preview .shoji-opening.play .shoji-message span:nth-of-type(2){animation-delay:.55s}html.shoji-preview .shoji-opening.play .shoji-message span:nth-of-type(3){animation-delay:1.1s}html.shoji-preview .shoji-opening.play .shoji-message::before,html.shoji-preview .shoji-opening.play .shoji-message::after{animation-duration:1.6s;animation-delay:.2s}html.shoji-preview .shoji-opening.fast .shoji-panel{animation-duration:.9s;animation-delay:0s}html.shoji-preview .shoji-opening.fast .shoji-face{animation-delay:0s}html.shoji-preview .shoji-opening.play .shoji-face::before{animation-duration:1.2s;animation-delay:0s}}\n    </style>";
+var SHOJI_BODY_HTML = "    <\!-- 障子オープニング: 編集画面のトグルでhiddenを付け外しする -->\n    <div class=\"shoji-opening\" id=\"shojiOpening\" hidden role=\"button\" aria-label=\"障子（自動で開きます。タップですぐ開きます）\">\n      <div class=\"shoji-panel left\"><img class=\"shoji-photo-img\" alt=\"\" aria-hidden=\"true\"></div><div class=\"shoji-panel right\"><img class=\"shoji-photo-img\" alt=\"\" aria-hidden=\"true\"></div>\n      <div class=\"shoji-face\"><p class=\"shoji-message\"><span>特別な空間で</span><span class=\"shoji-message-last\">旬の魚を楽しむ</span></p></div>\n    </div>\n    <noscript><style>.shoji-opening{display:none}</style></noscript>\n    <script>\n    var SHOJI_DATA = {\"photo\":\"\",\"x\":50,\"y\":50,\"delay\":3,\"duration\":2.2,\"lines\":[\"特別な空間で\",\"旬の魚を楽しむ\",\"\"]};\n    (function(){\"use strict\";\n      var shoji=document.getElementById(\"shojiOpening\");\n      if(!shoji) return;\n      /* 開き始めるまでの秒数（編集画面で0〜5秒に調整。無い旧データは3.0秒） */\n      var delaySec=(SHOJI_DATA && SHOJI_DATA.delay!=null && isFinite(Number(SHOJI_DATA.delay))) ? Number(SHOJI_DATA.delay) : 3;\n      delaySec=Math.max(0,Math.min(5,Math.round(delaySec*100)/100));\n      shoji.style.setProperty(\"--shoji-delay\",delaySec+\"s\");\n      /* 開き切るまでの秒数＝開く速さ（編集画面で0.5〜5秒に調整。無い旧データは2.2秒） */\n      var durationSec=(SHOJI_DATA && SHOJI_DATA.duration!=null && isFinite(Number(SHOJI_DATA.duration))) ? Number(SHOJI_DATA.duration) : 2.2;\n      durationSec=Math.max(0.5,Math.min(5,Math.round(durationSec*100)/100));\n      shoji.style.setProperty(\"--shoji-duration\",durationSec+\"s\");\n      /* 編集画面・プレビューでの確認再生かどうか（公開ページでは付かない目印） */\n      var preview=!!(window.__SUSHIYASU_SHOJI_PREVIEW__||window.__SUSHIYASU_PREVIEW__);\n      if(preview) document.documentElement.classList.add(\"shoji-preview\");\n      /* 編集画面の中では出さない（編集の邪魔をしないため）。\n         ただしオンで保存した直後の確認再生だけは出す */\n      if((window.__SUSHIYASU_EDITING__ && !preview) || shoji.hidden){ shoji.classList.add(\"gone\"); return; }\n      var reduced=!preview && window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n      if(!reduced) document.documentElement.classList.add(\"shoji-hero-wait\");\n      if(SHOJI_DATA && SHOJI_DATA.photo){\n        shoji.classList.add(\"has-photo\");\n        var pos=(SHOJI_DATA.x==null?50:SHOJI_DATA.x)+\"% \"+(SHOJI_DATA.y==null?50:SHOJI_DATA.y)+\"%\";\n        var imgs=shoji.querySelectorAll(\".shoji-photo-img\");\n        for(var i=0;i<imgs.length;i++){ imgs[i].src=SHOJI_DATA.photo; imgs[i].style.objectPosition=pos; }\n      }\n      var timer=null, heroTimer=null;\n      function releaseHero(){\n        if(heroTimer){ clearTimeout(heroTimer); heroTimer=null; }\n        document.documentElement.classList.remove(\"shoji-hero-wait\");\n      }\n      function start(){\n        if(shoji.classList.contains(\"play\")) return;\n        shoji.classList.add(\"play\");\n        heroTimer=setTimeout(releaseHero,Math.round(delaySec*1000));\n        timer=setTimeout(function(){shoji.classList.add(\"gone\");},reduced?120:Math.round(delaySec*1000)+Math.round(durationSec*1000)+50);\n      }\n      /* 大きなページでも、最初の描画が終わってから時計を始める（試作と同じ速さ・出方にするため）。\n         プレビュー（編集枠の中・出来上がりを見る）でも読み込み完了は待たない。\n         待つと、文字の出ていない閉じた障子だけが長く残って「動かない」ように見えるため。\n         画面が見えていない時（別タブで開いてまだ切り替えていない等）だけ、\n         見えるようになってから始める。公開ページの出方は今まで通り */\n      function startWhenPainted(){ requestAnimationFrame(function(){requestAnimationFrame(start);}); }\n      if(preview && document.visibilityState && document.visibilityState!==\"visible\"){\n        document.addEventListener(\"visibilitychange\",function onVis(){\n          if(document.visibilityState===\"visible\"){\n            document.removeEventListener(\"visibilitychange\",onVis);\n            startWhenPainted();\n          }\n        });\n      }else{\n        startWhenPainted();\n      }\n      shoji.addEventListener(\"click\",function(){\n        start();\n        shoji.classList.add(\"fast\");\n        releaseHero();\n        clearTimeout(timer);\n        timer=setTimeout(function(){shoji.classList.add(\"gone\");},950);\n      });\n    })();\n    <\/script>";
 function buildShoji(html, values) {
   /* 公開ページにまだ障子の枠が無い時（新しいindex.htmlを上げる前）は、
      生成時に障子一式を入れる。これが無いと、編集画面は公開ページを土台に
@@ -1661,6 +1686,19 @@ function buildShoji(html, values) {
   if (SHOJI_BODY_RE.test(html)) {
     html = html.replace(SHOJI_BODY_RE, function () { return SHOJI_BODY_HTML; });
   }
+  /* 障子の文字を書き込む。空っぽの行は出さず、最後の行だけ金色にする */
+  var shownLines = shojiLines(values).filter(function (v) { return v !== ""; });
+  var messageHtml = shownLines.map(function (v, i) {
+    return i === shownLines.length - 1
+      ? '<span class="shoji-message-last">' + esc(v) + "</span>"
+      : "<span>" + esc(v) + "</span>";
+  }).join("");
+  if (!/<p class="shoji-message">[\s\S]*?<\/p>/.test(html)) {
+    throw new Error("障子の文字の入れる場所が見つかりません");
+  }
+  html = html.replace(/<p class="shoji-message">[\s\S]*?<\/p>/, function () {
+    return '<p class="shoji-message">' + messageHtml + "</p>";
+  });
   var on = values.shoji_enabled === "on";
   html = html.replace(SHOJI_TAG_RE, function (tag, hidden) {
     if (on && hidden) return tag.replace(" hidden", "");
@@ -1670,9 +1708,10 @@ function buildShoji(html, values) {
   var photo = (typeof values.shoji_photo === "string" &&
     values.shoji_photo.indexOf("data:image") === 0) ? values.shoji_photo : "";
   var json = jsonVarText({ photo: photo, x: shojiPos(values.shoji_x), y: shojiPos(values.shoji_y),
-    delay: shojiDelay(values.shoji_delay) });
+    delay: shojiDelay(values.shoji_delay), duration: shojiDuration(values.shoji_duration),
+    lines: shojiLines(values) });
   if (SHOJI_DATA_RE.test(html)) {
-    html = html.replace(SHOJI_DATA_RE, "var SHOJI_DATA = " + json + ";");
+    html = html.replace(SHOJI_DATA_RE, function () { return "var SHOJI_DATA = " + json + ";"; });
   }
   return html;
 }
@@ -2361,8 +2400,9 @@ if (typeof document !== "undefined") {
       (function () {
         var ph = doc.createElement("div");
         ph.className = "ve-placeholder";
+        var shojiText = shojiLines(values).filter(function (v) { return v !== ""; }).join(" ");
         ph.textContent = values.shoji_enabled === "on"
-          ? "障子オープニング（豊洲直送・鮨やす・桶川）はオンです。保存して「出来上がりを見る」で確認できます。ここを押して切り替える"
+          ? "障子オープニング（" + (shojiText || "文字なし") + "）はオンです。保存して「出来上がりを見る」で確認できます。ここを押して切り替える"
           : "障子オープニングはオフです。ここを押してオンにできる";
         var hero = q("#top") || q(".hero") || doc.body.firstElementChild;
         if (hero && hero.parentNode) hero.parentNode.insertBefore(ph, hero);
@@ -2703,18 +2743,35 @@ if (typeof document !== "undefined") {
             { value: "on", label: "オン（開くと障子が自動で開く）" },
             { value: "off", label: "オフ（今まで通り、すぐホームページ）" }
           ],
-          note: "オンにすると、ホームページを開いた時に「豊洲直送・鮨やす・桶川」の障子が出て、下で決めた秒数の後に自動で左右に開きます。タップすればすぐ開きます。オンで「保存する」を押した後、「出来上がりを見る」で確認できます。見逃したら下の「障子をもう一度見る」で再生できます。"
+          note: "オンにすると、ホームページを開いた時に下の文字の障子が出て、決めた秒数の後に自動で左右に開きます。タップすればすぐ開きます。オンで「保存する」を押した後、「出来上がりを見る」で確認できます。見逃したら下の「障子をもう一度見る」で再生できます。"
         },
+        { id: "shoji_line1", label: "障子の文字・1行目", type: "text",
+          note: "文字は3行まで入れられます。空っぽの行は出ません。最後の行だけ金色になります。長すぎると表札からはみ出すので、1行9文字くらいまでが目安です。" },
+        { id: "shoji_line2", label: "障子の文字・2行目", type: "text" },
+        { id: "shoji_line3", label: "障子の文字・3行目（空っぽで2行表示）", type: "text" },
         { id: "shoji_delay", label: "障子が開き始めるまでの時間（秒）", type: "number",
           min: 0, max: 5, step: 0.05, inputMode: "decimal",
-          note: "今までの速さは1.35秒です。小さくすると早く、大きくするとゆっくり開き始めます。0〜5秒まで、0.05秒刻みで調整できます（例：0.8、1.35、2）。" },
+          note: "初期値は3.0秒です。小さくすると早く、大きくするとゆっくり開き始めます。0〜5秒まで、0.05秒刻みで調整できます（例：0.8、3.0、3.5）。" },
+        { id: "shoji_duration", label: "障子が開く速さ（開き切るまでの時間・秒）", type: "number",
+          min: 0.5, max: 5, step: 0.05, inputMode: "decimal",
+          note: "初期値は2.2秒です。小さくすると速く、大きくするとゆっくり開きます。0.5〜5秒まで、0.05秒刻みで調整できます（例：1.5、2.2、3.0）。タップした時は今まで通りすぐ開きます。" },
         { id: "shoji_x", label: "写真の位置・左右（0〜100。50が真ん中）", type: "number",
           note: "写真を入れた時だけ効きます。小さいほど写真の左側、大きいほど右側が見えます。下の見本の真ん中の線が、障子が割れる場所です。" },
         { id: "shoji_y", label: "写真の位置・上下（0〜100。50が真ん中）", type: "number",
           note: "小さいほど写真の上側、大きいほど下側が見えます。" }
       ], function (next) {
+        var lines = shojiLines(next);
+        for (var li = 0; li < lines.length; li++) {
+          if (lines[li].length > 15) {
+            return "障子の文字は1行15文字までにしてください。長すぎると表札からはみ出します。";
+          }
+        }
+        next.shoji_line1 = lines[0];
+        next.shoji_line2 = lines[1];
+        next.shoji_line3 = lines[2];
         next.shoji_photo = stagedPhoto;
         next.shoji_delay = shojiDelay(next.shoji_delay);
+        next.shoji_duration = shojiDuration(next.shoji_duration);
         next.shoji_x = shojiPos(next.shoji_x);
         next.shoji_y = shojiPos(next.shoji_y);
         return null;
@@ -2740,12 +2797,12 @@ if (typeof document !== "undefined") {
       sheetBody.appendChild(preview);
       sheetBody.appendChild(emptyNote);
       function syncPreview() {
-        var x = shojiPos(sheetFields[2].el.value);
-        var y = shojiPos(sheetFields[3].el.value);
+        var x = shojiPos(sheetFields[6].el.value);
+        var y = shojiPos(sheetFields[7].el.value);
         img.style.objectPosition = x + "% " + y + "%";
       }
-      sheetFields[2].el.addEventListener("input", syncPreview);
-      sheetFields[3].el.addEventListener("input", syncPreview);
+      sheetFields[6].el.addEventListener("input", syncPreview);
+      sheetFields[7].el.addEventListener("input", syncPreview);
       syncPreview();
       var pick = document.createElement("button");
       pick.type = "button";
@@ -3118,18 +3175,20 @@ if (typeof document !== "undefined") {
         "<script>window.__SUSHIYASU_PREVIEW__=true;" +
         "(function(){" +
         "var pending=false,timer=null,guard=null;" +
-        "function delayMs(){var d=(window.SHOJI_DATA&&window.SHOJI_DATA.delay!=null)?Number(window.SHOJI_DATA.delay):1.35;" +
-        "if(!isFinite(d))d=1.35;return Math.round(Math.max(0,Math.min(5,d))*1000);}" +
+        "function delayMs(){var d=(window.SHOJI_DATA&&window.SHOJI_DATA.delay!=null)?Number(window.SHOJI_DATA.delay):3;" +
+        "if(!isFinite(d))d=3;return Math.round(Math.max(0,Math.min(5,d))*1000);}" +
+        "function durationMs(){var d=(window.SHOJI_DATA&&window.SHOJI_DATA.duration!=null)?Number(window.SHOJI_DATA.duration):2.2;" +
+        "if(!isFinite(d))d=2.2;return Math.round(Math.max(0.5,Math.min(5,d))*1000);}" +
         "function shoji(){return document.getElementById('shojiOpening');}" +
         "function replay(){var s=shoji();if(!s||s.hidden)return;" +
         "s.classList.remove('gone','fast','play');void s.offsetWidth;s.classList.add('play');" +
         "setTimeout(function(){document.documentElement.classList.remove('shoji-hero-wait');},delayMs());" +
         "if(timer)clearTimeout(timer);" +
-        "timer=setTimeout(function(){s.classList.add('gone');},delayMs()+1550);" +
+        "timer=setTimeout(function(){s.classList.add('gone');},delayMs()+durationMs()+50);" +
         /* 再生中にボタンを押した場合、本体側の終了タイマーで途中で
            消えないよう、終わる時刻まではgoneを外し続ける。
            タップで閉じた時（fast付き）はそのまま閉じる */
-        "var endAt=Date.now()+delayMs()+1550;if(guard)clearInterval(guard);" +
+        "var endAt=Date.now()+delayMs()+durationMs()+50;if(guard)clearInterval(guard);" +
         "guard=setInterval(function(){if(Date.now()>=endAt){clearInterval(guard);guard=null;return;}" +
         "if(s.classList.contains('gone')&&!s.classList.contains('fast'))s.classList.remove('gone');},100);}" +
         "function addButton(){var s=shoji();if(!s||s.hidden)return;" +
