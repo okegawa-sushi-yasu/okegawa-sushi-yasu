@@ -203,36 +203,116 @@ function publishErrorMessage(status) {
   return "公開できませんでした（エラー " + status + "）。電波の良い所でもう一度試してください。それでもダメならGINに連絡してください。";
 }
 
-/* 税率はページ内のTAX_RATES_DATAに持つ。店内と持ち帰りを別々に
-   エディターで変えられ、税込表示は全部自動で計算し直す。 */
+/* 税率はページ内のTAX_RATES_DATAに持つ。
+   店内は手動設定（初期値10%）。持ち帰りは通常税率（初期値8%）に加え、
+   自動切替のオン/オフ・切替日・切替後の税率・戻る日・戻った後の税率を
+   編集画面で見て変えられる。自動切替がオンの時だけ日付で切り替わり、
+   オフの時は通常税率（手動設定）がそのまま優先される。
+   日付は日本時間（Asia/Tokyo）の日付で判定する。 */
 var TAX_RATES_RE = /var TAX_RATES_DATA = (\{[^\n]*\});/;
-function taxPercent(values, kind) {
-  var raw = values ? values[kind === "dinein" ? "tax_dinein" : "tax_takeout"] : null;
+var TAX_DEFAULTS = {
+  dinein: 10, takeout: 8, takeoutAuto: true,
+  takeoutAutoFrom: "2027-04-01", takeoutAutoRate: 1,
+  takeoutAutoUntil: "2029-04-01", takeoutAutoAfterRate: 8
+};
+function taxTodayJst(now) {
+  var t = now instanceof Date ? now.getTime() : Date.now();
+  return new Date(t + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+function taxDateKey(date) {
+  if (typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+  return taxTodayJst(date instanceof Date ? date : null);
+}
+function taxNum(raw, fallback) {
   var n = Number(raw);
-  if (raw == null || String(raw).trim() === "" || !isFinite(n) || n < 0 || n > 100) {
-    return kind === "dinein" ? 10 : 8;
-  }
+  if (raw == null || String(raw).trim() === "" || !isFinite(n) || n < 0 || n > 100) return fallback;
   return n;
 }
-function taxRate(values, kind) { return 1 + taxPercent(values, kind) / 100; }
+function taxAutoOn(values) {
+  if (!values || values.tax_takeout_auto == null) return TAX_DEFAULTS.takeoutAuto;
+  return values.tax_takeout_auto === true || values.tax_takeout_auto === "on";
+}
+function taxPercent(values, kind, date) {
+  if (kind === "dinein") {
+    return taxNum(values ? values.tax_dinein : null, TAX_DEFAULTS.dinein);
+  }
+  var base = taxNum(values ? values.tax_takeout : null, TAX_DEFAULTS.takeout);
+  if (!taxAutoOn(values)) return base;
+  var from = values && values.tax_takeout_auto_from ? String(values.tax_takeout_auto_from) : TAX_DEFAULTS.takeoutAutoFrom;
+  var until = values && values.tax_takeout_auto_until ? String(values.tax_takeout_auto_until) : TAX_DEFAULTS.takeoutAutoUntil;
+  var day = taxDateKey(date);
+  if (day >= from && day < until) {
+    return taxNum(values ? values.tax_takeout_auto_rate : null, TAX_DEFAULTS.takeoutAutoRate);
+  }
+  if (day >= until) {
+    return taxNum(values ? values.tax_takeout_auto_after_rate : null, TAX_DEFAULTS.takeoutAutoAfterRate);
+  }
+  return base;
+}
+function taxRate(values, kind, date) { return 1 + taxPercent(values, kind, date) / 100; }
+function taxSettingsSummary(values) {
+  var head = "税率設定：店内 " + taxNum(values.tax_dinein, TAX_DEFAULTS.dinein) +
+    "% ／ 持ち帰り 現在 " + taxPercent(values, "takeout") + "%";
+  if (!taxAutoOn(values)) {
+    return head + "（自動切替オフ・手動設定 " +
+      taxNum(values.tax_takeout, TAX_DEFAULTS.takeout) + "% が優先）。ここを押して変える";
+  }
+  return head + "（自動切替オン：" +
+    (values.tax_takeout_auto_from || TAX_DEFAULTS.takeoutAutoFrom) + "から" +
+    taxNum(values.tax_takeout_auto_rate, TAX_DEFAULTS.takeoutAutoRate) + "%、" +
+    (values.tax_takeout_auto_until || TAX_DEFAULTS.takeoutAutoUntil) + "から" +
+    taxNum(values.tax_takeout_auto_after_rate, TAX_DEFAULTS.takeoutAutoAfterRate) +
+    "%）。ここを押して変える";
+}
+function validTaxDate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ""))) return false;
+  var p = String(s).split("-");
+  var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+  return d.getUTCFullYear() === +p[0] && d.getUTCMonth() === +p[1] - 1 && d.getUTCDate() === +p[2];
+}
+function validateTaxSettings(values) {
+  var ids = ["tax_dinein", "tax_takeout", "tax_takeout_auto_rate", "tax_takeout_auto_after_rate"];
+  for (var i = 0; i < ids.length; i++) {
+    var raw = values[ids[i]];
+    var n = Number(raw);
+    if (raw == null || String(raw).trim() === "" || !isFinite(n) || n < 0 || n > 100) {
+      return "税率は0から100の数字で入れてください。";
+    }
+  }
+  if (!validTaxDate(values.tax_takeout_auto_from) || !validTaxDate(values.tax_takeout_auto_until)) {
+    return "税率の切替日は日付で入れてください。";
+  }
+  if (String(values.tax_takeout_auto_from) >= String(values.tax_takeout_auto_until)) {
+    return "税率が戻る日は、切り替わる日より後の日付にしてください。";
+  }
+  return null;
+}
 function parseTaxRates(html, values) {
   var m = TAX_RATES_RE.exec(html);
-  if (!m) { values.tax_dinein = 10; values.tax_takeout = 8; return; }
-  var data;
-  try { data = JSON.parse(m[1]); } catch (e) { throw new Error("税率のデータが読み取れません"); }
-  values.tax_dinein = data && data.dinein != null ? data.dinein : 10;
-  values.tax_takeout = data && data.takeout != null ? data.takeout : 8;
+  var data = null;
+  if (m) {
+    try { data = JSON.parse(m[1]); } catch (e) { throw new Error("税率のデータが読み取れません"); }
+  }
+  data = data || {};
+  values.tax_dinein = data.dinein != null ? data.dinein : TAX_DEFAULTS.dinein;
+  values.tax_takeout = data.takeout != null ? data.takeout : TAX_DEFAULTS.takeout;
+  values.tax_takeout_auto = data.takeoutAuto === false ? "off" : "on";
+  values.tax_takeout_auto_from = data.takeoutAutoFrom || TAX_DEFAULTS.takeoutAutoFrom;
+  values.tax_takeout_auto_rate = data.takeoutAutoRate != null ? data.takeoutAutoRate : TAX_DEFAULTS.takeoutAutoRate;
+  values.tax_takeout_auto_until = data.takeoutAutoUntil || TAX_DEFAULTS.takeoutAutoUntil;
+  values.tax_takeout_auto_after_rate = data.takeoutAutoAfterRate != null ? data.takeoutAutoAfterRate : TAX_DEFAULTS.takeoutAutoAfterRate;
 }
 function buildTaxRates(html, values) {
-  ["tax_dinein", "tax_takeout"].forEach(function (id) {
-    var n = Number(values[id]);
-    if (String(values[id]).trim() === "" || !isFinite(n) || n < 0 || n > 100) {
-      throw new Error("税率は0から100の数字で入れてください");
-    }
-  });
+  var err = validateTaxSettings(values);
+  if (err) throw new Error(err.replace(/。$/, ""));
   var json = JSON.stringify({
     dinein: Number(values.tax_dinein),
-    takeout: Number(values.tax_takeout)
+    takeout: Number(values.tax_takeout),
+    takeoutAuto: taxAutoOn(values),
+    takeoutAutoFrom: String(values.tax_takeout_auto_from),
+    takeoutAutoRate: Number(values.tax_takeout_auto_rate),
+    takeoutAutoUntil: String(values.tax_takeout_auto_until),
+    takeoutAutoAfterRate: Number(values.tax_takeout_auto_after_rate)
   });
   if (TAX_RATES_RE.test(html)) {
     return html.replace(TAX_RATES_RE, "var TAX_RATES_DATA = " + json + ";");
@@ -261,13 +341,15 @@ var PRICE_DEFS = [
     { id: "take_maguro_bara", tax: "takeout", format: "take" },
     { id: "take_anago", tax: "takeout", format: "take" },
     { id: "take_negitoro", tax: "takeout", format: "take" },
-    { id: "roll_anago_chu", tax: "takeout", format: "row" },
-    { id: "roll_futomaki", tax: "takeout", format: "row" },
-    { id: "roll_anaq", tax: "takeout", format: "row" },
-    { id: "roll_tekka", tax: "takeout", format: "row" },
-    { id: "roll_ebi_q", tax: "takeout", format: "row" },
-    { id: "roll_ika_shiso", tax: "takeout", format: "row" },
-    { id: "roll_kanpyo", tax: "takeout", format: "row_each" }
+    { id: "roll_anago_chu", tax: "takeout", format: "take" },
+    { id: "roll_futomaki", tax: "takeout", format: "take" },
+    { id: "roll_anaq", tax: "takeout", format: "take" },
+    { id: "roll_tekka", tax: "takeout", format: "take" },
+    { id: "roll_ebi_q", tax: "takeout", format: "take" },
+    { id: "roll_ika_shiso", tax: "takeout", format: "take" },
+    { id: "roll_kanpyo", tax: "takeout", format: "take" },
+    { id: "roll_kappa", tax: "takeout", format: "take" },
+    { id: "roll_natto", tax: "takeout", format: "take" }
 ];
 
 /* 値段のエラー表示に使う名前（入力欄の表示名と同じ） */
@@ -291,11 +373,13 @@ var PRICE_NAMES = {
     take_negitoro: "ネギトロ巻（1本）",
     roll_anago_chu: "穴子中巻",
     roll_futomaki: "太巻（1本）",
-    roll_anaq: "穴きゅう",
+    roll_anaq: "穴きゅう巻",
     roll_tekka: "鉄火巻",
-    roll_ebi_q: "車海老きゅうり",
-    roll_ika_shiso: "いかしそ",
-    roll_kanpyo: "かんぴょう・かっぱ・なっとう（各）"
+    roll_ebi_q: "車海老きゅうり巻",
+    roll_ika_shiso: "いかしそ巻",
+    roll_kanpyo: "かんぴょう巻",
+    roll_kappa: "かっぱ巻",
+    roll_natto: "なっとう巻"
 };
 
 var FIELD_IDS = PRICE_DEFS.map(function (d) { return d.id; });
@@ -394,11 +478,13 @@ var TEXT_DEFS = [
   { id: "roll_anago_chu_name", label: "穴子中巻・品名" },
   { id: "roll_futomaki_name", label: "太巻・品名" },
   { id: "roll_futomaki_sub", label: "太巻・小さい文字" },
-  { id: "roll_anaq_name", label: "穴きゅう・品名" },
+  { id: "roll_anaq_name", label: "穴きゅう巻・品名" },
   { id: "roll_tekka_name", label: "鉄火巻・品名" },
-  { id: "roll_ebi_q_name", label: "車海老きゅうり・品名" },
-  { id: "roll_ika_shiso_name", label: "いかしそ・品名" },
-  { id: "roll_kanpyo_name", label: "かんぴょう等・品名" },
+  { id: "roll_ebi_q_name", label: "車海老きゅうり巻・品名" },
+  { id: "roll_ika_shiso_name", label: "いかしそ巻・品名" },
+  { id: "roll_kanpyo_name", label: "かんぴょう巻・品名" },
+  { id: "roll_kappa_name", label: "かっぱ巻・品名" },
+  { id: "roll_natto_name", label: "なっとう巻・品名" },
   { id: "group_saba_heading", label: "鯖棒寿司・グループ見出し" },
   { id: "saba_name", label: "鯖棒寿司・品名" },
   { id: "saba_desc", label: "鯖棒寿司・説明" },
@@ -922,7 +1008,7 @@ function extraItemHtml(def, it, n, values) {
         (it.heading ? '<span class="season">' + esc(it.heading) + "</span>" : "") + "</h3>\n" +
       (desc ? "                <p>" + desc + "</p>\n" : "") +
       "              </div>\n" +
-      '              <div class="price">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + esc(pt.perPerson) + "</small></div>\n" +
+      '              <div class="price" data-extra-price="' + def.key + "-" + n + '">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + esc(pt.perPerson) + "</small></div>\n" +
       "            </div>\n";
   }
   if (def.key === "takeout") {
@@ -934,7 +1020,7 @@ function extraItemHtml(def, it, n, values) {
         (it.heading ? '<span class="count">' + esc(it.heading) + "</span>" : "") + "</h4>\n" +
       (desc ? "                <p>" + desc + "</p>\n" : "") +
       "              </div>\n" +
-      '              <div class="price">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + "</small></div>\n" +
+      '              <div class="price" data-extra-price="' + def.key + "-" + n + '">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + "</small></div>\n" +
       "            </div>\n";
   }
   if (it.photo) {
@@ -947,14 +1033,14 @@ function extraItemHtml(def, it, n, values) {
         (it.heading ? '<span class="count">' + esc(it.heading) + "</span>" : "") + "</h4>\n" +
       (desc ? "                <p>" + desc + "</p>\n" : "") +
       "              </div>\n" +
-      '              <div class="price">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + "</small></div>\n" +
+      '              <div class="price" data-extra-price="' + def.key + "-" + n + '">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + "</small></div>\n" +
       "            </div>\n";
   }
   return '              <div class="row"><span>' +
     (badge ? badge + "<br />" : "") + esc(it.name) +
     (it.heading ? ' <span class="sub">' + esc(it.heading) + "</span>" : "") +
     (desc ? '<span class="desc">' + desc + "</span>" : "") +
-    '</span><span class="yen">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + "</small></span></div>\n";
+    '</span><span class="yen" data-extra-price="' + def.key + "-" + n + '">' + fmt(it.price) + esc(pt.yen) + rangeSuffix + "<small>" + marketPrefix + esc(pt.tax) + fmt(incl) + esc(pt.yen) + rangeSuffix + "</small></span></div>\n";
 }
 function extraBlockHtml(def, items, values) {
   var entries = items.map(function (it, i) { return { it: it, n: i + 1 }; })
@@ -1007,10 +1093,85 @@ function buildExtra(html, values) {
   return html;
 }
 
+
+/* 並び順（コース・持ち帰り）。ORDER_DATAに持ち、表示ブロックを入れ替える */
+var ORDER_DEFS = {
+  course: ["course_omakase", "course_kihon"],
+  seasonal: ["course_tokubetsu", "course_maguro"],
+  nigiri: ["take_special", "take_daitokujo", "take_tokujo", "take_toroakami", "take_toroakami_small", "take_jo"],
+  bara: ["take_tokujo_bara", "take_bara", "take_tokujo_maguro_bara", "take_maguro_bara"],
+  rolls: ["take_anago", "roll_anago_chu", "roll_futomaki", "take_negitoro", "roll_tekka", "roll_ebi_q", "roll_anaq", "roll_ika_shiso", "roll_kanpyo", "roll_kappa", "roll_natto"]
+};
+var ORDER_DATA_RE = /var ORDER_DATA = (\{[^\n]*\});/;
+function defaultOrder() { var o={}; Object.keys(ORDER_DEFS).forEach(function(k){o[k]=ORDER_DEFS[k].slice();}); return o; }
+function parseOrder(html, values) {
+  var m = ORDER_DATA_RE.exec(html);
+  if (!m) { values.order = defaultOrder(); return; }
+  var data; try { data = JSON.parse(m[1]); } catch(e) { throw new Error("並び順のデータが読み取れません"); }
+  var order = defaultOrder();
+  Object.keys(ORDER_DEFS).forEach(function(k){
+    var arr = data[k];
+    if (!Array.isArray(arr) || arr.length !== ORDER_DEFS[k].length ||
+        ORDER_DEFS[k].some(function(id){ return arr.indexOf(id) < 0; })) {
+      throw new Error("並び順のデータが正しくありません: " + k);
+    }
+    order[k] = arr.slice();
+  });
+  values.order = order;
+}
+function buildOrder(html, values) {
+  var order = values.order || defaultOrder();
+  Object.keys(ORDER_DEFS).forEach(function(group){
+    var ids = order[group] || ORDER_DEFS[group];
+    var blocks = {}, lo = -1, hi = -1;
+    ORDER_DEFS[group].forEach(function(id){
+      var re = new RegExp("<!--order:" + group + ":" + id + ":start-->[\\s\\S]*?<!--order:" + group + ":" + id + ":end-->");
+      var m = re.exec(html);
+      if (!m) throw new Error("並び替えの場所が見つかりません: " + id);
+      blocks[id] = m[0];
+      if (lo < 0 || m.index < lo) lo = m.index;
+      if (m.index + m[0].length > hi) hi = m.index + m[0].length;
+    });
+    var joined;
+    if (group === "rolls") {
+      /* 巻物: 上4品は全幅。5番目以降は写真なしだけ2列に詰め、
+         写真入りの品目は全幅に抜けて、残りは左から2列に詰め直す */
+      var side = "left";
+      joined = ids.map(function(id, pos){
+        var block = blocks[id].replace(/ maki-two-col| maki-col-left| maki-col-right| maki-clear| maki-full/g, "");
+        var hasPhoto = block.indexOf('class="menu-item') >= 0 && block.indexOf('photo-empty') < 0;
+        if (pos >= 4 && !hasPhoto) {
+          block = block.replace(/<div class="([^"]*)"/, '<div class="$1 maki-two-col maki-col-' + side + '"');
+          side = (side === "left") ? "right" : "left";
+        } else if (pos >= 4) {
+          block = block.replace(/<div class="([^"]*)"/, '<div class="$1 maki-clear"');
+          side = "left";
+        } else {
+          side = "left";
+        }
+        return block;
+      }).join("\n            ");
+    } else {
+      joined = ids.map(function(id){ return blocks[id]; }).join("\n            ");
+    }
+    html = html.slice(0, lo) + joined + html.slice(hi);
+  });
+  var json = JSON.stringify(order);
+  if (ORDER_DATA_RE.test(html)) {
+    html = html.replace(ORDER_DATA_RE, "var ORDER_DATA = " + json + ";");
+  } else {
+    var ai = html.indexOf("var EXTRA_MENU_DATA = ");
+    if (ai < 0) throw new Error("並び順のデータの入れる場所が見つかりません");
+    var le = html.indexOf("\n", ai);
+    html = html.slice(0, le) + "\n            var ORDER_DATA = " + json + ";" + html.slice(le);
+  }
+  return html;
+}
+
 FIELD_IDS = FIELD_IDS.concat(TEXT_IDS).concat(EXTRA_IDS).concat(["saba_price"]);
 
-/* ページ内の写真20枚の並び順（スロットのファイル名と対応） */
-var PHOTO_ORDER = ["hero-toro.jpg", "hero-sashimi.jpg", "hero-interior.jpg", "sashimi-box.jpg", "interior.jpg", "takeout-box.jpg", "jo.jpg", "tokujo.jpg", "daitokujo.jpg", "special.jpg", "toroakami.jpg", "toroakami-small.jpg", "bara.jpg", "tokujo-bara.jpg", "tokujo-maguro-bara.jpg", "maguro-bara.jpg", "anago-maki.jpg", "negitoro-maki.jpg", "saba.jpg", "band.jpg"];
+/* ページ内の写真29枚の並び順（巻物の空枠を含む。スロットのファイル名と対応） */
+var PHOTO_ORDER = ["hero-toro.jpg", "hero-sashimi.jpg", "hero-interior.jpg", "sashimi-box.jpg", "interior.jpg", "takeout-box.jpg", "jo.jpg", "tokujo.jpg", "daitokujo.jpg", "special.jpg", "toroakami.jpg", "toroakami-small.jpg", "bara.jpg", "tokujo-bara.jpg", "tokujo-maguro-bara.jpg", "maguro-bara.jpg", "anago-maki.jpg", "anago-chu-maki.jpg", "futomaki.jpg", "negitoro-maki.jpg", "tekka-maki.jpg", "ebi-q-maki.jpg", "ana-q-maki.jpg", "ika-shiso-maki.jpg", "kanpyo-maki.jpg", "kappa-maki.jpg", "natto-maki.jpg", "saba.jpg", "band.jpg"];
 
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -1028,6 +1189,8 @@ function numOf(s) { return Number(String(s).replace(/,/g, "")); }
    小数・空っぽ・0以下は受け付けない（小数だと表示がおかしくなり、
    次回読み込む時に元の値段に戻ってしまうため）。 */
 function validatePrices(values) {
+  var taxError = validateTaxSettings(values);
+  if (taxError) return taxError;
   for (var i = 0; i < PRICE_DEFS.length; i++) {
     var def = PRICE_DEFS[i];
     var raw = values[def.id];
@@ -1097,9 +1260,12 @@ function priceDiv(def, values) {
   var pt = priceTextOf(values);
   var v = Number(values[def.id]);
   var incl = inclOf(v, taxRate(values, def.tax));
+  var attrs = ' data-price="' + def.id + '" data-tax-kind="' + def.tax +
+    '" data-tax-format="' + def.format + '" data-tax-excluded="' + v + '"' +
+    (def.format === "special" ? ' data-tax-excluded-max="' + Number(values.take_special_max) + '"' : "");
   var open = (def.format === "row" || def.format === "row_each")
-    ? '<span class="yen" data-price="' + def.id + '">'
-    : '<div class="price" data-price="' + def.id + '">';
+    ? '<span class="yen"' + attrs + '>'
+    : '<div class="price"' + attrs + '>';
   var close = (def.format === "row" || def.format === "row_each") ? "</span>" : "</div>";
   if (def.format === "course") {
     return open + fmt(v) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(incl) + esc(pt.yen) + esc(pt.perPerson) + "</small>" + close;
@@ -1209,7 +1375,7 @@ function buildLangGuide(html, values) {
   return html;
 }
 
-/* 鯖棒寿司の値段（任意）。値段が入っていれば値段表示（税込8%自動）、
+/* 鯖棒寿司の値段（任意）。値段が入っていれば値段表示（持ち帰り税率で自動）、
    空っぽなら saba_price_text の文字表示（例: —）。データはSABA_DATAに持つ。 */
 var SABA_DATA_RE = /var SABA_DATA = (\{[^\n]*\});/;
 function parseSaba(html, values) {
@@ -1241,8 +1407,9 @@ function buildSaba(html, values) {
   var pt = priceTextOf(values);
   var inner = price == null ? esc(text)
     : fmt(price) + esc(pt.yen) + "<small>" + esc(pt.tax) + fmt(inclOf(price, taxRate(values, "takeout"))) + esc(pt.yen) + "</small>";
-  var attrs = el.attrs;
+  var attrs = el.attrs.replace(/\sdata-tax-excluded="[^"]*"/g, "");
   if (attrs.indexOf("data-saba-price") < 0) attrs += ' data-saba-price="1"';
+  if (price != null) attrs += ' data-tax-excluded="' + price + '"';
   html = html.slice(0, el.index) + "<" + el.tag + attrs + ">" + inner + "</" + el.tag + ">" +
     html.slice(el.index + el.text.length);
   var json = jsonVarText({ price: price, text: text });
@@ -1300,7 +1467,7 @@ function buildInfoBg(html, values) {
     "var INFO_BG_DATA = " + json + ";");
 }
 
-/* 今のページから、入力欄に出す値と現在の写真20枚を読み取る。
+/* 今のページから、入力欄に出す値と現在の写真29枚を読み取る。
    1つでも読み取れなければ例外を投げ、生成させない。 */
 function parsePage(html) {
   var values = {};
@@ -1308,15 +1475,21 @@ function parsePage(html) {
   PRICE_DEFS.forEach(function (def) {
     if (def.id === "take_special_max") return; /* special の中で読む */
     var block = findPriceBlock(html, def).text;
-    var nums = block.match(/[\d,]+/g);
+    /* 属性（data-tax-excluded等）の数字を値段と間違えないよう、タグを除いて読む */
+    var nums = block.replace(/<[^>]*>/g, " ").match(/[\d,]+/g);
     if (!nums || !nums.length) throw new Error("値段が読み取れません: " + def.id);
     values[def.id] = numOf(nums[0]);
     if (!(values[def.id] > 0)) throw new Error("値段が読み取れません: " + def.id);
     if (def.format === "special") {
-      /* 「11,000円〜 税込11,880〜16,200円」→ 上の値段は税込の上限から逆算 */
-      if (nums.length < 3) throw new Error("値段が読み取れません: take_special_max");
-      values.take_special_max = Math.round(numOf(nums[2]) / taxRate(values, def.tax));
-      if (!(values.take_special_max > 0)) throw new Error("値段が読み取れません: take_special_max");
+      /* 上の値段は税抜をdata-tax-excluded-maxに持つ（税率が切り替わった後に
+         開いても、税込表示から逆算してずれないため）。無い旧ページだけ逆算する */
+      var maxM = /data-tax-excluded-max="([0-9]+)"/.exec(block);
+      if (maxM) {
+        values.take_special_max = Number(maxM[1]);
+      } else {
+        if (nums.length < 3) throw new Error("値段が読み取れません: take_special_max");
+        values.take_special_max = Math.round(numOf(nums[2]) / taxRate(values, def.tax));
+      }
     }
   });
 
@@ -1351,6 +1524,7 @@ function parsePage(html) {
   }
   values.vacancy = parseVacancy(html);
   parseExtra(html, values);
+  parseOrder(html, values);
   parseInfoBg(html, values);
 
   var photos = [];
@@ -1389,6 +1563,7 @@ function buildPage(values, templateHtml, photos) {
   html = buildSaba(html, values);
   html = buildVacancy(html, values.vacancy || {});
   html = buildExtra(html, values);
+  html = buildOrder(html, values);
   html = buildInfoBg(html, values);
 
   PRICE_DEFS.forEach(function (def) {
@@ -1400,12 +1575,14 @@ function buildPage(values, templateHtml, photos) {
 
   /* 「半分」は本体の半額で自動追随（今の表示額によらず置き換える） */
   var pt = priceTextOf(values);
-  [["take_anago", "p"], ["roll_anago_chu", "span"]].forEach(function (pair) {
+  [["take_anago", "p"], ["roll_anago_chu", "p"]].forEach(function (pair) {
     var half = Math.round(Number(values[pair[0]]) / 2);
     var re = new RegExp('<' + pair[1] + '([^>]*\\bdata-half="' + pair[0] + '"[^>]*)>[\\s\\S]*?</' + pair[1] + '>');
     var m = re.exec(html);
     if (!m) throw new Error("半分の値段の場所が見つかりません: " + pair[0]);
-    var block = "<" + pair[1] + m[1] + ">" + esc(pt.half) + " " + fmt(half) + esc(pt.yen) +
+    var halfAttrs = m[1].replace(/\sdata-tax-excluded="[^"]*"/g, "") +
+      ' data-tax-excluded="' + half + '"';
+    var block = "<" + pair[1] + halfAttrs + ">" + esc(pt.half) + " " + fmt(half) + esc(pt.yen) +
       "（" + esc(pt.tax) + fmt(inclOf(half, taxRate(values, "takeout"))) + esc(pt.yen) + "）</" + pair[1] + ">";
     html = html.slice(0, m.index) + block + html.slice(m.index + m[0].length);
   });
@@ -1429,9 +1606,26 @@ function buildPage(values, templateHtml, photos) {
   if (photos) {
     PHOTO_ORDER.forEach(function (filename, idx) {
       if (photos[filename]) {
-        html = replacePhotoAt(html, idx, photos[filename], filename);
+        var tagRe = new RegExp('<img[^>]*data-photo-id="' + filename.replace(/\./g, "\\.") + '"[^>]*>');
+        var tm = tagRe.exec(html);
+        if (tm) {
+          var newTag = tm[0].replace(/src="data:image[^"]+"/, 'src="' + photos[filename] + '"')
+            .replace(/\sdata-photo-empty="1"/, "");
+          html = html.slice(0, tm.index) + newTag + html.slice(tm.index + tm[0].length);
+        } else {
+          html = replacePhotoAt(html, idx, photos[filename], filename);
+        }
       }
     });
+    /* 空枠に写真が入ったら、空枠用の見た目を外す */
+    PHOTO_ORDER.forEach(function (filename) {
+      if (!photos[filename]) return;
+      var figRe = new RegExp('<figure class="thumb photo-empty">(<img[^>]*data-photo-id="' +
+        filename.replace(/\./g, "\\.") + '"[^>]*>)</figure>');
+      html = html.replace(figRe, '<figure class="thumb">$1</figure>');
+    });
+    /* 写真が入った巻物を全幅にし、残りを2列に詰め直す */
+    html = buildOrder(html, values);
   }
   return html;
 }
@@ -1441,7 +1635,7 @@ if (typeof module !== "undefined" && module.exports) {
     PRICE_DEFS: PRICE_DEFS, PHOTO_ORDER: PHOTO_ORDER, TEXT_IDS: TEXT_IDS, TEXT_DEFS: TEXT_DEFS, INFO_BG_DEFS: INFO_BG_DEFS,
     parsePage: parsePage, buildPage: buildPage,
     cloneVacancy: cloneVacancy, vacancyMark: vacancyMark, setVacancyMark: setVacancyMark,
-    validatePrices: validatePrices, validateExtra: validateExtra, isBaseFresh: isBaseFresh, FRAGRANCE_EXAMPLE: FRAGRANCE_EXAMPLE,
+    validatePrices: validatePrices, taxPercent: taxPercent, taxSettingsSummary: taxSettingsSummary, validateTaxSettings: validateTaxSettings, ORDER_DEFS: ORDER_DEFS, validateExtra: validateExtra, isBaseFresh: isBaseFresh, FRAGRANCE_EXAMPLE: FRAGRANCE_EXAMPLE,
     encodeBase64Utf8: encodeBase64Utf8, publishErrorMessage: publishErrorMessage
   };
 }
@@ -1478,7 +1672,7 @@ if (typeof document !== "undefined") {
     function cloneValues(v) {
       var c = {};
       Object.keys(v).forEach(function (k) {
-        c[k] = (k === "vacancy") ? cloneVacancy(v[k]) : v[k];
+        c[k] = (k === "vacancy") ? cloneVacancy(v[k]) : (k === "order" ? JSON.parse(JSON.stringify(v[k] || {})) : v[k]);
       });
       return c;
     }
@@ -1613,7 +1807,23 @@ if (typeof document !== "undefined") {
         ".ve-info-photos img{object-fit:cover;}" +
         ".ve-info-empty{display:flex;align-items:center;justify-content:center;" +
         "padding:12px;box-sizing:border-box;background:rgba(212,175,55,.10);}" +
-        ".ve-info-photos figcaption{margin-top:8px;font-size:15px;}";
+        ".ve-info-photos figcaption{margin-top:8px;font-size:15px;}" +
+        ".ve-order{display:flex;gap:10px;align-items:center;margin:14px auto 2px;max-width:760px;}" +
+        ".ve-order button{flex:1;font-size:17px;font-weight:bold;padding:12px;border-radius:10px;border:3px solid #d4af37;background:rgba(212,175,55,.15);color:#ece7db;cursor:pointer;}" +
+        ".ve-order button:disabled{opacity:.35;}" +
+        /* 編集画面だけは写真未投入の空枠を見せてタップで入れられるようにする
+           （公開ページでは空枠を畳んで左詰め表示） */
+        ".menu-item.maki-two-col{float:none;width:auto;clear:both;}" +
+        ".menu-item:has(>.thumb.photo-empty){grid-template-columns:132px 1fr auto !important;" +
+        "grid-template-areas:'thumb dish price' !important;padding:22px 4px !important;}" +
+        ".menu-item:has(>.thumb.photo-empty) .thumb.photo-empty{display:block !important;" +
+        "aspect-ratio:4/3;background:rgba(212,175,55,.18);border:3px dashed rgba(212,175,55,.95);" +
+        "box-sizing:border-box;}" +
+        ".menu-item:has(>.thumb.photo-empty) .thumb.photo-empty img{display:block;width:100%;height:100%;}" +
+        "@media (max-width:560px){" +
+        ".menu-item:has(>.thumb.photo-empty){grid-template-columns:92px minmax(0,1fr) !important;" +
+        "grid-template-areas:'thumb dish' 'thumb price' !important;gap:2px 16px;padding:18px 2px !important;}" +
+        ".menu-item:has(>.thumb.photo-empty) .price{text-align:left;}}";
       doc.head.appendChild(style);
 
       /* リンクで飛ばないようにする（編集画面の中だけ） */
@@ -1718,7 +1928,7 @@ if (typeof document !== "undefined") {
         });
       })();
 
-      /* --- 値段（24件。スペシャルは下・上の2つを一緒に出す） --- */
+      /* --- 値段（スペシャルは下・上の2つを一緒に出す） --- */
       qa("[data-price]").forEach(function (el) {
         var id = el.getAttribute("data-price");
         tag(el, function () { openPriceSheet(id); });
@@ -1728,7 +1938,7 @@ if (typeof document !== "undefined") {
         tag(el, function () { openPriceSheet(hid); });
       });
 
-      /* --- 写真（20枚。タップで写真を選ぶ） --- */
+      /* --- 写真（29枚。空枠も含め、タップで写真を選ぶ） --- */
       var imgs = qa("img").filter(function (img) {
         /* 追加枠の写真と、トップ切り替え用の複製写真は数えない
            （数えると写真タップの対応がずれる） */
@@ -1736,7 +1946,7 @@ if (typeof document !== "undefined") {
           !img.hasAttribute("data-motion-clone");
       });
       imgs.slice(0, PHOTO_ORDER.length).forEach(function (img, i) {
-        var filename = PHOTO_ORDER[i];
+        var filename = img.getAttribute("data-photo-id") || PHOTO_ORDER[i];
         tag(img, function () {
           photoTarget = { kind: "main", filename: filename };
           photoInput.value = "";
@@ -1785,9 +1995,7 @@ if (typeof document !== "undefined") {
       (function () {
         var ph = doc.createElement("div");
         ph.className = "ve-placeholder";
-        ph.textContent = "税率設定：店内 " + taxPercent(values, "dinein") +
-          "% ／ 持ち帰り " + taxPercent(values, "takeout") +
-          "%。ここを押して変える（税込表示は全部自動で直ります）";
+        ph.textContent = taxSettingsSummary(values) + "（税込表示は全部自動で直ります）";
         var about = q("#about");
         if (about && about.parentNode) about.parentNode.insertBefore(ph, about);
         ph.addEventListener("click", function () { openTaxSheet(); });
@@ -1902,6 +2110,34 @@ if (typeof document !== "undefined") {
         wrap.insertBefore(box, wrap.firstChild);
       })();
 
+
+      /* --- 並び替え（コース・持ち帰り。上へ／下へで入れ替え、公開後も保持） --- */
+      qa("[data-order-id]").forEach(function (el) {
+        var group = el.getAttribute("data-order-group");
+        var id = el.getAttribute("data-order-id");
+        if (!values.order || !values.order[group]) return;
+        var pos = values.order[group].indexOf(id);
+        var bar = doc.createElement("div");
+        bar.className = "ve-order";
+        [["↑ 上へ", -1], ["↓ 下へ", 1]].forEach(function (pair) {
+          var btn = doc.createElement("button");
+          btn.type = "button";
+          btn.textContent = pair[0];
+          btn.disabled = (pos + pair[1] < 0 || pos + pair[1] >= values.order[group].length);
+          btn.addEventListener("click", function (ev) {
+            ev.preventDefault(); ev.stopPropagation();
+            var arr = values.order[group];
+            var i = arr.indexOf(id), j = i + pair[1];
+            if (j < 0 || j >= arr.length) return;
+            var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+            statusEl.textContent = "並び順を変えました。終わったら下の「公開する」を押してください。";
+            renderPage(true);
+          });
+          bar.appendChild(btn);
+        });
+        el.parentNode.insertBefore(bar, el);
+      });
+
       /* --- 空席カレンダー（昼／夜を別々にタップで ○→×→休→○） --- */
       qa(".cal-month").forEach(function (monthEl) {
         var nameEl = monthEl.querySelector(".cal-month-name");
@@ -2013,7 +2249,7 @@ if (typeof document !== "undefined") {
           input = document.createElement("textarea");
         } else {
           input = document.createElement("input");
-          input.type = f.type === "number" ? "number" : "text";
+          input.type = f.type === "number" ? "number" : (f.type === "date" ? "date" : "text");
           if (f.type === "number") input.inputMode = "numeric";
         }
         input.value = values[f.id] == null ? "" : values[f.id];
@@ -2108,8 +2344,22 @@ if (typeof document !== "undefined") {
       openSheet("税率設定", [
         { id: "tax_dinein", label: "店内の消費税率（％）", type: "text",
           note: "コースの税込表示に使います。今は10です。" },
-        { id: "tax_takeout", label: "持ち帰りの消費税率（％）", type: "text",
-          note: "持ち帰り・巻物・鯖棒寿司・半分の税込表示に使います。今は8、2027年4月からは1に変えてください。" }
+        { id: "tax_takeout", label: "持ち帰りの通常税率（％・手動設定）", type: "text",
+          note: "持ち帰り・巻物・鯖棒寿司・半分の税込表示に使います。自動切替がオフの時は、この税率がそのまま使われます。今は8です。" },
+        { id: "tax_takeout_auto", label: "持ち帰り税率の自動切替", type: "select",
+          options: [
+            { value: "on", label: "オン（切替日に自動で切り替える）" },
+            { value: "off", label: "オフ（自動切替しない・手動設定のまま）" }
+          ],
+          note: "開始が延期されたら、オフにするか、下の切替日を先の日付に変えてください。" },
+        { id: "tax_takeout_auto_from", label: "自動切替：切り替わる日", type: "date",
+          note: "この日から下の税率になります。今の設定は2027年4月1日です。" },
+        { id: "tax_takeout_auto_rate", label: "自動切替：切替後の税率（％）", type: "text",
+          note: "今の設定は1です。" },
+        { id: "tax_takeout_auto_until", label: "自動切替：税率が戻る日", type: "date",
+          note: "この日から下の税率に戻ります。今の設定は2029年4月1日です。" },
+        { id: "tax_takeout_auto_after_rate", label: "自動切替：戻った後の税率（％）", type: "text",
+          note: "今の設定は8です。" }
       ], null);
     }
 
