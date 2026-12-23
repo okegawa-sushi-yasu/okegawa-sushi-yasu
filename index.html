@@ -1252,6 +1252,8 @@
        開き始めに進めると元の順番（店名がぼやっと出てから埼玉県桶川が遅れて）で出る */
     html.shoji-hero-wait .hero-name,html.shoji-hero-wait .hero-rule,html.shoji-hero-wait .hero-sub,html.shoji-hero-wait .hero-note{animation-play-state:paused}
     @media (prefers-reduced-motion:reduce){.shoji-opening.play .shoji-panel,.shoji-opening.play .shoji-face,.shoji-opening.play .shoji-small,.shoji-opening.play .shoji-name,.shoji-opening.play .shoji-place{animation-duration:.01s;animation-delay:0s}}
+    /* 編集画面・プレビューでの確認再生だけ、動きを止める設定でも通常の速さで見せる（公開ページでは付かない） */
+    @media (prefers-reduced-motion:reduce){html.shoji-preview .shoji-opening.play .shoji-panel{animation-duration:1.5s;animation-delay:1.35s}html.shoji-preview .shoji-opening.play .shoji-face{animation-duration:.6s;animation-delay:1.3s}html.shoji-preview .shoji-opening.play .shoji-small{animation-duration:.45s;animation-delay:0s}html.shoji-preview .shoji-opening.play .shoji-name{animation-duration:1.1s;animation-delay:0s}html.shoji-preview .shoji-opening.play .shoji-place{animation-duration:.45s;animation-delay:.15s}html.shoji-preview .shoji-opening.fast .shoji-panel{animation-duration:.9s;animation-delay:0s}html.shoji-preview .shoji-opening.fast .shoji-face{animation-delay:0s}}
     </style>
   </head>
   <body>
@@ -1266,9 +1268,13 @@
     (function(){"use strict";
       var shoji=document.getElementById("shojiOpening");
       if(!shoji) return;
-      /* 編集画面の中では出さない（編集の邪魔をしないため） */
-      if(window.__SUSHIYASU_EDITING__ || shoji.hidden){ shoji.classList.add("gone"); return; }
-      var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      /* 編集画面・プレビューでの確認再生かどうか（公開ページでは付かない目印） */
+      var preview=!!(window.__SUSHIYASU_SHOJI_PREVIEW__||window.__SUSHIYASU_PREVIEW__);
+      if(preview) document.documentElement.classList.add("shoji-preview");
+      /* 編集画面の中では出さない（編集の邪魔をしないため）。
+         ただしオンで保存した直後の確認再生だけは出す */
+      if((window.__SUSHIYASU_EDITING__ && !preview) || shoji.hidden){ shoji.classList.add("gone"); return; }
+      var reduced=!preview && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if(!reduced) document.documentElement.classList.add("shoji-hero-wait");
       if(SHOJI_DATA && SHOJI_DATA.photo){
         shoji.classList.add("has-photo");
@@ -1287,8 +1293,28 @@
         heroTimer=setTimeout(releaseHero,1350);
         timer=setTimeout(function(){shoji.classList.add("gone");},reduced?120:2900);
       }
-      /* 大きなページでも、最初の描画が終わってから時計を始める（試作と同じ速さ・出方にするため） */
-      requestAnimationFrame(function(){requestAnimationFrame(start);});
+      /* 大きなページでも、最初の描画が終わってから時計を始める（試作と同じ速さ・出方にするため）。
+         プレビューでは、画面が見えるようになってから始める（別タブで開いた直後や
+         読み込み中に開き切って見逃さないため）。公開ページの出方は今まで通り */
+      function startWhenPainted(){ requestAnimationFrame(function(){requestAnimationFrame(start);}); }
+      if(preview && window.__SUSHIYASU_EDITING__){
+        /* 編集枠の中の確認再生は、編集画面が読み込み完了後に最初から再生する。
+           ここで先に始めると、読み込み中に開き切ったり途中で消えたりするため待つ */
+      }else if(preview && document.visibilityState && document.visibilityState!=="visible"){
+        document.addEventListener("visibilitychange",function onVis(){
+          if(document.visibilityState==="visible"){
+            document.removeEventListener("visibilitychange",onVis);
+            startWhenPainted();
+          }
+        });
+      }else if(preview && document.readyState!=="complete"){
+        var started=false;
+        var startOnce=function(){ if(!started){ started=true; startWhenPainted(); } };
+        window.addEventListener("load",startOnce);
+        setTimeout(startOnce,5000); /* 読み込みが長引いても確認できるよう上限を付ける */
+      }else{
+        startWhenPainted();
+      }
       shoji.addEventListener("click",function(){
         start();
         shoji.classList.add("fast");

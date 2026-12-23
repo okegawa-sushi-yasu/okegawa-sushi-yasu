@@ -836,31 +836,31 @@ function buildVacancy(html, data) {
 }
 
 
-/* 追加メニュー枠: コース・季節のコース・お持ち帰り・巻物に2つずつ。
-   一品料理は個数固定ではなく、枠を追加して何個でも増やせる。
+/* 追加メニュー枠: コース・季節のコース・お持ち帰り・一品料理・巻物。
+   どれも個数固定ではなく、一品料理と同じで枠を追加して何個でも増やせる。
    品名を入れた時だけ表示され、空っぽなら何も出ない。
    データはページ内のEXTRA_MENU_DATA（JSON）に持ち、表示は静的HTMLとして
    マーカーの前に生成する。初期値（全枠空）ではブロック自体が出ない。 */
 var EXTRA_DEFS = [
-  { key: "course", label: "コース", tax: "dinein", count: 2,
+  { key: "course", label: "コース", tax: "dinein", dynamic: true,
     marker: "            <!-- EXTRA-COURSE -->",
     blockRe: /            <!-- extra-course:start -->[\s\S]*?            <!-- extra-course:end -->\n/ },
-  { key: "seasonal", label: "季節のコース", tax: "dinein", count: 2,
+  { key: "seasonal", label: "季節のコース", tax: "dinein", dynamic: true,
     marker: "            <!-- EXTRA-SEASONAL -->",
     blockRe: /            <!-- extra-seasonal:start -->[\s\S]*?            <!-- extra-seasonal:end -->\n/ },
-  { key: "takeout", label: "お持ち帰り", tax: "takeout", count: 2,
+  { key: "takeout", label: "お持ち帰り", tax: "takeout", dynamic: true,
     marker: "            <!-- EXTRA-TAKEOUT -->",
     blockRe: /            <!-- extra-takeout:start -->[\s\S]*?            <!-- extra-takeout:end -->\n/ },
   { key: "ippin", label: "一品料理", tax: "takeout", dynamic: true,
     marker: "            <!-- EXTRA-IPPIN -->",
     blockRe: /            <!-- extra-ippin:start -->[\s\S]*?            <!-- extra-ippin:end -->\n/ },
-  { key: "rolls", label: "巻物", tax: "takeout", count: 2,
+  { key: "rolls", label: "巻物", tax: "takeout", dynamic: true,
     marker: "            <!-- EXTRA-ROLLS -->",
     blockRe: /            <!-- extra-rolls:start -->[\s\S]*?            <!-- extra-rolls:end -->\n/ }
 ];
 function extraCount(def, values) {
   if (!def.dynamic) return def.count || 2;
-  /* 一品料理: 入っている一番大きい番号＋追加枠1つ（最低1つ）。
+  /* 全ての追加枠: 入っている一番大きい番号＋追加枠1つ（最低1つ）。
      埋めるたびに次の追加枠が増えるので、何個でも入れられる */
   var max = 0;
   if (values) {
@@ -1146,7 +1146,7 @@ function extraPriceLinesHtml(def, it, values) {
   var rate = taxRate(values, def.tax);
   var rangeSuffix = it.priceStyle ? esc(pt.range) : "";
   var marketPrefix = it.priceStyle === "market" ? esc(pt.market) + "・" : "";
-  var perPerson = def.key === "course" ? esc(pt.perPerson) : "";
+  var perPerson = (def.key === "course" || def.key === "seasonal") ? esc(pt.perPerson) : "";
   function line(label, v, vmax) {
     var main = (label ? esc(label) + " " : "") + fmt(v) + esc(pt.yen) +
       (vmax > 0 ? esc(pt.range) + fmt(vmax) + esc(pt.yen) : rangeSuffix);
@@ -1177,7 +1177,7 @@ function extraItemHtml(def, it, n, values) {
   var priceDiv = priceLines
     ? '              <div class="price" data-extra-price="' + def.key + "-" + n + '">' + priceLines + "</div>\n"
     : "";
-  if (def.key === "course") {
+  if (def.key === "course" || def.key === "seasonal") {
     return '            <div class="course-item' + (it.photo ? " extra-with-photo" : "") + '"' +
       extraItemAttrs(def, it, n) + ">\n" +
       extraPhotoHtml(def, it, n, "extra-thumb", "              ") +
@@ -1917,6 +1917,7 @@ if (typeof document !== "undefined") {
     var photoPending = 0;
     var making = false;
     var pendingScroll = null;
+    var previewShojiOnce = false; /* 障子をオンで保存した直後だけ、編集画面の中で一度再生する */
 
     var statusEl = document.getElementById("loadStatus");
     var errorEl = document.getElementById("loadError");
@@ -1976,6 +1977,10 @@ if (typeof document !== "undefined") {
       if (priceError) { alert(priceError); return null; }
       var extraError = validateExtra(values);
       if (extraError) { alert(extraError); return null; }
+      if (values.shoji_enabled === "on" && baseHtml.indexOf('id="shojiOpening"') < 0) {
+        alert("障子オープニングはオンになっていますが、今公開されているホームページ本体（index.html）に障子の枠がまだありません。このままではプレビューでも公開後でも障子は動きません。先に新しいindex.htmlと編集画面を一緒に上げてから、開き直してください。");
+        return null;
+      }
       try {
         var page = buildPage(values, baseHtml, chosenPhotos);
         parsePage(page);
@@ -1988,6 +1993,8 @@ if (typeof document !== "undefined") {
 
     /* ===== 見ながら編集: 公開ページそのものを表示する ===== */
     function renderPage(keepScroll) {
+      var playShoji = previewShojiOnce && values.shoji_enabled === "on";
+      previewShojiOnce = false;
       var page;
       try {
         page = buildPage(values, baseHtml, chosenPhotos);
@@ -1999,9 +2006,12 @@ if (typeof document !== "undefined") {
         try { pendingScroll = frame.contentWindow.scrollY; } catch (e) { pendingScroll = null; }
       }
       /* 編集枠の中だけ、写真拡大を止める目印を付ける（公開ページには入らない）。
-         写真タップは差し替え操作なので、拡大表示に横取りさせないため */
+         写真タップは差し替え操作なので、拡大表示に横取りさせないため。
+         障子をオンで保存した直後だけ、確認用に編集枠の中で一度再生する目印も付ける */
       frame.srcdoc = page.replace("</head>",
-        "<script>window.__SUSHIYASU_EDITING__=true;<\/script></head>");
+        "<script>window.__SUSHIYASU_EDITING__=true;" +
+        (playShoji ? "window.__SUSHIYASU_SHOJI_PREVIEW__=true;" : "") +
+        "<\/script></head>");
     }
 
     frame.addEventListener("load", function () {
@@ -2117,6 +2127,23 @@ if (typeof document !== "undefined") {
       }
       function q(sel) { return doc.querySelector(sel); }
       function qa(sel) { return Array.prototype.slice.call(doc.querySelectorAll(sel)); }
+
+      /* 障子の確認再生: 読み込みが終わった時点で最初から再生し直す。
+         大きなページで読み込みに時間がかかっても、終わる前に障子が
+         開き切って見逃すことがないようにするため（編集画面の中だけ） */
+      (function () {
+        var win = doc.defaultView;
+        if (!win || !win.__SUSHIYASU_SHOJI_PREVIEW__) return;
+        var shojiEl = q(".shoji-opening");
+        if (!shojiEl || shojiEl.hidden) return;
+        shojiEl.classList.remove("gone", "fast", "play");
+        void shojiEl.offsetWidth; /* アニメーションを最初に戻す */
+        shojiEl.classList.add("play");
+        setTimeout(function () {
+          if (doc.documentElement) doc.documentElement.classList.remove("shoji-hero-wait");
+        }, 1350);
+        setTimeout(function () { shojiEl.classList.add("gone"); }, 2900);
+      })();
 
       /* --- 追加枠の要素を先に特定する（値段の順番をずらさないため） --- */
       var extraEls = {}; /* key -> {1: el, 2: el} */
@@ -2324,7 +2351,7 @@ if (typeof document !== "undefined") {
         ph.textContent = !q(".shoji-opening")
           ? "障子オープニングは、ホームページ本体（index.html）を新しいものに上げてから使えます"
           : values.shoji_enabled === "on"
-          ? "障子オープニング（豊洲直送・鮨やす・桶川）はオンです。開くと自動で開きます。ここを押して切り替える"
+          ? "障子オープニング（豊洲直送・鮨やす・桶川）はオンです。オンで保存するとこの画面で一度再生します。ここを押して切り替える"
           : "障子オープニングはオフです。ここを押してオンにできる";
         var hero = q("#top") || q(".hero") || doc.body.firstElementChild;
         if (hero && hero.parentNode) hero.parentNode.insertBefore(ph, hero);
@@ -2610,6 +2637,10 @@ if (typeof document !== "undefined") {
         alert("営業時間と定休日が空っぽです。確認してください。");
         return;
       }
+      if (sheetTitle.textContent === "障子オープニング" &&
+          next.shoji_enabled === "on") {
+        previewShojiOnce = true;
+      }
       values = next;
       closeSheet();
       renderPage(true);
@@ -2662,13 +2693,17 @@ if (typeof document !== "undefined") {
             { value: "on", label: "オン（開くと障子が自動で開く）" },
             { value: "off", label: "オフ（今まで通り、すぐホームページ）" }
           ],
-          note: "オンにすると、ホームページを開いた時に「豊洲直送・鮨やす・桶川」の障子が出て、約1.35秒後に自動で左右に開きます。タップすればすぐ開きます。編集画面の中では障子は出ません。出来上がりを見るで確認してください。"
+          note: "オンにすると、ホームページを開いた時に「豊洲直送・鮨やす・桶川」の障子が出て、約1.35秒後に自動で左右に開きます。タップすればすぐ開きます。オンで「保存する」を押すと、この編集画面の中で一度だけ再生して確認できます。「出来上がりを見る」でも動きます。"
         },
         { id: "shoji_x", label: "写真の位置・左右（0〜100。50が真ん中）", type: "number",
           note: "写真を入れた時だけ効きます。小さいほど写真の左側、大きいほど右側が見えます。下の見本の真ん中の線が、障子が割れる場所です。" },
         { id: "shoji_y", label: "写真の位置・上下（0〜100。50が真ん中）", type: "number",
           note: "小さいほど写真の上側、大きいほど下側が見えます。" }
       ], function (next) {
+        if (next.shoji_enabled === "on" &&
+            (!baseHtml || baseHtml.indexOf('id="shojiOpening"') < 0)) {
+          return "今公開されているホームページ本体（index.html）に障子の枠がまだありません。先に新しいindex.htmlと編集画面を一緒に上げてから、開き直してください。このままオンにしても障子は動きません。";
+        }
         next.shoji_photo = stagedPhoto;
         next.shoji_x = shojiPos(next.shoji_x);
         next.shoji_y = shojiPos(next.shoji_y);
@@ -2851,7 +2886,8 @@ if (typeof document !== "undefined") {
         "「4,470〜5,659円」のように幅がある時は、上限に上側の税抜価格を入れます。税込は自動で付きます。" +
         "季節ものは「期間で自動表示・非表示」にして期間を入れると、その月日の間だけ出て、" +
         "期間外は消えますが内容は記憶しているので翌年また出ます。" +
-        (def.key === "ippin" ? "一品料理は、全部空か表示しない設定にすると見出しごと消えます。枠は何個でも増やせます。" : "");
+        "枠は何個でも増やせます。入れた分だけ次の追加枠が出ます。" +
+        (def.key === "ippin" ? "一品料理は、全部空か表示しない設定にすると見出しごと消えます。" : "");
       sheetBody.appendChild(priceNote);
       /* 写真 */
       var label = document.createElement("label");
@@ -2916,7 +2952,7 @@ if (typeof document !== "undefined") {
       clear.addEventListener("click", function () {
         if (!confirm("この追加枠を全部消しますか？")) return;
         if (def.dynamic) {
-          /* 一品料理は消したら後ろを詰める（空き番号を残さない） */
+          /* 追加枠は消したら後ろを詰める（空き番号を残さない） */
           var maxN = extraCount(def, values);
           for (var nn = n; nn < maxN; nn++) {
             EXTRA_FIELD_NAMES.forEach(function (f) {
@@ -3060,6 +3096,11 @@ if (typeof document !== "undefined") {
     document.getElementById("previewBtn").addEventListener("click", function () {
       var page = buildCurrentPage();
       if (page === null) return;
+      /* プレビューだけの目印（公開ページには入らない）。障子がオンの時は、
+         動きを止める設定の端末でも確認できるよう通常の速さで再生し、
+         画面が見えるようになってから時計を始める */
+      page = page.replace("</head>",
+        "<script>window.__SUSHIYASU_PREVIEW__=true;<\/script></head>");
       previewUrl = URL.createObjectURL(new Blob([page], { type: "text/html;charset=utf-8" }));
       var fallback = document.getElementById("previewFallback");
       fallback.href = previewUrl;
