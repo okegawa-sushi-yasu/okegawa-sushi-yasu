@@ -673,7 +673,17 @@
       .maki-list .row .sub { color: var(--ink-faint); font-size: 12px; letter-spacing: 0.08em; }
       .maki-list .row .yen { font-weight: 600; white-space: nowrap; text-align: right; line-height: 1.55; }
       .maki-list .row .yen small { display: block; font-size: 11px; font-weight: 400; color: var(--ink-faint); letter-spacing: 0.1em; }
-      .extra-price-line { display: block; }
+      /* L／Mなど複数価格は右揃えだと短い行の頭がずれる。
+         行頭をそろえ、ラベル欄を1文字幅に固定して金額の開始位置もそろえる。
+         LとMは同じfont-sizeでも、Mの字形が横に広い分だけ大きく見えるため、
+         高さは変えず横幅だけを光学的に寄せて、見た目の大きさをそろえる */
+      .extra-price-line { display: block; text-align: left; font-size: 1em; line-height: inherit; font-variant-numeric: tabular-nums; }
+      .extra-price-line.has-label { display: grid; grid-template-columns: minmax(1.15em, auto) auto; column-gap: 0.35em; align-items: baseline; justify-content: start; }
+      .extra-price-label, .extra-price-amount { font-size: 1em; line-height: inherit; }
+      .extra-price-label { text-align: left; transform-origin: left center; }
+      .extra-price-label[data-label="L"] { transform: scaleX(1.14); }
+      .extra-price-label[data-label="M"] { transform: scaleX(0.93); }
+      .extra-price-line.has-label small { grid-column: 2; margin-left: 0; }
       .extra-price-line + .extra-price-line { margin-top: 6px; }
       /* 追加メニュー枠（編集画面で入れた時だけ出る。バッジ・写真は任意） */
       .menu-item.no-thumb { grid-template-columns: 1fr auto; grid-template-areas: "dish price"; }
@@ -1602,7 +1612,7 @@
                 <h4>せいこ蟹<span class="count">11月~12月31日</span></h4>
                 <p>1杯</p>
               </div>
-              <div class="price" data-extra-price="ippin-1"><span class="extra-price-line">L 5,740円<small>税込6,199円</small></span><span class="extra-price-line">M 4,139円〜5,240円<small>税込4,470円〜5,659円</small></span></div>
+              <div class="price" data-extra-price="ippin-1"><span class="extra-price-line has-label"><span class="extra-price-label" data-label="L">L</span><span class="extra-price-amount">5,740円</span><small>税込6,199円</small></span><span class="extra-price-line has-label"><span class="extra-price-label" data-label="M">M</span><span class="extra-price-amount">4,139円〜5,240円</span><small>税込4,470円〜5,659円</small></span></div>
             </div>
             <script>(function(){if(window.__SUSHIYASU_EDITING__)return;function apply(){var t=new Date(Date.now()+9*3600000).toISOString().slice(5,10);document.querySelectorAll('[data-extra-item^="ippin-"]').forEach(function(el){var mode=el.getAttribute('data-show-mode');if(!mode)return;var s=el.getAttribute('data-period-start')||'',e=el.getAttribute('data-period-end')||'';var on=mode==='auto'&&!!s&&!!e&&(s<=e?(t>=s&&t<=e):(t>=s||t<=e));el.classList.toggle('extra-season-off',!on);});var head=document.querySelector('[data-extra-head="ippin"]');if(head){var any=false;document.querySelectorAll('[data-extra-item^="ippin-"]').forEach(function(el){if(!el.classList.contains('extra-season-off'))any=true;});head.classList.toggle('extra-season-off',!any);}}apply();var now=new Date(Date.now()+9*3600000);var next=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1);setTimeout(function(){apply();setInterval(apply,86400000);},next-now.getTime()+1000);})();</script>
             <!-- extra-ippin:end -->
@@ -1968,9 +1978,19 @@
                    [it.price2Label, it.price2, it.price2Max]].forEach(function (row) {
                     if (!(row[1] > 0)) return;
                     var line = document.createElement('span');
-                    line.className = 'extra-price-line';
-                    line.textContent = (row[0] ? row[0] + ' ' : '') + fmt(row[1]) + yen +
+                    line.className = 'extra-price-line' + (row[0] ? ' has-label' : '');
+                    if (row[0]) {
+                      var label = document.createElement('span');
+                      label.className = 'extra-price-label';
+                      label.setAttribute('data-label', String(row[0]).toUpperCase());
+                      label.textContent = row[0];
+                      line.appendChild(label);
+                    }
+                    var amount = document.createElement('span');
+                    amount.className = 'extra-price-amount';
+                    amount.textContent = fmt(row[1]) + yen +
                       (row[2] > 0 ? range + fmt(row[2]) + yen : suffix);
+                    line.appendChild(amount);
                     var sm = document.createElement('small');
                     sm.textContent = prefix + tax + fmt(incl(row[1], kind, day)) + yen +
                       (row[2] > 0 ? range + fmt(incl(row[2], kind, day)) + yen : suffix) +

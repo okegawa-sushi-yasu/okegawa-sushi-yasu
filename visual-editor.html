@@ -1148,12 +1148,15 @@ function extraPriceLinesHtml(def, it, values) {
   var marketPrefix = it.priceStyle === "market" ? esc(pt.market) + "・" : "";
   var perPerson = (def.key === "course" || def.key === "seasonal") ? esc(pt.perPerson) : "";
   function line(label, v, vmax) {
-    var main = (label ? esc(label) + " " : "") + fmt(v) + esc(pt.yen) +
+    var main = fmt(v) + esc(pt.yen) +
       (vmax > 0 ? esc(pt.range) + fmt(vmax) + esc(pt.yen) : rangeSuffix);
+    var labelHtml = label ? '<span class="extra-price-label" data-label="' +
+      esc(String(label).toUpperCase()) + '">' + esc(label) + "</span>" : "";
     var small = marketPrefix + esc(pt.tax) + fmt(inclOf(v, rate)) + esc(pt.yen) +
       (vmax > 0 ? esc(pt.range) + fmt(inclOf(vmax, rate)) + esc(pt.yen) : rangeSuffix) +
       perPerson;
-    return '<span class="extra-price-line">' + main + "<small>" + small + "</small></span>";
+    return '<span class="extra-price-line' + (label ? " has-label" : "") + '">' + labelHtml +
+      '<span class="extra-price-amount">' + main + "</span><small>" + small + "</small></span>";
   }
   var html = line(it.priceLabel, it.price, it.priceMax);
   if (it.price2 > 0) html += line(it.price2Label, it.price2, it.price2Max);
