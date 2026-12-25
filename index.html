@@ -4,6 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <!-- Google Analytics（公開ページだけ測定。編集画面・確認用ファイルでは数えない） -->
+    <script>
+      (function () {
+        if (location.hostname !== 'okegawa-sushi-yasu.github.io') return;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-NLSG3FP6MN';
+        document.head.appendChild(s);
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        window.gtag = gtag;
+        gtag('js', new Date());
+        gtag('config', 'G-NLSG3FP6MN');
+      })();
+    </script>
     <link rel="icon" href="data:," />
     <title data-t="meta_title">鮨やす｜桶川 — 完全予約制・おまかせとお持ち帰り</title>
     <meta name="description" data-t="meta_description" content="埼玉県桶川市の鮨店「鮨やす」。カウンター5席、昼・夜それぞれ一組だけをお迎えする完全予約制。店内おまかせコースと、お持ち帰りの握り・ばらちらし・巻物。ご予約は2日前までにLINE・InstagramのDM・WeChatから承ります。" />
