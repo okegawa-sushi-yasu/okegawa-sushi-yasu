@@ -1046,6 +1046,32 @@
         color: #948b7a;
       }
 
+
+      /* コース直下の空席ボタンと、その場で開く空席カレンダー */
+      .course-actions {
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+        margin-top: 60px; text-align: center;
+      }
+      .course-actions .btn { width: min(420px, 92vw); box-sizing: border-box; }
+      .course-actions .vacancy-toggle { width: min(240px, 92vw); cursor: pointer; font: inherit; }
+      .course-vacancy-panel { display: none; margin-top: 24px; }
+      .course-vacancy-panel.open { display: block; }
+      .course-vacancy-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      }
+      .course-vacancy-head .cal-title { margin-bottom: 0; }
+      .course-vacancy-close {
+        border: 1px solid #4a4438; background: transparent; color: #ece7db;
+        padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer;
+      }
+      .course-vacancy-bottom {
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px;
+      }
+      .course-vacancy-bottom .btn { width: min(420px, 92vw); box-sizing: border-box; }
+      @media (max-width: 600px) {
+        .course-actions .vacancy-toggle, .course-actions .btn { width: 92vw; }
+      }
+
       /* ---------- Info ---------- */
       .info-table {
         max-width: 680px;
@@ -1464,8 +1490,8 @@
       <section id="omakase" style="padding-top: 0;">
         <div class="wrap">
           <div class="sec-head">
-            <span class="en" data-t="omakase_en">Omakase</span>
-            <h2 data-t="omakase_heading">おまかせ</h2>
+            <span class="en" data-t="omakase_en">Courses</span>
+            <h2 data-t="omakase_heading">コース</h2>
             <div class="rule" aria-hidden="true"></div>
           </div>
           <div class="feature">
@@ -1542,7 +1568,45 @@
               </div>
             </div>
           </div>
-          <div class="takeout-cta"><a class="btn" href="#reserve"><span data-t="course_cta_text">LINE・Instagram・WeChatで予約する</span><span class="arrow" data-t="course_cta_arrow">→</span></a></div>
+          <div class="course-actions">
+            <button class="btn vacancy-toggle" id="courseVacancyToggle" type="button" aria-expanded="false" aria-controls="courseVacancyPanel">空席日を見る</button>
+            <a class="btn" href="#reserve"><span data-t="course_cta_text">LINE・Instagram・WeChatで予約する</span><span class="arrow" data-t="course_cta_arrow">→</span></a>
+          </div>
+          <div class="reserve-cal course-vacancy-panel" id="courseVacancyPanel" aria-label="空席カレンダー">
+            <div class="course-vacancy-head">
+              <span class="cal-title">空席カレンダー</span>
+              <button class="course-vacancy-close" type="button" data-course-vacancy-close>閉じる</button>
+            </div>
+            <div id="vacancyCalendarCourse"></div>
+            <p class="cal-legend">○ 空席あり　× 満席　休 休み</p>
+            <p class="cal-note">ご予約はLINE・Instagram・WeChatでお願いいたします。</p>
+            <div class="course-vacancy-bottom">
+              <a class="btn" href="#reserve">LINE・Instagram・WeChatで予約する<span class="arrow">→</span></a>
+              <button class="course-vacancy-close" type="button" data-course-vacancy-close>閉じる</button>
+            </div>
+          </div>
+          <script>
+            (function () {
+              var panel = document.getElementById('courseVacancyPanel');
+              var toggle = document.getElementById('courseVacancyToggle');
+              if (!panel || !toggle) return;
+              function setOpen(open) {
+                panel.classList.toggle('open', open);
+                toggle.setAttribute('aria-expanded', String(open));
+                toggle.textContent = open ? '空席日を閉じる' : '空席日を見る';
+                if (open && typeof window.gtag === 'function' && location.hostname === 'okegawa-sushi-yasu.github.io') {
+                  window.gtag('event', 'open_course_vacancy', { section_name: 'コース直下空席' });
+                }
+                if (!open) toggle.scrollIntoView({ block: 'center', behavior: 'smooth' });
+              }
+              toggle.addEventListener('click', function () {
+                setOpen(!panel.classList.contains('open'));
+              });
+              panel.querySelectorAll('[data-course-vacancy-close]').forEach(function (btn) {
+                btn.addEventListener('click', function () { setOpen(false); });
+              });
+            })();
+          </script>
           </div>
         </div>
       </section>
@@ -2077,13 +2141,16 @@
               window.__SUSHIYASU_TAX__ = { percent: percent, apply: apply };
             })();
             (function () {
-              var root = document.getElementById('vacancyCalendar');
-              if (!root) return;
+              var roots = [document.getElementById('vacancyCalendar')];
+              if (!window.__SUSHIYASU_EDITING__) roots.push(document.getElementById('vacancyCalendarCourse'));
+              roots = roots.filter(Boolean);
+              if (!roots.length) return;
               var today = new Date(); today.setHours(0, 0, 0, 0);
               var dow = CALENDAR_TEXT.dow.split(',');
               function key(y, m, d) {
                 return y + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + d).slice(-2);
               }
+              roots.forEach(function (root) {
               for (var k = 0; k < (window.__SUSHIYASU_EDITING__ ? 6 : 2); k++) {
                 var first = new Date(today.getFullYear(), today.getMonth() + k, 1);
                 var y = first.getFullYear(), m = first.getMonth();
@@ -2137,6 +2204,7 @@
                 month.appendChild(grid);
                 root.appendChild(month);
               }
+              });
             })();
             /* 追加メニュー枠の写真はEXTRA_MENU_DATAの中に1回だけ持ち、
                ここで表示用のimgに割り当てる（同じ写真を2回埋め込まないため） */
